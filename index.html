@@ -1503,8 +1503,20 @@
                 <option value="720">有效 30 天</option>
               </select>
               <button type="button" onclick="createAndCopyCloudInvite()" class="flex-1 py-2 px-3 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-xs active:scale-95 transition">
-                🔗 產生並複製邀請連結
+                🔗 產生專屬邀請連結
               </button>
+            </div>
+            <div id="generated-invite-link-box" class="hidden p-2.5 rounded-xl bg-white border border-purple-200 space-y-2">
+              <div class="text-[10px] font-extrabold text-[#6D5BBA]">✨ 專屬邀請連結（已包含安全 Token）：</div>
+              <input id="generated-invite-url-display" type="text" readonly onclick="this.select()" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-gray-200 text-[11px] font-mono text-gray-800 select-all" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="copyGeneratedInviteUrl()" class="py-1.5 px-2 rounded-lg bg-[#6D5BBA] text-white text-[11px] font-extrabold active:scale-95">
+                  📋 複製完整連結
+                </button>
+                <button type="button" onclick="shareGeneratedInviteUrl()" class="py-1.5 px-2 rounded-lg bg-amber-300 text-amber-950 text-[11px] font-extrabold active:scale-95">
+                  📤 傳送給旅伴 (LINE)
+                </button>
+              </div>
             </div>
             <div id="active-invites-list" class="space-y-1.5 pt-1"></div>
           </div>
@@ -3191,14 +3203,54 @@
 
         const baseUrl = `${window.location.origin}${window.location.pathname}`;
         const inviteUrl = `${baseUrl}?invite=${encodeURIComponent(token)}`;
+        window.__lastGeneratedInviteUrl = inviteUrl;
+        window.__lastGeneratedInviteTitle = trip.title;
+
+        const linkBox = document.getElementById('generated-invite-link-box');
+        const linkInput = document.getElementById('generated-invite-url-display');
+        if (linkBox && linkInput) {
+          linkInput.value = inviteUrl;
+          linkBox.classList.remove('hidden');
+        }
+
         const msg = `✨ 邀請你一起即時共編 Wanderia 旅程「${trip.title}」：\n${inviteUrl}`;
-        copyTextFallback(msg, '已產生並複製安全邀請連結（僅含隨機 Token）！');
+        copyTextFallback(msg, '已產生專屬邀請連結！請點下方「複製完整連結」或「傳送給旅伴」');
         renderCloudCollaboratorsAndInvites();
         updateSyncStatusUI('synced', '☁️ 已同步');
       } catch (err) {
         console.error('createAndCopyCloudInvite error:', err);
         updateSyncStatusUI('error', '⚠️ 邀請建立失敗');
         showToast('建立邀請連結失敗，請確認網路與 Firestore 權限', true);
+      }
+    }
+
+    function copyGeneratedInviteUrl() {
+      const linkInput = document.getElementById('generated-invite-url-display');
+      const url = (linkInput && linkInput.value) || window.__lastGeneratedInviteUrl || '';
+      if (!url) {
+        showToast('請先點擊上方「產生專屬邀請連結」', true);
+        return;
+      }
+      const title = window.__lastGeneratedInviteTitle || (hasAnyTrips() ? getCurrentTrip().title : 'Wanderia 旅程');
+      const msg = `✨ 邀請你一起即時共編 Wanderia 旅程「${title}」：\n${url}`;
+      copyTextFallback(msg, '✅ 已成功複製完整邀請連結（含 Token）！');
+    }
+
+    function shareGeneratedInviteUrl() {
+      const linkInput = document.getElementById('generated-invite-url-display');
+      const url = (linkInput && linkInput.value) || window.__lastGeneratedInviteUrl || '';
+      if (!url) {
+        showToast('請先點擊上方「產生專屬邀請連結」', true);
+        return;
+      }
+      const title = window.__lastGeneratedInviteTitle || (hasAnyTrips() ? getCurrentTrip().title : 'Wanderia 旅程');
+      const text = `✨ 邀請你一起即時共編 Wanderia 旅程「${title}」：`;
+      if (navigator.share) {
+        navigator.share({ title: `Wanderia - ${title}`, text, url }).catch(() => {
+          copyGeneratedInviteUrl();
+        });
+      } else {
+        copyGeneratedInviteUrl();
       }
     }
 
