@@ -145,9 +145,12 @@
       signInAnonymously,
       signInWithCustomToken,
       GoogleAuthProvider,
+      EmailAuthProvider,
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      linkWithPopup,
+      linkWithCredential,
       setPersistence,
       browserLocalPersistence,
       signInWithEmailAndPassword,
@@ -163,12 +166,18 @@
       setDoc,
       updateDoc,
       deleteDoc,
+      runTransaction,
+      arrayUnion,
       onSnapshot,
       collection,
       query,
       where,
       enableIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
     window.__FirebaseSDK = {
       initializeApp,
@@ -176,9 +185,12 @@
       signInAnonymously,
       signInWithCustomToken,
       GoogleAuthProvider,
+      EmailAuthProvider,
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      linkWithPopup,
+      linkWithCredential,
       setPersistence,
       browserLocalPersistence,
       signInWithEmailAndPassword,
@@ -192,11 +204,15 @@
       setDoc,
       updateDoc,
       deleteDoc,
+      runTransaction,
+      arrayUnion,
       onSnapshot,
       collection,
       query,
       where,
-      enableIndexedDbPersistence
+      enableIndexedDbPersistence,
+      getFunctions,
+      httpsCallable
     };
 
     if (typeof window.__onFirebaseSdkReady === 'function') {
@@ -508,7 +524,7 @@
         <div id="acc-summary-banner" class="rounded-2xl p-4 text-white shadow-md" style="background: linear-gradient(135deg, #6D5BBA 0%, #4A3B8C 58%, #C8963E 100%);">
           <div class="flex items-center justify-between pb-3 border-b border-white/20">
             <div>
-              <div class="text-[11px] text-purple-100 font-bold">旅程總花費 (依匯率折合台幣)</div>
+              <div class="text-[11px] text-purple-100 font-bold">旅程總花費 (依交易當下匯率折合台幣)</div>
               <div id="acc-total-twd" class="text-2xl font-black tracking-tight mt-0.5">NT$ 0</div>
             </div>
             <div class="text-right">
@@ -749,12 +765,12 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-black text-gray-900">☁️ Wanderia 雲端帳號與多人即時同步</div>
-            <p class="text-[10px] text-gray-500 mt-0.5">已自動連線雲端專案 (wanderia-a1b45)，登入後即可與旅伴即時共編</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">已自動連線雲端專案 (wanderia-a1b45)，登入或訪客加入即可即時共編</p>
           </div>
           <span id="tools-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-purple-50 text-[#6D5BBA] border border-purple-200 text-[10px] font-extrabold shrink-0">連線中</span>
         </div>
         <button type="button" onclick="openCloudAccountModal()" class="w-full py-2 px-3 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-extrabold transition">
-          🔐 管理雲端帳號 / 登入與備份上傳
+          🔐 管理雲端帳號 / 登入、訪客升級與備份上傳
         </button>
       </div>
 
@@ -817,6 +833,8 @@
         <button type="button" onclick="confirmResetData()" class="text-[11px] font-bold text-gray-400 hover:text-[#C8963E] underline">
           清空本機所有旅程
         </button>
+        <span class="text-gray-300">|</span>
+        <span class="text-[10px] font-mono text-gray-400">v1.3.0-guest-join</span>
       </div>
     </section>
 
@@ -1494,7 +1512,7 @@
               <span class="text-[10px] font-bold text-[#6D5BBA]">僅含隨機 Token</span>
             </div>
             <p class="text-[11px] text-gray-500 leading-relaxed">
-              邀請連結僅包含不可預測的安全 Token（不含行程個資），預設有效期 <strong>7 天</strong>。旅伴登入後確認即可加入即時共編。
+              邀請連結僅包含不可預測的安全 Token（不含行程個資）。旅伴開啟後可<strong>免登入 Gmail 直接輸入暱稱訪客加入</strong>，或使用 Google / Email 登入加入！
             </p>
             <div class="flex items-center gap-2">
               <select id="invite-expiry-hours" class="px-2.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-gray-700">
@@ -1575,14 +1593,14 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 14: ACCEPT CLOUD TRIP INVITATION (TOKEN PREVIEW)    -->
+    <!-- MODAL 14: ACCEPT CLOUD TRIP INVITATION (GUEST / ACCOUNT)  -->
     <!-- ========================================================= -->
     <div id="accept-invite-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
           <div>
             <h3 class="font-black text-gray-900 text-base">🤝 接受旅伴的雲端旅程邀請</h3>
-            <p class="text-[11px] text-gray-500">登入帳號後確認受邀旅程資訊，即可加入即時共編</p>
+            <p class="text-[11px] text-gray-500">免登入 Gmail 即可輸入暱稱訪客加入，或使用 Google / Email 登入</p>
           </div>
           <button type="button" onclick="closeAcceptInviteModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
         </div>
@@ -1598,21 +1616,74 @@
             </div>
           </div>
 
-          <!-- Invited Trip Preview Card -->
-          <div id="invite-preview-card" class="hidden p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-2">
-            <div class="text-[10px] font-black text-[#6D5BBA] uppercase tracking-wider">✨ 受邀旅程資訊確認</div>
-            <div id="invite-preview-title" class="text-base font-black text-gray-900"></div>
-            <div id="invite-preview-dates" class="text-xs font-bold text-gray-600"></div>
-            <div id="invite-preview-host" class="text-[11px] text-gray-500"></div>
-            <div id="invite-preview-expiry" class="text-[10px] text-amber-800 font-bold"></div>
+          <!-- Granular Diagnostic Error Banner -->
+          <div id="invite-error-box" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+            <div id="invite-error-title" class="text-xs font-black text-[#A8102A]">⚠️ 無法加入此邀請</div>
+            <div id="invite-error-detail" class="text-[11px] text-rose-900 leading-relaxed"></div>
+            <div id="invite-error-code" class="text-[10px] font-mono text-rose-600/90 pt-0.5"></div>
+          </div>
 
-            <div id="invite-auth-warning" class="hidden p-2.5 rounded-xl bg-amber-100/90 text-amber-950 text-[11px] font-bold">
-              ⚠️ 請先登入個人帳號，才能將此旅程綁定至您的帳號並同步編輯。
+          <!-- Invited Trip Preview & 3-Way Join Card -->
+          <div id="invite-preview-card" class="hidden p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-2.5">
+            <div class="space-y-1">
+              <div class="text-[10px] font-black text-[#6D5BBA] uppercase tracking-wider">✨ 受邀旅程資訊確認</div>
+              <div id="invite-preview-title" class="text-base font-black text-gray-900"></div>
+              <div id="invite-preview-dates" class="text-xs font-bold text-gray-600"></div>
+              <div id="invite-preview-host" class="text-[11px] text-gray-500"></div>
+              <div id="invite-preview-expiry" class="text-[10px] text-amber-800 font-bold"></div>
             </div>
 
-            <button id="confirm-join-invite-btn" type="button" onclick="confirmJoinCloudInvite()" class="w-full py-2.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-sm">
-              ✓ 確認加入此趟旅程並即時同步
-            </button>
+            <!-- Companion Nickname & Optional Member Identity Claim -->
+            <div class="p-2.5 rounded-xl bg-white border border-purple-200/80 space-y-2">
+              <div>
+                <label class="block text-[11px] font-extrabold text-gray-700 mb-1">您的旅伴顯示暱稱 *</label>
+                <input id="invite-join-nickname" type="text" maxlength="16" placeholder="輸入您的暱稱 (例: 小美、阿哲)" class="w-full px-3 py-2 rounded-xl bg-stone-50 border border-gray-200 text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
+              </div>
+              <div id="invite-claim-member-box" class="hidden">
+                <label class="block text-[11px] font-extrabold text-gray-700 mb-1">認領記帳本中既有的成員身分 (選填，避免重複名單)</label>
+                <select id="invite-claim-member-select" class="w-full px-2.5 py-2 rounded-xl bg-stone-50 border border-gray-200 text-xs font-bold text-gray-800">
+                  <option value="">＋ 建立我的新旅伴身分</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Already Signed-in Join Action -->
+            <div id="invite-signedin-join-box" class="hidden space-y-2">
+              <div id="invite-signedin-user-label" class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200"></div>
+              <button id="confirm-join-invite-btn" type="button" onclick="confirmJoinCloudInvite()" class="w-full py-2.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-sm active:scale-95 transition">
+                ✓ 確認加入此趟旅程並即時同步
+              </button>
+            </div>
+
+            <!-- 3 Frictionless Join Options When Not Signed In -->
+            <div id="invite-three-ways-box" class="space-y-2 pt-1">
+              <div class="text-[11px] font-black text-gray-800">選擇加入方式（推薦方式一，免註冊直接共編）：</div>
+
+              <!-- Way 1: One-click Guest Join (Anonymous Auth) -->
+              <button type="button" onclick="joinInviteAsGuest()" class="w-full py-2.5 px-3 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-sm active:scale-95 transition">
+                🚀 方式一：訪客快速加入（免登入 Gmail）
+              </button>
+
+              <!-- Way 2: Google Account Join -->
+              <button type="button" onclick="joinInviteWithGoogle()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-stone-50 text-gray-900 border border-gray-300 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>🌐 方式二：使用 Google 帳號登入並加入</span>
+              </button>
+
+              <!-- Way 3: Email Account Join -->
+              <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-1.5">
+                <div class="text-[11px] font-extrabold text-gray-700">✉️ 方式三：使用 Email 帳號登入或快速註冊加入</div>
+                <input id="invite-email-input" type="email" placeholder="電子信箱 (Email)" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-gray-200 text-xs" />
+                <input id="invite-password-input" type="password" minlength="6" placeholder="密碼 (至少 6 碼)" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-gray-200 text-xs" />
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="joinInviteWithEmail('login')" class="py-1.5 rounded-lg bg-stone-800 text-white text-[11px] font-extrabold">
+                    Email 登入加入
+                  </button>
+                  <button type="button" onclick="joinInviteWithEmail('register')" class="py-1.5 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold">
+                    註冊並加入
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
@@ -1672,7 +1743,7 @@
               </div>
             </form>
             <button type="button" onclick="signInAsGuestAccount()" class="w-full py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-700 font-bold text-[11px]">
-              👤 以訪客快速登入 (支援接受邀請共編)
+              👤 以訪客快速登入 (免註冊接受邀請共編)
             </button>
           </div>
 
@@ -1686,6 +1757,24 @@
               <button type="button" onclick="signOutCloudAccount()" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-[#A8102A] font-extrabold text-[11px] shrink-0">
                 登出
               </button>
+            </div>
+
+            <!-- Anonymous Guest Account Upgrade / Linking Box -->
+            <div id="guest-upgrade-account-box" class="hidden p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-2.5">
+              <div class="font-black text-[#4A3B8C]">🔗 將訪客帳號綁定正式帳號（保留原有 UID 與帳務紀錄）</div>
+              <p class="text-[11px] text-gray-600 leading-relaxed">
+                綁定 Google 或 Email 後，換手機也能登入取回您目前參與的所有旅程與記帳權限！
+              </p>
+              <button type="button" onclick="upgradeGuestWithGoogle()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-stone-50 text-gray-900 border border-gray-300 font-extrabold text-xs">
+                🌐 綁定我的 Google 帳號
+              </button>
+              <form onsubmit="upgradeGuestWithEmail(event)" class="space-y-1.5 pt-1 border-t border-purple-200/70">
+                <input id="upgrade-email-input" type="email" required placeholder="設定綁定 Email 信箱" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs" />
+                <input id="upgrade-password-input" type="password" minlength="6" required placeholder="設定登入密碼 (至少 6 碼)" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs" />
+                <button type="submit" class="w-full py-2 rounded-xl bg-[#6D5BBA] text-white font-extrabold text-xs">
+                  ✉️ 綁定 Email 並升級正式帳號
+                </button>
+              </form>
             </div>
 
             <!-- LocalStorage to Cloud Migration Prompt -->
@@ -1731,6 +1820,7 @@
     // =========================================================================
     // 0. DEFAULT PUBLIC FIREBASE WEB CONFIG (wanderia-a1b45)
     // =========================================================================
+    const WANDERIA_APP_VERSION = '1.3.0-guest-join';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
       authDomain: "wanderia-a1b45.firebaseapp.com",
@@ -1988,7 +2078,7 @@
     const APP_DB_KEY = 'universal_travel_planner_db_v1';
     const FIREBASE_CONFIG_STORAGE_KEY = 'wanderia_firebase_web_config_v1';
     const PENDING_INVITE_SESSION_KEY = 'wanderia_pending_invite_token_v1';
-    const CURRENT_SCHEMA_VERSION = 5;
+    const CURRENT_SCHEMA_VERSION = 6;
 
     let appStore = {
       schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -2002,12 +2092,14 @@
       app: null,
       auth: null,
       db: null,
+      functions: null,
       appId: typeof __app_id !== 'undefined' ? __app_id : 'wanderia-prod',
       user: null,
       syncStatus: 'local', // 'local' | 'connecting' | 'synced' | 'syncing' | 'offline' | 'error'
       syncMessage: '連線雲端中...',
       tripsUnsubscribe: null,
       remoteTripsMap: new Map(),
+      lastLoadedTimestamps: new Map(),
       pendingInviteToken: '',
       pendingInvitePreview: null,
       isApplyingRemoteSnapshot: false
@@ -2042,6 +2134,35 @@
         if (typeof structuredClone === 'function') return structuredClone(obj);
       } catch (e) {}
       return JSON.parse(JSON.stringify(obj));
+    }
+
+    function sanitizePhotoUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      if (str === null || str === undefined) return '';
+      const jsEscaped = String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n');
+      return escapeHtml(jsEscaped);
     }
 
     function buildBlankTripTemplate(overrides = {}) {
@@ -2089,6 +2210,7 @@
       });
       const src = rawTrip ? deepCloneData(rawTrip) : {};
       const permanentTripId = src.tripId || src.id || base.tripId;
+      const tripRates = src.rates || base.rates;
 
       const rawMembers = Array.isArray(src.members) && src.members.length
         ? src.members
@@ -2117,20 +2239,33 @@
             const payerMember = findMemberByIdOrName(rec.payerId, rec.payer);
             let splitterIds = [];
             if (Array.isArray(rec.splitterIds) && rec.splitterIds.length) {
-              splitterIds = rec.splitterIds.filter(id => members.some(m => m.memberId === id));
+              splitterIds = [...new Set(rec.splitterIds)];
             } else if (Array.isArray(rec.splitters) && rec.splitters.length) {
               splitterIds = rec.splitters
                 .map(n => members.find(m => m.name === n)?.memberId)
                 .filter(Boolean);
             }
             if (!splitterIds.length) splitterIds = members.map(m => m.memberId);
+
+            const lockedRate = typeof rec.lockedRateToTwd === 'number' && rec.lockedRateToTwd > 0
+              ? rec.lockedRateToTwd
+              : (rec.currency === 'TWD' ? 1 : (tripRates[rec.currency] || CURRENCY_CATALOG[rec.currency]?.defaultRate || 1));
+
+            const splitterSnapshots = rec.splitterSnapshots || {};
+            splitterIds.forEach(sid => {
+              const mObj = members.find(m => m.memberId === sid);
+              if (mObj) splitterSnapshots[sid] = { name: mObj.name, icon: mObj.icon || '🐻' };
+            });
+
             return {
               ...rec,
               id: rec.id || generateUniqueId('acc'),
-              payerId: payerMember ? payerMember.memberId : members[0].memberId,
-              payer: payerMember ? payerMember.name : members[0].name,
+              lockedRateToTwd: lockedRate,
+              payerId: payerMember ? payerMember.memberId : (rec.payerId || members[0].memberId),
+              payer: payerMember ? payerMember.name : (rec.payer || members[0].name),
               splitterIds,
-              splitters: splitterIds.map(id => members.find(m => m.memberId === id)?.name || '')
+              splitterSnapshots,
+              splitters: splitterIds.map(id => members.find(m => m.memberId === id)?.name || splitterSnapshots[id]?.name || '已離隊旅伴')
             };
           })
         : [];
@@ -2152,9 +2287,15 @@
         members,
         daysMeta,
         flights: Array.isArray(src.flights) ? src.flights : [],
-        itinerary: Array.isArray(src.itinerary) ? src.itinerary : [],
+        itinerary: Array.isArray(src.itinerary)
+          ? src.itinerary.map(it => ({ ...it, photo: sanitizePhotoUrl(it.photo) }))
+          : [],
         recommendations: Array.isArray(src.recommendations)
-          ? src.recommendations.map(r => ({ ...r, district: normalizeDistrictLabel(r.district) }))
+          ? src.recommendations.map(r => ({
+              ...r,
+              district: normalizeDistrictLabel(r.district),
+              photo: sanitizePhotoUrl(r.photo)
+            }))
           : [],
         shopping: Array.isArray(src.shopping) ? src.shopping : [],
         accExpenses,
@@ -2218,16 +2359,6 @@
         .join(' / ');
     }
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     function showToast(msg, isWarn = false, allowUndo = false) {
       const box = document.getElementById('toast-box');
       const inner = document.getElementById('toast-inner');
@@ -2245,7 +2376,7 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => {
         box.classList.add('hidden');
-      }, allowUndo ? 4500 : 2400);
+      }, allowUndo ? 4500 : 2800);
     }
 
     function createUndoSnapshot(label) {
@@ -2314,9 +2445,12 @@
       if (modalBadge) modalBadge.textContent = message;
       if (shareBadge) shareBadge.textContent = message;
       if (authBadge) {
-        authBadge.textContent = cloudState.user
-          ? `☁️ 已登入：${cloudState.user.displayName || cloudState.user.email || cloudState.user.uid.slice(0, 8)}`
-          : '🔒 尚未登入雲端帳號（點此登入同步）';
+        if (cloudState.user) {
+          const label = cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : cloudState.user.uid.slice(0, 8));
+          authBadge.textContent = `☁️ 已登入：${label}`;
+        } else {
+          authBadge.textContent = '🔒 尚未登入雲端帳號（點此登入同步）';
+        }
       }
     }
 
@@ -2342,7 +2476,6 @@
           }
         }
 
-        // Migrate any pre-existing legacy v17 LocalStorage user data without writing hardcoded trips
         const legacyItin = localStorage.getItem('hkmo_xmas_itin_v17');
         const legacyRec = localStorage.getItem('hkmo_xmas_rec_v17');
         const legacyShop = localStorage.getItem('hkmo_xmas_shop_v17');
@@ -2376,7 +2509,6 @@
           return;
         }
 
-        // Fresh user with zero trips: stay empty and render Welcome Onboarding Screen
         appStore.trips = [];
         appStore.activeTripId = '';
       } catch (e) {
@@ -2539,6 +2671,7 @@
       }
       container.innerHTML = appStore.trips.map(t => {
         const tid = t.tripId || t.id;
+        const safeTid = escapeJsAttr(tid);
         const isActive = tid === appStore.activeTripId;
         const theme = (t.theme === 'custom' && t.customColors) ? t.customColors : (THEME_PRESETS[t.theme] || THEME_PRESETS.wanderia);
         const rangeText = t.startDate && t.endDate
@@ -2550,7 +2683,7 @@
           : '<span class="px-1.5 py-0.5 rounded-md bg-stone-100 text-gray-600 text-[9px] font-bold shrink-0">📱 本機</span>';
         return `
           <div class="p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${isActive ? 'border-purple-500 bg-purple-50/40 ring-2 ring-purple-200/60' : 'border-stone-200 bg-white'}">
-            <button type="button" onclick="switchActiveTrip('${tid}')" class="min-w-0 flex-1 text-left">
+            <button type="button" onclick="switchActiveTrip('${safeTid}')" class="min-w-0 flex-1 text-left">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${theme.primary}"></span>
                 <span class="text-xs font-black text-gray-900 truncate">${escapeHtml(t.title)}</span>
@@ -2565,9 +2698,9 @@
               </div>
             </button>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="shareSpecificTrip('${tid}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[10px] font-extrabold text-amber-950">共用</button>
-              <button type="button" onclick="editExistingTrip('${tid}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-700">設定</button>
-              <button type="button" onclick="deleteTrip('${tid}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-[#A8102A]">刪除</button>
+              <button type="button" onclick="shareSpecificTrip('${safeTid}')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[10px] font-extrabold text-amber-950">共用</button>
+              <button type="button" onclick="editExistingTrip('${safeTid}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-700">設定</button>
+              <button type="button" onclick="deleteTrip('${safeTid}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-[#A8102A]">刪除</button>
             </div>
           </div>
         `;
@@ -2876,8 +3009,90 @@
     }
 
     // =========================================================================
-    // 6. REAL-TIME FIREBASE AUTH, FIRESTORE SYNC & TOKEN INVITE ENGINE
+    // 6. REAL-TIME FIREBASE AUTH, FIRESTORE SYNC & GUEST/ACCOUNT INVITE ENGINE
     // =========================================================================
+    function classifyJoinError(err, fallbackContext = '') {
+      const code = String(err?.code || err?.message || '').toLowerCase();
+      if (code.includes('not-found') || code.includes('invite_not_found')) {
+        return {
+          title: '邀請不存在',
+          detail: '找不到此邀請連結或 Token，可能輸入不完整或已被清除。請請主揪重新產生一次邀請連結。',
+          diag: '[ERR_INVITE_NOT_FOUND] (not-found)'
+        };
+      }
+      if (code.includes('invite_expired') || code.includes('expired')) {
+        return {
+          title: '邀請已過期',
+          detail: '此邀請連結已超過設定的有效期限（例如 24 小時或 7 天），無法再使用。請請主揪產生新的邀請連結。',
+          diag: '[ERR_INVITE_EXPIRED] (expired)'
+        };
+      }
+      if (code.includes('invite_revoked') || code.includes('revoked')) {
+        return {
+          title: '邀請已撤銷',
+          detail: '此邀請連結已被旅程建立者或管理者手動撤銷失效。',
+          diag: '[ERR_INVITE_REVOKED] (revoked)'
+        };
+      }
+      if (code.includes('admin-restricted-operation') || code.includes('operation-not-allowed')) {
+        return {
+          title: 'Firebase 匿名登入尚未啟用',
+          detail: '主揪尚未在 Firebase Console ➔ Authentication ➔ Sign-in method 啟用「匿名 (Anonymous)」登入。您可改用下方的 Google 或 Email 方式加入，或請主揪開啟匿名登入開關。',
+          diag: `[ERR_ANON_DISABLED] (${err?.code || 'operation-not-allowed'})`
+        };
+      }
+      if (code.includes('unauthenticated') || code.includes('auth/')) {
+        return {
+          title: '尚未完成身分驗證',
+          detail: '登入驗證未完成或連線憑證失效，請重新點擊加入或改用 Email 登入方式。',
+          diag: `[ERR_UNAUTHENTICATED] (${err?.code || 'auth-failed'})`
+        };
+      }
+      if (code.includes('permission-denied')) {
+        return {
+          title: 'Firestore 權限不足（permission-denied）',
+          detail: '資料庫安全規則拒絕了此次加入請求。可能原因：(1) 邀請連結已過期或被撤銷；(2) 主揪尚未將最新 firestore.rules 發佈至 Firebase Console。',
+          diag: `[ERR_JOIN_PERMISSION_DENIED] (${err?.code || 'permission-denied'})`
+        };
+      }
+      if (code.includes('trip_not_found')) {
+        return {
+          title: '雲端旅程不存在',
+          detail: '此邀請對應的雲端旅程可能已被建立者刪除。',
+          diag: '[ERR_TRIP_NOT_FOUND] (trip-not-found)'
+        };
+      }
+      if (code.includes('unavailable') || code.includes('network') || code.includes('offline') || code.includes('failed-precondition')) {
+        return {
+          title: '網路連線失敗',
+          detail: '目前無法連線至雲端伺服器，請確認網路訊號正常後再試一次（您的邀請 Token 仍完整保留）。',
+          diag: `[ERR_NETWORK] (${err?.code || 'network-error'})`
+        };
+      }
+      return {
+        title: '加入旅程未完成',
+        detail: fallbackContext || '發生未預期的驗證或同步錯誤，請檢查網路狀態後重試（您的邀請連結仍保留）。',
+        diag: `[ERR_JOIN_UNKNOWN] (${err?.code || err?.message || 'unknown'})`
+      };
+    }
+
+    function showInviteDiagnosticError(errObj) {
+      const box = document.getElementById('invite-error-box');
+      const titleEl = document.getElementById('invite-error-title');
+      const detailEl = document.getElementById('invite-error-detail');
+      const codeEl = document.getElementById('invite-error-code');
+      if (!box || !titleEl || !detailEl || !codeEl) return;
+      titleEl.textContent = `⚠️ ${errObj.title}`;
+      detailEl.textContent = errObj.detail;
+      codeEl.textContent = `診斷代碼：${errObj.diag}`;
+      box.classList.remove('hidden');
+    }
+
+    function hideInviteDiagnosticError() {
+      const box = document.getElementById('invite-error-box');
+      if (box) box.classList.add('hidden');
+    }
+
     function getStoredFirebaseConfig() {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
@@ -2950,6 +3165,13 @@
             await sdk.setPersistence(cloudState.auth, sdk.browserLocalPersistence);
           } catch (pErr) {}
           cloudState.db = sdk.getFirestore(cloudState.app);
+          if (sdk.getFunctions) {
+            try {
+              cloudState.functions = sdk.getFunctions(cloudState.app, 'asia-east1');
+            } catch (fnErr) {
+              try { cloudState.functions = sdk.getFunctions(cloudState.app); } catch (e2) {}
+            }
+          }
           try {
             await sdk.enableIndexedDbPersistence(cloudState.db);
           } catch (persistErr) {}
@@ -2971,7 +3193,7 @@
         } catch (redirErr) {
           console.warn('Redirect result:', redirErr);
           if (redirErr && redirErr.code) {
-            showToast(`Google 跳轉登入未完成 (${redirErr.code})，建議改用下方 Email 登入`, true);
+            showToast(`Google 跳轉登入未完成 (${redirErr.code})，建議改用訪客快速加入或 Email 登入`, true);
           }
         }
 
@@ -2994,9 +3216,11 @@
               cloudState.tripsUnsubscribe = null;
             }
             cloudState.remoteTripsMap.clear();
+            cloudState.lastLoadedTimestamps.clear();
             updateSyncStatusUI('local', '點此登入雲端');
           }
           refreshCloudAccountModalUI();
+          refreshAcceptInviteAuthUI();
           renderHeaderMeta();
         });
       } catch (err) {
@@ -3046,6 +3270,9 @@
               norm.isCloudTrip = true;
               incomingIds.add(norm.tripId);
               cloudState.remoteTripsMap.set(norm.tripId, norm);
+              if (data.updatedAt) {
+                cloudState.lastLoadedTimestamps.set(norm.tripId, data.updatedAt);
+              }
 
               const idx = appStore.trips.findIndex(t => (t.tripId || t.id) === norm.tripId);
               if (idx !== -1) {
@@ -3088,6 +3315,19 @@
       );
     }
 
+    function mergeArrayById(remoteArr, localArr) {
+      const rList = Array.isArray(remoteArr) ? remoteArr : [];
+      const lList = Array.isArray(localArr) ? localArr : [];
+      const mergedMap = new Map();
+      rList.forEach(item => {
+        if (item && item.id) mergedMap.set(item.id, item);
+      });
+      lList.forEach(item => {
+        if (item && item.id) mergedMap.set(item.id, item);
+      });
+      return Array.from(mergedMap.values());
+    }
+
     async function pushTripUpdateToFirestore(trip, changedFields = null) {
       const sdk = window.__FirebaseSDK;
       if (!sdk || !cloudState.db || !cloudState.user || !trip) return;
@@ -3099,18 +3339,38 @@
         const cleanTrip = normalizeTripObject(trip);
         const now = Date.now();
         const actorUid = cloudState.user.uid;
+        const mergeableListFields = new Set(['itinerary', 'recommendations', 'shopping', 'accExpenses', 'flights']);
 
-        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0) {
-          const patch = {
-            updatedAt: now,
-            updatedBy: actorUid
-          };
-          changedFields.forEach(field => {
-            if (Object.prototype.hasOwnProperty.call(cleanTrip, field)) {
-              patch[field] = cleanTrip[field];
+        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0 && sdk.runTransaction) {
+          let hadConcurrentConflict = false;
+          await sdk.runTransaction(cloudState.db, async (tx) => {
+            const snap = await tx.get(tripRef);
+            if (!snap.exists()) {
+              throw new Error('trip_doc_missing');
             }
+            const remoteData = snap.data();
+            const lastSeen = cloudState.lastLoadedTimestamps.get(tripId) || 0;
+            if (remoteData.updatedAt && lastSeen && remoteData.updatedAt > lastSeen && remoteData.updatedBy !== actorUid) {
+              hadConcurrentConflict = true;
+            }
+            const patch = {
+              updatedAt: now,
+              updatedBy: actorUid
+            };
+            changedFields.forEach(field => {
+              if (!Object.prototype.hasOwnProperty.call(cleanTrip, field)) return;
+              if (mergeableListFields.has(field) && hadConcurrentConflict && Array.isArray(remoteData[field])) {
+                patch[field] = mergeArrayById(remoteData[field], cleanTrip[field]);
+              } else {
+                patch[field] = cleanTrip[field];
+              }
+            });
+            tx.update(tripRef, patch);
           });
-          await sdk.updateDoc(tripRef, patch);
+          cloudState.lastLoadedTimestamps.set(tripId, now);
+          if (hadConcurrentConflict) {
+            showToast('🔄 偵測到旅伴剛更新，已自動合併最新資料');
+          }
         } else {
           const payload = {
             ...cleanTrip,
@@ -3124,7 +3384,7 @@
               ...(trip.memberProfiles || {}),
               [actorUid]: {
                 uid: actorUid,
-                name: cloudState.user.displayName || cloudState.user.email || '旅伴',
+                name: cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : '旅伴'),
                 email: cloudState.user.email || ''
               }
             },
@@ -3132,6 +3392,7 @@
             updatedBy: actorUid
           };
           await sdk.setDoc(tripRef, payload, { merge: true });
+          cloudState.lastLoadedTimestamps.set(tripId, now);
         }
         updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
       } catch (err) {
@@ -3180,12 +3441,17 @@
         const expiresAt = Date.now() + hours * 3600 * 1000;
         const inviteRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_invites', token);
 
+        const claimableMembers = (trip.members || [])
+          .filter(m => !m.linkedUid)
+          .map(m => ({ memberId: m.memberId, name: m.name, icon: m.icon || '🐻' }));
+
         await sdk.setDoc(inviteRef, {
           token,
           tripId: trip.tripId,
           tripTitle: trip.title,
           startDate: trip.startDate || '',
           endDate: trip.endDate || '',
+          claimableMembers,
           createdBy: cloudState.user.uid,
           creatorName: cloudState.user.displayName || cloudState.user.email || '旅程建立者',
           createdAt: Date.now(),
@@ -3271,6 +3537,28 @@
       }
     }
 
+    function refreshAcceptInviteAuthUI() {
+      const signedInBox = document.getElementById('invite-signedin-join-box');
+      const threeWaysBox = document.getElementById('invite-three-ways-box');
+      const userLabel = document.getElementById('invite-signedin-user-label');
+      const nickInput = document.getElementById('invite-join-nickname');
+
+      if (cloudState.user) {
+        if (signedInBox) signedInBox.classList.remove('hidden');
+        if (threeWaysBox) threeWaysBox.classList.add('hidden');
+        const nameStr = cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : 'Wanderia 會員');
+        if (userLabel) {
+          userLabel.textContent = `✅ 目前已驗證身分：${nameStr} (${cloudState.user.isAnonymous ? '訪客模式' : '正式帳號'})`;
+        }
+        if (nickInput && !nickInput.value.trim() && cloudState.user.displayName) {
+          nickInput.value = cloudState.user.displayName;
+        }
+      } else {
+        if (signedInBox) signedInBox.classList.add('hidden');
+        if (threeWaysBox) threeWaysBox.classList.remove('hidden');
+      }
+    }
+
     async function previewInviteToken(rawInput) {
       let token = String(rawInput || '').trim();
       const match = token.match(/[?&]invite=([^&#\s]+)/i);
@@ -3284,11 +3572,12 @@
 
       cloudState.pendingInviteToken = token;
       try { sessionStorage.setItem(PENDING_INVITE_SESSION_KEY, token); } catch (e) {}
+      hideInviteDiagnosticError();
 
       const sdk = window.__FirebaseSDK;
       if (!sdk || !cloudState.enabled || !cloudState.db) {
-        openCloudAccountModal();
-        showToast('正在初始化雲端連線，請稍候再試', true);
+        openAcceptInviteModal();
+        showInviteDiagnosticError(classifyJoinError({ code: 'unavailable' }));
         return;
       }
 
@@ -3297,37 +3586,26 @@
       if (inp) inp.value = token;
 
       const previewCard = document.getElementById('invite-preview-card');
-      const authWarn = document.getElementById('invite-auth-warning');
-      const joinBtn = document.getElementById('confirm-join-invite-btn');
-
-      if (!cloudState.user) {
-        if (previewCard) previewCard.classList.remove('hidden');
-        document.getElementById('invite-preview-title').textContent = '待驗證雲端旅程邀請';
-        document.getElementById('invite-preview-dates').textContent = '請先完成登入後系統將自動載入受邀旅程詳情';
-        document.getElementById('invite-preview-host').textContent = '';
-        document.getElementById('invite-preview-expiry').textContent = '';
-        if (authWarn) authWarn.classList.remove('hidden');
-        if (joinBtn) {
-          joinBtn.textContent = '前往登入帳號以驗證邀請 →';
-          joinBtn.onclick = () => { closeAcceptInviteModal(); openCloudAccountModal(); };
-        }
-        return;
-      }
+      const claimBox = document.getElementById('invite-claim-member-box');
+      const claimSel = document.getElementById('invite-claim-member-select');
 
       try {
         const inviteRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_invites', token);
         const snap = await sdk.getDoc(inviteRef);
         if (!snap.exists()) {
-          showToast('找不到此邀請連結，可能已過期或不存在', true);
+          if (previewCard) previewCard.classList.add('hidden');
+          showInviteDiagnosticError(classifyJoinError({ code: 'invite_not_found' }));
           return;
         }
         const inv = snap.data();
         if (inv.revoked) {
-          showToast('⚠️ 此邀請連結已被建立者撤銷', true);
+          if (previewCard) previewCard.classList.add('hidden');
+          showInviteDiagnosticError(classifyJoinError({ code: 'invite_revoked' }));
           return;
         }
         if (inv.expiresAt && Date.now() > inv.expiresAt) {
-          showToast('⚠️ 此邀請連結已超過有效期限', true);
+          if (previewCard) previewCard.classList.add('hidden');
+          showInviteDiagnosticError(classifyJoinError({ code: 'invite_expired' }));
           return;
         }
 
@@ -3339,83 +3617,335 @@
           : '📅 雲端即時共編旅程';
         document.getElementById('invite-preview-host').textContent = `👤 邀請人：${inv.creatorName || '旅伴'}`;
         document.getElementById('invite-preview-expiry').textContent = `⏳ 連結有效至：${new Date(inv.expiresAt).toLocaleString()}`;
-        if (authWarn) authWarn.classList.add('hidden');
-        if (joinBtn) {
-          joinBtn.textContent = '✓ 確認加入此趟旅程並即時同步';
-          joinBtn.onclick = confirmJoinCloudInvite;
+
+        // Populate optional companion member identity claiming dropdown
+        const claimable = Array.isArray(inv.claimableMembers) ? inv.claimableMembers : [];
+        if (claimBox && claimSel) {
+          if (claimable.length > 0) {
+            claimSel.innerHTML = `<option value="">＋ 建立我的新旅伴身分</option>` +
+              claimable.map(m => `<option value="${escapeHtml(m.memberId)}">認領：${m.icon || '🐻'} ${escapeHtml(m.name)}</option>`).join('');
+            claimBox.classList.remove('hidden');
+          } else {
+            claimBox.classList.add('hidden');
+          }
         }
+
+        refreshAcceptInviteAuthUI();
       } catch (err) {
         console.error('previewInviteToken error:', err);
-        showToast('讀取邀請資訊失敗，請確認網路連線', true);
+        if (previewCard) previewCard.classList.add('hidden');
+        showInviteDiagnosticError(classifyJoinError(err));
       }
     }
 
-    async function confirmJoinCloudInvite() {
+    async function joinInviteAsGuest() {
       const sdk = window.__FirebaseSDK;
-      const inv = cloudState.pendingInvitePreview;
-      if (!sdk || !cloudState.db || !cloudState.user || !inv || !inv.tripId) {
-        showToast('邀請狀態無效，請重新查詢邀請連結', true);
+      const nickInput = document.getElementById('invite-join-nickname');
+      const nickname = nickInput ? nickInput.value.trim() : '';
+      if (!nickname) {
+        showToast('請先輸入您的旅伴顯示暱稱！', true);
+        if (nickInput) nickInput.focus();
+        return;
+      }
+      if (!sdk || !cloudState.auth) {
+        showInviteDiagnosticError(classifyJoinError({ code: 'unavailable' }));
         return;
       }
 
+      hideInviteDiagnosticError();
       try {
-        updateSyncStatusUI('syncing', '🔄 加入旅程中...');
-        const uid = cloudState.user.uid;
-        const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', inv.tripId);
-        const tripSnap = await sdk.getDoc(tripRef);
+        updateSyncStatusUI('syncing', '🔄 建立訪客身分中...');
+        if (!cloudState.user) {
+          const cred = await sdk.signInAnonymously(cloudState.auth);
+          if (cred && cred.user) {
+            await sdk.updateProfile(cred.user, { displayName: nickname });
+            cloudState.user = cred.user;
+          }
+        } else if (!cloudState.user.displayName) {
+          await sdk.updateProfile(cloudState.user, { displayName: nickname });
+        }
+        await confirmJoinCloudInvite(nickname);
+      } catch (err) {
+        console.error('joinInviteAsGuest error:', err);
+        updateSyncStatusUI('error', '⚠️ 訪客加入失敗');
+        showInviteDiagnosticError(classifyJoinError(err));
+      }
+    }
 
-        if (!tripSnap.exists()) {
-          showToast('找不到該趟雲端旅程，可能已被建立者刪除', true);
-          return;
+    async function joinInviteWithGoogle() {
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.auth) return;
+      hideInviteDiagnosticError();
+      try {
+        await sdk.setPersistence(cloudState.auth, sdk.browserLocalPersistence);
+        const provider = new sdk.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const result = await sdk.signInWithPopup(cloudState.auth, provider);
+        if (result && result.user) {
+          cloudState.user = result.user;
+          const nickInput = document.getElementById('invite-join-nickname');
+          const nickname = (nickInput && nickInput.value.trim()) || result.user.displayName || '旅伴';
+          await confirmJoinCloudInvite(nickname);
+        }
+      } catch (err) {
+        console.error('joinInviteWithGoogle error:', err);
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          if (isStandalone) {
+            showInviteDiagnosticError({
+              title: 'iPhone 主畫面模式無法彈出 Google 視窗',
+              detail: '請直接點擊上方的「🚀 方式一：訪客快速加入（免登入 Gmail）」或使用「✉️ 方式三：Email 登入加入」即可秒速共編！',
+              diag: '[ERR_PWA_POPUP_BLOCKED]'
+            });
+            return;
+          }
+          try {
+            const provider = new sdk.GoogleAuthProvider();
+            await sdk.signInWithRedirect(cloudState.auth, provider);
+          } catch (rErr) {
+            showInviteDiagnosticError(classifyJoinError(rErr));
+          }
+        } else {
+          showInviteDiagnosticError(classifyJoinError(err));
+        }
+      }
+    }
+
+    async function joinInviteWithEmail(mode) {
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.auth) return;
+      const email = document.getElementById('invite-email-input')?.value.trim();
+      const password = document.getElementById('invite-password-input')?.value;
+      const nickInput = document.getElementById('invite-join-nickname');
+      const nickname = (nickInput && nickInput.value.trim()) || (email ? email.split('@')[0] : '旅伴');
+      if (!email || !password) {
+        showToast('請輸入 Email 信箱與密碼 (至少 6 碼)', true);
+        return;
+      }
+      hideInviteDiagnosticError();
+      try {
+        let cred;
+        if (mode === 'register') {
+          cred = await sdk.createUserWithEmailAndPassword(cloudState.auth, email, password);
+          if (cred.user && nickname) {
+            await sdk.updateProfile(cred.user, { displayName: nickname });
+          }
+        } else {
+          cred = await sdk.signInWithEmailAndPassword(cloudState.auth, email, password);
+        }
+        if (cred && cred.user) {
+          cloudState.user = cred.user;
+          await confirmJoinCloudInvite(nickname);
+        }
+      } catch (err) {
+        console.error('joinInviteWithEmail error:', err);
+        showInviteDiagnosticError(classifyJoinError(err));
+      }
+    }
+
+    async function confirmJoinCloudInvite(explicitNickname = '') {
+      const sdk = window.__FirebaseSDK;
+      const inv = cloudState.pendingInvitePreview;
+      if (!sdk || !cloudState.db || !inv || !inv.tripId || !inv.token) {
+        showInviteDiagnosticError(classifyJoinError({ code: 'invite_not_found' }));
+        return;
+      }
+      if (!cloudState.user) {
+        showInviteDiagnosticError(classifyJoinError({ code: 'unauthenticated' }));
+        return;
+      }
+
+      const nickInput = document.getElementById('invite-join-nickname');
+      const claimedMemberId = document.getElementById('invite-claim-member-select')?.value || '';
+      const displayName = String(
+        explicitNickname ||
+        (nickInput && nickInput.value.trim()) ||
+        cloudState.user.displayName ||
+        (cloudState.user.email ? cloudState.user.email.split('@')[0] : '') ||
+        '訪客旅伴'
+      ).trim();
+
+      hideInviteDiagnosticError();
+      updateSyncStatusUI('syncing', '🔄 加入旅程中...');
+
+      try {
+        // Re-verify invite validity right before joining
+        const inviteRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_invites', inv.token);
+        const latestInvSnap = await sdk.getDoc(inviteRef);
+        if (!latestInvSnap.exists()) {
+          throw { code: 'invite_not_found' };
+        }
+        const latestInv = latestInvSnap.data();
+        if (latestInv.revoked) {
+          throw { code: 'invite_revoked' };
+        }
+        if (latestInv.expiresAt && Date.now() > latestInv.expiresAt) {
+          throw { code: 'invite_expired' };
         }
 
-        const data = tripSnap.data();
-        const nextMemberUids = [...new Set([...(data.memberUids || []), uid])];
-        const nextRoles = { ...(data.roles || {}) };
-        if (!nextRoles[uid]) nextRoles[uid] = 'member';
-        const nextProfiles = {
-          ...(data.memberProfiles || {}),
-          [uid]: {
-            uid,
-            name: cloudState.user.displayName || cloudState.user.email || '新加入旅伴',
-            email: cloudState.user.email || ''
-          }
-        };
+        const uid = cloudState.user.uid;
+        let joinedTripId = inv.tripId;
+        let usedBackendFunction = false;
 
-        const existingMembers = Array.isArray(data.members) ? [...data.members] : [];
-        if (!existingMembers.some(m => m.linkedUid === uid)) {
-          existingMembers.push({
-            memberId: generateUniqueId('mem'),
-            linkedUid: uid,
-            name: cloudState.user.displayName || (cloudState.user.email ? cloudState.user.email.split('@')[0] : '旅伴'),
-            icon: MEMBER_ICON_POOL[existingMembers.length % MEMBER_ICON_POOL.length]
+        // 1. Primary path: Trusted Firebase Cloud Function (`acceptWanderiaInvite`) if deployed
+        if (sdk.httpsCallable && cloudState.functions) {
+          try {
+            const acceptFn = sdk.httpsCallable(cloudState.functions, 'acceptWanderiaInvite');
+            const fnRes = await acceptFn({
+              token: inv.token,
+              nickname: displayName,
+              claimedMemberId
+            });
+            if (fnRes && fnRes.data && fnRes.data.tripId) {
+              joinedTripId = fnRes.data.tripId;
+              usedBackendFunction = true;
+            }
+          } catch (fnErr) {
+            const fnCode = String(fnErr?.code || '');
+            // Only fall back to zero-read Firestore rules join if Cloud Function is not deployed on Spark plan
+            if (fnCode.includes('not-found') || fnCode.includes('unimplemented') || fnCode.includes('internal')) {
+              usedBackendFunction = false;
+            } else {
+              throw fnErr;
+            }
+          }
+        }
+
+        // 2. Spark-compatible zero-read blind-write join (does NOT call getDoc(tripRef) before gaining permission)
+        if (!usedBackendFunction) {
+          const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', inv.tripId);
+          await sdk.updateDoc(tripRef, {
+            memberUids: sdk.arrayUnion(uid),
+            [`roles.${uid}`]: 'member',
+            [`memberProfiles.${uid}`]: {
+              uid,
+              name: displayName,
+              email: cloudState.user.email || '',
+              isAnonymous: !!cloudState.user.isAnonymous,
+              claimedMemberId: claimedMemberId || ''
+            },
+            joinedInviteToken: inv.token,
+            updatedAt: Date.now(),
+            updatedBy: uid
           });
         }
 
-        await sdk.updateDoc(tripRef, {
-          memberUids: nextMemberUids,
-          roles: nextRoles,
-          memberProfiles: nextProfiles,
-          members: existingMembers,
-          joinedInviteToken: inv.token,
-          updatedAt: Date.now(),
-          updatedBy: uid
-        });
+        // Now caller is an authorized member; read & reconcile companion member entry
+        const tripRefAfterJoin = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', joinedTripId);
+        const tripSnap = await sdk.getDoc(tripRefAfterJoin);
+        if (!tripSnap.exists()) {
+          throw { code: 'trip_not_found' };
+        }
 
+        const tripData = tripSnap.data();
+        const existingMembers = Array.isArray(tripData.members) ? [...tripData.members] : [];
+        let membersUpdated = false;
+
+        if (!existingMembers.some(m => m.linkedUid === uid)) {
+          if (claimedMemberId) {
+            const targetMem = existingMembers.find(m => m.memberId === claimedMemberId && !m.linkedUid);
+            if (targetMem) {
+              targetMem.linkedUid = uid;
+              if (displayName) targetMem.name = displayName;
+              membersUpdated = true;
+            }
+          }
+          if (!membersUpdated) {
+            existingMembers.push({
+              memberId: generateUniqueId('mem'),
+              linkedUid: uid,
+              name: displayName,
+              icon: MEMBER_ICON_POOL[existingMembers.length % MEMBER_ICON_POOL.length]
+            });
+            membersUpdated = true;
+          }
+          if (membersUpdated) {
+            await sdk.updateDoc(tripRefAfterJoin, {
+              members: existingMembers,
+              updatedAt: Date.now(),
+              updatedBy: uid
+            });
+          }
+        }
+
+        const joinedNorm = normalizeTripObject({
+          ...tripData,
+          members: existingMembers,
+          tripId: joinedTripId,
+          id: joinedTripId,
+          isCloudTrip: true
+        });
+        const existIdx = appStore.trips.findIndex(t => (t.tripId || t.id) === joinedTripId);
+        if (existIdx !== -1) appStore.trips[existIdx] = joinedNorm;
+        else appStore.trips.unshift(joinedNorm);
+
+        appStore.activeTripId = joinedTripId;
+        syncRuntimeStateWithTrip(joinedNorm);
+        localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
+
+        // Only clear invite token AFTER trip data is successfully loaded and saved
         cloudState.pendingInviteToken = '';
         cloudState.pendingInvitePreview = null;
         try { sessionStorage.removeItem(PENDING_INVITE_SESSION_KEY); } catch (e) {}
         cleanShareParamsFromUrl();
 
-        appStore.activeTripId = inv.tripId;
-        saveState();
         closeAcceptInviteModal();
         closeShareTripModal();
-        showToast(`🎉 已成功加入並切換至「${inv.tripTitle}」！`);
+        renderAll();
+        updateSyncStatusUI('synced', '☁️ 已同步');
+        showToast(`🎉 歡迎 ${displayName}！已成功加入「${joinedNorm.title || inv.tripTitle}」`);
       } catch (err) {
         console.error('confirmJoinCloudInvite error:', err);
         updateSyncStatusUI('error', '⚠️ 加入失敗');
-        showToast('加入旅程失敗：邀請可能已過期、被撤銷或權限不足', true);
+        showInviteDiagnosticError(classifyJoinError(err));
+      }
+    }
+
+    async function upgradeGuestWithGoogle() {
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.auth || !cloudState.user || !cloudState.user.isAnonymous) return;
+      try {
+        const provider = new sdk.GoogleAuthProvider();
+        const cred = await sdk.linkWithPopup(cloudState.user, provider);
+        if (cred && cred.user) {
+          cloudState.user = cred.user;
+          refreshCloudAccountModalUI();
+          renderHeaderMeta();
+          showToast('🎉 已成功綁定 Google 帳號！原有旅程與記帳紀錄完整保留');
+        }
+      } catch (err) {
+        console.error('upgradeGuestWithGoogle error:', err);
+        if (err && err.code === 'auth/credential-already-in-use') {
+          showToast('此 Google 帳號已註冊過 Wanderia，請先登出訪客後直接登入該 Google 帳號', true);
+        } else {
+          showToast(`綁定失敗 (${err?.code || '請改用下方 Email 綁定'})`, true);
+        }
+      }
+    }
+
+    async function upgradeGuestWithEmail(e) {
+      e.preventDefault();
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.auth || !cloudState.user || !cloudState.user.isAnonymous) return;
+      const email = document.getElementById('upgrade-email-input')?.value.trim();
+      const password = document.getElementById('upgrade-password-input')?.value;
+      if (!email || !password) return;
+      try {
+        const credObj = sdk.EmailAuthProvider.credential(email, password);
+        const result = await sdk.linkWithCredential(cloudState.user, credObj);
+        if (result && result.user) {
+          cloudState.user = result.user;
+          refreshCloudAccountModalUI();
+          renderHeaderMeta();
+          showToast('🎉 已成功綁定 Email 並升級為正式帳號！');
+        }
+      } catch (err) {
+        console.error('upgradeGuestWithEmail error:', err);
+        if (err && err.code === 'auth/email-already-in-use') {
+          showToast('此 Email 已被其他帳號使用，請改用其他信箱或直接登入該帳號', true);
+        } else {
+          showToast(`綁定失敗：${err?.message || '請確認信箱與密碼格式'}`, true);
+        }
       }
     }
 
@@ -3508,8 +4038,8 @@
         const activeInvs = (trip.activeInvites || []).filter(i => !i.revoked && i.expiresAt > Date.now());
         invitesList.innerHTML = activeInvs.map(inv => `
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 text-[10px]">
-            <span class="font-mono text-gray-600 truncate">Token: ${escapeHtml(inv.token.slice(0, 12))}... (到期 ${new Date(inv.expiresAt).toLocaleDateString()})</span>
-            <button type="button" onclick="revokeCloudInviteToken('${escapeHtml(inv.token)}')" class="px-2 py-0.5 rounded-lg bg-rose-50 text-[#A8102A] font-extrabold shrink-0">
+            <span class="font-mono text-gray-600 truncate">Token: ${escapeHtml(inv.token.slice(0, 12))}... (到期 ${new Date(inv.expiresAt).toLocaleString()})</span>
+            <button type="button" onclick="revokeCloudInviteToken('${escapeJsAttr(inv.token)}')" class="px-2 py-0.5 rounded-lg bg-rose-50 text-[#A8102A] font-extrabold shrink-0">
               撤銷連結
             </button>
           </div>
@@ -3527,18 +4057,19 @@
           const role = uid === trip.ownerId ? 'owner' : ((trip.roles && trip.roles[uid]) || 'member');
           const isMe = uid === cloudState.user.uid;
           const displayName = prof.name || (isMe ? (cloudState.user.displayName || '我') : `旅伴 (${uid.slice(0, 6)})`);
+          const safeUid = escapeJsAttr(uid);
 
           let controls = '';
           if (myRole === 'owner' && uid !== trip.ownerId) {
             controls = `
-              <select onchange="updateCollaboratorRole('${escapeHtml(uid)}', this.value)" class="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[10px] font-bold">
+              <select onchange="updateCollaboratorRole('${safeUid}', this.value)" class="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[10px] font-bold">
                 <option value="admin" ${role === 'admin' ? 'selected' : ''}>管理者</option>
                 <option value="member" ${role === 'member' ? 'selected' : ''}>一般成員</option>
               </select>
-              <button type="button" onclick="removeCollaboratorFromTrip('${escapeHtml(uid)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-[#A8102A] text-[10px] font-bold">移除</button>
+              <button type="button" onclick="removeCollaboratorFromTrip('${safeUid}')" class="px-2 py-1 rounded-lg bg-rose-50 text-[#A8102A] text-[10px] font-bold">移除</button>
             `;
           } else if (myRole === 'admin' && role === 'member') {
-            controls = `<button type="button" onclick="removeCollaboratorFromTrip('${escapeHtml(uid)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-[#A8102A] text-[10px] font-bold">移除</button>`;
+            controls = `<button type="button" onclick="removeCollaboratorFromTrip('${safeUid}')" class="px-2 py-1 rounded-lg bg-rose-50 text-[#A8102A] text-[10px] font-bold">移除</button>`;
           } else if (isMe && uid !== trip.ownerId) {
             controls = `<button type="button" onclick="leaveCurrentCloudTrip()" class="px-2 py-1 rounded-lg bg-rose-50 text-[#A8102A] text-[10px] font-bold">退出旅程</button>`;
           }
@@ -3546,7 +4077,7 @@
           return `
             <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-stone-200/80 text-xs">
               <div class="min-w-0">
-                <div class="font-extrabold text-gray-900 truncate">${escapeHtml(displayName)} ${isMe ? '(我)' : ''}</div>
+                <div class="font-extrabold text-gray-900 truncate">${escapeHtml(displayName)} ${isMe ? '(我)' : ''} ${prof.isAnonymous ? '<span class="text-[9px] px-1 py-0.2 rounded bg-stone-100 text-gray-500">訪客</span>' : ''}</div>
                 <div class="text-[10px] text-gray-500">${roleLabels[role] || '一般成員'}</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">${controls}</div>
@@ -3569,8 +4100,6 @@
         const provider = new sdk.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
-        // iOS Safari 16.4+ blocks cross-origin signInWithRedirect cookies (ITP).
-        // Always attempt signInWithPopup first so Safari returns the credential directly.
         try {
           const result = await sdk.signInWithPopup(cloudState.auth, provider);
           if (result && result.user) {
@@ -3643,7 +4172,8 @@
         showToast('已以訪客帳號登入雲端！');
       } catch (err) {
         console.error('Anonymous sign-in error:', err);
-        showToast('訪客登入失敗，請確認 Firebase Console 已開啟匿名登入', true);
+        const info = classifyJoinError(err);
+        showToast(`${info.title}：${info.detail}`, true);
       }
     }
 
@@ -3651,8 +4181,24 @@
       const sdk = window.__FirebaseSDK;
       if (!sdk || !cloudState.auth) return;
       try {
+        if (cloudState.tripsUnsubscribe) {
+          cloudState.tripsUnsubscribe();
+          cloudState.tripsUnsubscribe = null;
+        }
+        cloudState.remoteTripsMap.clear();
+        cloudState.lastLoadedTimestamps.clear();
+
         await sdk.signOut(cloudState.auth);
-        showToast('已登出雲端帳號');
+
+        appStore.trips = appStore.trips.filter(t => !t.isCloudTrip);
+        appStore.activeTripId = appStore.trips[0]?.tripId || '';
+        localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
+        state.selectedDay = 'overview';
+        syncRuntimeStateWithTrip(hasAnyTrips() ? getCurrentTrip() : null);
+
+        renderAll();
+        refreshCloudAccountModalUI();
+        showToast('已登出雲端帳號並清除本機雲端快取');
       } catch (err) {
         showToast('登出失敗', true);
       }
@@ -3694,6 +4240,7 @@
       const signedInBox = document.getElementById('cloud-auth-signedin-box');
       const userNameEl = document.getElementById('cloud-user-name');
       const userEmailEl = document.getElementById('cloud-user-email');
+      const guestUpgradeBox = document.getElementById('guest-upgrade-account-box');
       const migBox = document.getElementById('local-migration-box');
       const migDesc = document.getElementById('local-migration-desc');
 
@@ -3718,7 +4265,11 @@
       if (modeBadge) modeBadge.textContent = cloudState.syncMessage || '☁️ 已同步';
       if (uidEl) uidEl.textContent = `唯一帳號識別碼 (userId)：${cloudState.user.uid}`;
       if (userNameEl) userNameEl.textContent = cloudState.user.displayName || (cloudState.user.isAnonymous ? '訪客旅伴帳號' : 'Wanderia 會員');
-      if (userEmailEl) userEmailEl.textContent = cloudState.user.email || `UID: ${cloudState.user.uid}`;
+      if (userEmailEl) userEmailEl.textContent = cloudState.user.email || (cloudState.user.isAnonymous ? '匿名訪客模式（可於下方綁定正式帳號）' : `UID: ${cloudState.user.uid}`);
+
+      if (guestUpgradeBox) {
+        guestUpgradeBox.classList.toggle('hidden', !cloudState.user.isAnonymous);
+      }
 
       const localOnlyCount = appStore.trips.filter(t => !t.isCloudTrip).length;
       if (migBox) {
@@ -3732,6 +4283,8 @@
     function openAcceptInviteModal() {
       const inp = document.getElementById('standalone-invite-input');
       if (inp && !cloudState.pendingInviteToken) inp.value = '';
+      hideInviteDiagnosticError();
+      refreshAcceptInviteAuthUI();
       const modal = document.getElementById('accept-invite-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -4228,9 +4781,9 @@
       const wrap = document.getElementById(`${prefix}-photo-preview-wrap`);
       const img = document.getElementById(`${prefix}-photo-preview`);
       if (!input || !wrap || !img) return;
-      const val = input.value.trim();
-      if (val) {
-        img.src = val;
+      const safeVal = sanitizePhotoUrl(input.value);
+      if (safeVal) {
+        img.src = safeVal;
         wrap.classList.remove('hidden');
       } else {
         img.src = '';
@@ -4247,6 +4800,10 @@
     function handlePhotoUpload(event, prefix) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('圖片檔案過大（請選擇小於 15MB 的照片）', true);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function (ev) {
         const img = new Image();
@@ -4258,11 +4815,14 @@
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.68);
+          const compressed = canvas.toDataURL('image/jpeg', 0.65);
           const input = document.getElementById(`${prefix}-form-photo`);
           if (input) input.value = compressed;
           previewFormPhoto(prefix);
           showToast('照片已自動壓縮並載入！');
+        };
+        img.onerror = function () {
+          showToast('無法讀取此圖片格式', true);
         };
         img.src = ev.target.result;
       };
@@ -4334,7 +4894,7 @@
       const dayBtns = days.map(d => {
         const active = state.selectedDay === d.date;
         return `
-          <button type="button" onclick="selectDay('${escapeHtml(d.date)}')"
+          <button type="button" onclick="selectDay('${escapeJsAttr(d.date)}')"
             class="py-1.5 px-2.5 rounded-xl flex flex-col items-center justify-center transition whitespace-nowrap shrink-0 flex-1 ${active ? 'bg-[#6D5BBA] text-white shadow-sm' : 'bg-stone-50 text-gray-700 hover:bg-stone-100'}">
             <span class="text-[11px] font-black leading-tight whitespace-nowrap">${escapeHtml(d.short)}</span>
             <span class="text-[9px] font-bold opacity-80 mt-0.5 whitespace-nowrap">(${escapeHtml(d.weekday)})</span>
@@ -4347,14 +4907,15 @@
     function renderFlightCard(f) {
       if (!f) return '';
       const c = getActiveThemeColors();
+      const safeFid = escapeJsAttr(f.id);
       return `
         <div class="rounded-2xl p-3.5 text-white shadow-md relative overflow-hidden" style="background: linear-gradient(135deg, ${c.primary} 0%, ${c.dark} 65%, ${c.accent} 100%);">
           <div class="flex items-center justify-between gap-1 text-[10px] font-extrabold tracking-wider uppercase text-amber-200 mb-2">
             <span class="truncate">✈️ ${escapeHtml(f.badge)}</span>
             <div class="flex items-center gap-1 shrink-0">
               <span class="px-2 py-0.5 rounded-full bg-white/15 text-white">${escapeHtml(f.airline)}</span>
-              <button type="button" onclick="openFlightModal('${f.id}')" class="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold">編輯</button>
-              <button type="button" onclick="deleteFlightItem('${f.id}')" class="px-1.5 py-0.5 rounded-lg bg-black/25 hover:bg-black/40 text-white text-[10px] font-bold">✕</button>
+              <button type="button" onclick="openFlightModal('${safeFid}')" class="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold">編輯</button>
+              <button type="button" onclick="deleteFlightItem('${safeFid}')" class="px-1.5 py-0.5 rounded-lg bg-black/25 hover:bg-black/40 text-white text-[10px] font-bold">✕</button>
             </div>
           </div>
           <div class="flex items-center justify-between gap-2 pb-2.5">
@@ -4405,6 +4966,7 @@
         flightSlot.innerHTML = '';
 
         listEl.innerHTML = days.map(d => {
+          const safeDate = escapeJsAttr(d.date);
           const dayItems = (trip.itinerary || [])
             .filter(i => i.day === d.date)
             .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -4418,7 +4980,7 @@
               <span class="font-extrabold text-[#C8963E] truncate">✈️ ${escapeHtml(fl.airline)}</span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="font-bold text-gray-700">${escapeHtml(fl.depTime)} ${escapeHtml(fl.depCode)} → ${escapeHtml(fl.arrTime)} ${escapeHtml(fl.arrCode)}</span>
-                <button type="button" onclick="openFlightModal('${fl.id}')" class="px-1.5 py-0.5 rounded bg-white text-[10px] font-bold text-gray-600 border border-gray-200">編輯</button>
+                <button type="button" onclick="openFlightModal('${escapeJsAttr(fl.id)}')" class="px-1.5 py-0.5 rounded bg-white text-[10px] font-bold text-gray-600 border border-gray-200">編輯</button>
               </div>
             </div>
           `).join('');
@@ -4440,8 +5002,8 @@
                   <span class="text-xs font-extrabold text-gray-500 truncate">${escapeHtml(d.region)}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openDayZoneModal('${escapeHtml(d.date)}')" class="px-2 py-1 rounded-xl bg-stone-100 text-gray-600 text-[10px] font-bold">編輯區域</button>
-                  <button type="button" onclick="selectDay('${escapeHtml(d.date)}')" class="px-2.5 py-1 rounded-xl bg-purple-50 text-[#6D5BBA] text-[11px] font-extrabold transition">
+                  <button type="button" onclick="openDayZoneModal('${safeDate}')" class="px-2 py-1 rounded-xl bg-stone-100 text-gray-600 text-[10px] font-bold">編輯區域</button>
+                  <button type="button" onclick="selectDay('${safeDate}')" class="px-2.5 py-1 rounded-xl bg-purple-50 text-[#6D5BBA] text-[11px] font-extrabold transition">
                     單日明細 →
                   </button>
                 </div>
@@ -4474,7 +5036,7 @@
             <div class="text-xs font-black text-gray-800 mt-0.5 truncate">${(dayMeta.zones || []).map(escapeHtml).join('、')}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="openDayZoneModal('${escapeHtml(dayMeta.date)}')" class="px-2 py-1.5 rounded-xl bg-white border border-purple-200 text-gray-700 text-[10px] font-bold whitespace-nowrap">
+            <button type="button" onclick="openDayZoneModal('${escapeJsAttr(dayMeta.date)}')" class="px-2 py-1.5 rounded-xl bg-white border border-purple-200 text-gray-700 text-[10px] font-bold whitespace-nowrap">
               編輯區域
             </button>
             <button type="button" onclick="switchTab('recommendations')" class="px-2.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-[10px] font-bold whitespace-nowrap shadow-2xs">
@@ -4496,11 +5058,12 @@
       }
 
       const cards = dayItems.map(item => {
+        const safeId = escapeJsAttr(item.id);
         const safeTitle = escapeHtml(item.title);
         const safeAddr = escapeHtml(item.address);
         const safeTrans = escapeHtml(item.transport);
         const safeNote = escapeHtml(item.note);
-        const safePhoto = escapeHtml(item.photo || '');
+        const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
         const isHotel = item.type === 'hotel';
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address || item.title)}`;
 
@@ -4521,8 +5084,8 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openItinModal('${item.id}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-bold text-gray-700">編輯</button>
-                  <button type="button" onclick="deleteItinItem('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-[#A8102A]">刪除</button>
+                  <button type="button" onclick="openItinModal('${safeId}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-bold text-gray-700">編輯</button>
+                  <button type="button" onclick="deleteItinItem('${safeId}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-[#A8102A]">刪除</button>
                 </div>
               </div>
 
@@ -4546,7 +5109,7 @@
               </div>
 
               <div class="grid grid-cols-2 gap-1.5 mt-3 pt-2.5 border-t border-gray-100">
-                <button type="button" onclick="openItinMap('${item.id}')" class="py-1.5 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[11px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">
+                <button type="button" onclick="openItinMap('${safeId}')" class="py-1.5 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[11px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">
                   <span>🗺️ 內嵌地圖</span>
                 </button>
                 <a href="${gmapUrl}" target="_blank" rel="noopener" class="py-1.5 px-2 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">
@@ -4651,7 +5214,7 @@
       const type = document.getElementById('itin-form-type').value;
       const title = document.getElementById('itin-form-title').value.trim();
       const address = document.getElementById('itin-form-address').value.trim();
-      const photo = document.getElementById('itin-form-photo').value.trim();
+      const photo = sanitizePhotoUrl(document.getElementById('itin-form-photo').value);
       const transport = document.getElementById('itin-form-transport').value.trim();
       const note = document.getElementById('itin-form-note').value.trim();
       if (!title || !address) return;
@@ -4847,7 +5410,7 @@
         const active = state.recRegion === r;
         const label = r === '全部' ? '全部地區' : r;
         return `
-          <button type="button" onclick="setRecRegion('${escapeHtml(r)}')"
+          <button type="button" onclick="setRecRegion('${escapeJsAttr(r)}')"
             class="py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap flex-1 transition ${active ? 'bg-[#6D5BBA] text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900'}">
             ${escapeHtml(label)}
           </button>
@@ -4921,11 +5484,12 @@
       }
 
       listEl.innerHTML = items.map((item, idx) => {
+        const safeId = escapeJsAttr(item.id);
         const safeName = escapeHtml(item.name);
         const safeAddr = escapeHtml(item.address);
         const safeDist = escapeHtml(item.district || '');
         const safeNote = escapeHtml(item.note || '');
-        const safePhoto = escapeHtml(item.photo || '');
+        const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
         const isSelected = !!item.selected;
         const borderClass = isSelected
           ? 'border-amber-400 ring-2 ring-amber-200/70 bg-amber-50/20'
@@ -4933,11 +5497,11 @@
         const regionBadge = `<span class="px-1.5 py-0.5 rounded-md bg-purple-50 text-[#6D5BBA] border border-purple-200 text-[10px] font-black whitespace-nowrap shrink-0">${escapeHtml(item.region || '')}</span>`;
 
         return `
-          <div data-rec-id="${item.id}" class="draggable-item rounded-2xl overflow-hidden shadow-sm border transition ${borderClass}">
+          <div data-rec-id="${escapeHtml(item.id)}" class="draggable-item rounded-2xl overflow-hidden shadow-sm border transition ${borderClass}">
             ${safePhoto ? `
               <div class="w-full h-36 bg-stone-100 relative overflow-hidden">
                 <img src="${safePhoto}" alt="${safeName}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
-                <button type="button" onclick="openRecModal('${item.id}')" class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/65 hover:bg-black/80 text-white text-[10px] font-bold backdrop-blur-xs whitespace-nowrap">
+                <button type="button" onclick="openRecModal('${safeId}')" class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/65 hover:bg-black/80 text-white text-[10px] font-bold backdrop-blur-xs whitespace-nowrap">
                   📷 更換照片
                 </button>
               </div>
@@ -4951,7 +5515,7 @@
                   ${item.subType && item.category === '美食' ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold whitespace-nowrap shrink-0">${escapeHtml(item.subType)}</span>` : ''}
                 </div>
 
-                <button type="button" onclick="toggleRecSelected('${item.id}')"
+                <button type="button" onclick="toggleRecSelected('${safeId}')"
                   class="px-2 py-0.5 rounded-xl text-[10px] font-extrabold border transition shrink-0 whitespace-nowrap ${isSelected ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs' : 'bg-stone-50 text-gray-600 border-gray-200 hover:border-amber-400'}">
                   ${isSelected ? '★已納入' : '☆納入'}
                 </button>
@@ -4960,8 +5524,8 @@
               <div class="flex items-start justify-between gap-2">
                 <h3 class="text-[13px] font-black text-gray-900 leading-snug">${safeName}</h3>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openRecModal('${item.id}')" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-600 whitespace-nowrap">編輯</button>
-                  <button type="button" onclick="deleteRecItem('${item.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-[#A8102A] whitespace-nowrap">刪除</button>
+                  <button type="button" onclick="openRecModal('${safeId}')" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-600 whitespace-nowrap">編輯</button>
+                  <button type="button" onclick="deleteRecItem('${safeId}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-[#A8102A] whitespace-nowrap">刪除</button>
                 </div>
               </div>
 
@@ -4977,13 +5541,13 @@
               ` : ''}
 
               <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t border-gray-100">
-                <button type="button" onclick="openRecMap('${item.id}')" class="py-1.5 px-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[10px] font-extrabold whitespace-nowrap transition">
+                <button type="button" onclick="openRecMap('${safeId}')" class="py-1.5 px-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[10px] font-extrabold whitespace-nowrap transition">
                   🗺️ 看地圖
                 </button>
-                <button type="button" onclick="openScheduleModal('${item.id}')" class="py-1.5 px-1 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[10px] font-extrabold whitespace-nowrap transition">
+                <button type="button" onclick="openScheduleModal('${safeId}')" class="py-1.5 px-1 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[10px] font-extrabold whitespace-nowrap transition">
                   📅 排入行程
                 </button>
-                <button type="button" onclick="addRecToShopping('${item.id}')" class="py-1.5 px-1 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white text-[10px] font-extrabold whitespace-nowrap transition">
+                <button type="button" onclick="addRecToShopping('${safeId}')" class="py-1.5 px-1 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white text-[10px] font-extrabold whitespace-nowrap transition">
                   🛍️ 加購物單
                 </button>
               </div>
@@ -5109,7 +5673,7 @@
       const district = normalizeDistrictLabel(document.getElementById('rec-form-district').value);
       const name = document.getElementById('rec-form-name').value.trim();
       const address = document.getElementById('rec-form-address').value.trim();
-      const photo = document.getElementById('rec-form-photo').value.trim();
+      const photo = sanitizePhotoUrl(document.getElementById('rec-form-photo').value);
       const note = document.getElementById('rec-form-note').value.trim();
       if (!name || !address) return;
 
@@ -5379,7 +5943,7 @@
         filterTabsEl.innerHTML = filters.map(f => {
           const active = state.shopFilter === f;
           return `
-            <button type="button" onclick="setShopFilter('${escapeHtml(f)}')"
+            <button type="button" onclick="setShopFilter('${escapeJsAttr(f)}')"
               class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition ${active ? 'bg-[#6D5BBA] text-white' : 'bg-white text-gray-600 border border-stone-200'}">
               ${escapeHtml(f)}
             </button>
@@ -5406,28 +5970,31 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => `
-        <div class="bg-white p-3 rounded-2xl shadow-sm border ${item.checked ? 'border-purple-200 bg-purple-50/30 opacity-75' : 'border-stone-200/80'} flex items-center gap-2">
-          <button type="button" onclick="toggleShopItem('${item.id}')"
-            class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${item.checked ? 'bg-[#6D5BBA] border-[#6D5BBA] text-white' : 'border-gray-300 bg-white'}">
-            ${item.checked ? '✓' : ''}
-          </button>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-50 text-[#6D5BBA] shrink-0">${escapeHtml(item.region || '')}</span>
-              <span class="text-xs font-extrabold text-gray-900 truncate ${item.checked ? 'line-through text-gray-400' : ''}">${escapeHtml(item.name)}</span>
+      listEl.innerHTML = filtered.map(item => {
+        const safeId = escapeJsAttr(item.id);
+        return `
+          <div class="bg-white p-3 rounded-2xl shadow-sm border ${item.checked ? 'border-purple-200 bg-purple-50/30 opacity-75' : 'border-stone-200/80'} flex items-center gap-2">
+            <button type="button" onclick="toggleShopItem('${safeId}')"
+              class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${item.checked ? 'bg-[#6D5BBA] border-[#6D5BBA] text-white' : 'border-gray-300 bg-white'}">
+              ${item.checked ? '✓' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-50 text-[#6D5BBA] shrink-0">${escapeHtml(item.region || '')}</span>
+                <span class="text-xs font-extrabold text-gray-900 truncate ${item.checked ? 'line-through text-gray-400' : ''}">${escapeHtml(item.name)}</span>
+              </div>
+              ${item.note ? `<div class="text-[11px] text-gray-500 mt-0.5 truncate">${escapeHtml(item.note)}</div>` : ''}
             </div>
-            ${item.note ? `<div class="text-[11px] text-gray-500 mt-0.5 truncate">${escapeHtml(item.note)}</div>` : ''}
+            <div class="flex items-center gap-1 bg-stone-100 rounded-xl px-1.5 py-1 shrink-0">
+              <button type="button" onclick="updateShopQty('${safeId}', -1)" class="w-5 h-5 rounded bg-white text-xs font-black text-gray-700">−</button>
+              <span class="text-xs font-black text-gray-800 w-5 text-center">${item.qty || 1}</span>
+              <button type="button" onclick="updateShopQty('${safeId}', 1)" class="w-5 h-5 rounded bg-white text-xs font-black text-gray-700">+</button>
+            </div>
+            <button type="button" onclick="openShopEditModal('${safeId}')" class="px-1.5 py-1 rounded-lg bg-stone-100 text-[10px] font-bold text-gray-600 shrink-0">編輯</button>
+            <button type="button" onclick="deleteShopItem('${safeId}')" class="text-gray-400 hover:text-[#A8102A] text-xs font-bold px-1 shrink-0">✕</button>
           </div>
-          <div class="flex items-center gap-1 bg-stone-100 rounded-xl px-1.5 py-1 shrink-0">
-            <button type="button" onclick="updateShopQty('${item.id}', -1)" class="w-5 h-5 rounded bg-white text-xs font-black text-gray-700">−</button>
-            <span class="text-xs font-black text-gray-800 w-5 text-center">${item.qty || 1}</span>
-            <button type="button" onclick="updateShopQty('${item.id}', 1)" class="w-5 h-5 rounded bg-white text-xs font-black text-gray-700">+</button>
-          </div>
-          <button type="button" onclick="openShopEditModal('${item.id}')" class="px-1.5 py-1 rounded-lg bg-stone-100 text-[10px] font-bold text-gray-600 shrink-0">編輯</button>
-          <button type="button" onclick="deleteShopItem('${item.id}')" class="text-gray-400 hover:text-[#A8102A] text-xs font-bold px-1 shrink-0">✕</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -5489,8 +6056,12 @@
 
       (trip.accExpenses || []).forEach(rec => {
         if (rec.payerId === memberId) rec.payer = newName;
+        if (!rec.splitterSnapshots) rec.splitterSnapshots = {};
+        if (Array.isArray(rec.splitterIds) && rec.splitterIds.includes(memberId)) {
+          rec.splitterSnapshots[memberId] = { name: newName, icon: newIcon };
+        }
         if (Array.isArray(rec.splitterIds)) {
-          rec.splitters = rec.splitterIds.map(id => trip.members.find(mem => mem.memberId === id)?.name || '');
+          rec.splitters = rec.splitterIds.map(id => trip.members.find(mem => mem.memberId === id)?.name || rec.splitterSnapshots[id]?.name || '');
         }
       });
       if (saveState(['members', 'accExpenses'])) {
@@ -5507,7 +6078,7 @@
         return;
       }
       const target = trip.members.find(m => m.memberId === memberId);
-      openDeleteConfirmModal(`確定要移除旅伴「${target ? target.name : ''}」嗎？`, '移除後可點擊上方「復原刪除」立即還原。', () => {
+      openDeleteConfirmModal(`確定要移除旅伴「${target ? target.name : ''}」嗎？`, '該旅伴的歷史帳務分攤紀錄會完整保留（可復原）。', () => {
         lastDeletedSnapshot = createUndoSnapshot('移除旅伴');
         trip.members = trip.members.filter(m => m.memberId !== memberId);
         state.selectedSplitterIds = state.selectedSplitterIds.filter(id => id !== memberId);
@@ -5564,6 +6135,18 @@
       const selectedValid = state.selectedSplitterIds.filter(id => validMemberIds.includes(id));
       const splitterIds = selectedValid.length ? [...selectedValid] : [...validMemberIds];
       const payerMember = trip.members.find(m => m.memberId === payerId) || trip.members[0];
+      const lockedRateToTwd = currency === 'TWD'
+        ? 1
+        : (trip.rates[currency] || CURRENCY_CATALOG[currency]?.defaultRate || 1);
+
+      const splitterSnapshots = {};
+      splitterIds.forEach(sid => {
+        const mObj = trip.members.find(m => m.memberId === sid);
+        if (mObj) splitterSnapshots[sid] = { name: mObj.name, icon: mObj.icon || '🐻' };
+      });
+      if (payerMember) {
+        splitterSnapshots[payerMember.memberId] = { name: payerMember.name, icon: payerMember.icon || '🐻' };
+      }
 
       trip.accExpenses.unshift({
         id: generateUniqueId('acc'),
@@ -5572,9 +6155,11 @@
         title,
         currency,
         amount,
+        lockedRateToTwd,
         payerId: payerMember.memberId,
         payer: payerMember.name,
         splitterIds,
+        splitterSnapshots,
         splitters: splitterIds.map(id => trip.members.find(m => m.memberId === id)?.name || '')
       });
       titleEl.value = '';
@@ -5629,7 +6214,7 @@
       box.innerHTML = trip.members.map(m => {
         const checked = state.editAccSplitterIds.includes(m.memberId);
         return `
-          <button type="button" onclick="toggleEditAccSplitter('${escapeHtml(m.memberId)}')"
+          <button type="button" onclick="toggleEditAccSplitter('${escapeJsAttr(m.memberId)}')"
             class="px-2.5 py-1 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 ${checked ? 'bg-[#6D5BBA] text-white border-[#6D5BBA]' : 'bg-stone-50 text-gray-600 border-gray-200'}">
             <span>${m.icon || '🐻'}</span>
             <span>${escapeHtml(m.name)}</span>
@@ -5663,14 +6248,23 @@
       if (!rec) return;
       const payerId = document.getElementById('acc-edit-payer').value;
       const payerMember = trip.members.find(m => m.memberId === payerId) || trip.members[0];
+      const newCurr = document.getElementById('acc-edit-currency').value;
+      if (rec.currency !== newCurr || typeof rec.lockedRateToTwd !== 'number') {
+        rec.lockedRateToTwd = newCurr === 'TWD' ? 1 : (trip.rates[newCurr] || CURRENCY_CATALOG[newCurr]?.defaultRate || 1);
+      }
       rec.day = document.getElementById('acc-edit-day').value;
       rec.cat = document.getElementById('acc-edit-cat').value;
       rec.title = document.getElementById('acc-edit-title').value.trim();
-      rec.currency = document.getElementById('acc-edit-currency').value;
+      rec.currency = newCurr;
       rec.amount = parseFloat(document.getElementById('acc-edit-amount').value) || rec.amount;
       rec.payerId = payerMember.memberId;
       rec.payer = payerMember.name;
       rec.splitterIds = [...state.editAccSplitterIds];
+      if (!rec.splitterSnapshots) rec.splitterSnapshots = {};
+      rec.splitterIds.forEach(sid => {
+        const mObj = trip.members.find(m => m.memberId === sid);
+        if (mObj) rec.splitterSnapshots[sid] = { name: mObj.name, icon: mObj.icon || '🐻' };
+      });
       rec.splitters = rec.splitterIds.map(mid => trip.members.find(m => m.memberId === mid)?.name || '');
       if (saveState(['accExpenses'])) {
         closeAccEditModal();
@@ -5757,13 +6351,16 @@
       if (countEl) countEl.textContent = `${trip.members.length} 人同行`;
       if (feeToggle) feeToggle.checked = !!trip.accFeeIncluded;
 
-      pillsEl.innerHTML = trip.members.map(m => `
-        <div class="inline-flex items-center gap-1 pl-1.5 pr-2 py-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-extrabold text-gray-800">
-          <button type="button" onclick="openMemberEditModal('${escapeHtml(m.memberId)}')" title="編輯旅伴頭像與暱稱" class="w-6 h-6 rounded-lg bg-white shadow-2xs flex items-center justify-center hover:scale-105 transition">${m.icon || '🐻'}</button>
-          <button type="button" onclick="openMemberEditModal('${escapeHtml(m.memberId)}')" class="hover:text-[#6D5BBA]">${escapeHtml(m.name)}</button>
-          ${trip.members.length > 1 ? `<button type="button" onclick="removeAccMember('${escapeHtml(m.memberId)}')" class="ml-0.5 text-gray-400 hover:text-[#A8102A] text-[10px]">✕</button>` : ''}
-        </div>
-      `).join('');
+      pillsEl.innerHTML = trip.members.map(m => {
+        const safeMid = escapeJsAttr(m.memberId);
+        return `
+          <div class="inline-flex items-center gap-1 pl-1.5 pr-2 py-1 rounded-xl bg-stone-100 border border-stone-200 text-xs font-extrabold text-gray-800">
+            <button type="button" onclick="openMemberEditModal('${safeMid}')" title="編輯旅伴頭像與暱稱" class="w-6 h-6 rounded-lg bg-white shadow-2xs flex items-center justify-center hover:scale-105 transition">${m.icon || '🐻'}</button>
+            <button type="button" onclick="openMemberEditModal('${safeMid}')" class="hover:text-[#6D5BBA]">${escapeHtml(m.name)}</button>
+            ${trip.members.length > 1 ? `<button type="button" onclick="removeAccMember('${safeMid}')" class="ml-0.5 text-gray-400 hover:text-[#A8102A] text-[10px]">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
 
       const prevPayerId = payerSel.value;
       payerSel.innerHTML = trip.members.map(m =>
@@ -5774,7 +6371,7 @@
       splittersBox.innerHTML = trip.members.map(m => {
         const checked = state.selectedSplitterIds.includes(m.memberId);
         return `
-          <button type="button" onclick="toggleAccSplitter('${escapeHtml(m.memberId)}')"
+          <button type="button" onclick="toggleAccSplitter('${escapeJsAttr(m.memberId)}')"
             class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 ${checked ? 'bg-[#6D5BBA] text-white border-[#6D5BBA]' : 'bg-white text-gray-600 border-gray-200'}">
             <span>${m.icon || '🐻'}</span>
             <span>${escapeHtml(m.name)}</span>
@@ -5789,25 +6386,58 @@
       trip.members.forEach(m => { balances[m.memberId] = 0; });
 
       const cardsHtml = (trip.accExpenses || []).map(rec => {
-        const rate = rec.currency === 'TWD' ? 1 : ((trip.rates[rec.currency] || CURRENCY_CATALOG[rec.currency]?.defaultRate || 1) * feeMult);
+        const baseRate = rec.currency === 'TWD'
+          ? 1
+          : (typeof rec.lockedRateToTwd === 'number' && rec.lockedRateToTwd > 0
+              ? rec.lockedRateToTwd
+              : (trip.rates[rec.currency] || CURRENCY_CATALOG[rec.currency]?.defaultRate || 1));
+        const rate = rec.currency === 'TWD' ? 1 : (baseRate * feeMult);
         const twd = rec.amount * rate;
         totalTwd += twd;
 
-        const validSplitterIds = (rec.splitterIds || []).filter(mid => Object.prototype.hasOwnProperty.call(balances, mid));
-        const activeSplitterIds = validSplitterIds.length ? validSplitterIds : trip.members.map(m => m.memberId);
-        const payerObj = memberMap[rec.payerId] || trip.members.find(m => m.name === rec.payer) || trip.members[0];
-        if (payerObj && Object.prototype.hasOwnProperty.call(balances, payerObj.memberId)) {
-          balances[payerObj.memberId] += twd;
-        }
-        const share = twd / activeSplitterIds.length;
-        activeSplitterIds.forEach(mid => { balances[mid] -= share; });
+        const snapshots = rec.splitterSnapshots || {};
+        const recordedIds = Array.isArray(rec.splitterIds) && rec.splitterIds.length
+          ? rec.splitterIds
+          : trip.members.map(m => m.memberId);
 
-        const payerIcon = payerObj?.icon || '💳';
-        const payerLabel = payerObj?.name || rec.payer || '旅伴';
-        const splitBadges = activeSplitterIds.map(mid => {
+        recordedIds.forEach(sid => {
+          if (!Object.prototype.hasOwnProperty.call(balances, sid)) {
+            balances[sid] = 0;
+            if (!memberMap[sid]) {
+              memberMap[sid] = {
+                memberId: sid,
+                name: snapshots[sid]?.name || '已離隊旅伴',
+                icon: snapshots[sid]?.icon || '👤'
+              };
+            }
+          }
+        });
+
+        const payerId = rec.payerId || trip.members.find(m => m.name === rec.payer)?.memberId || trip.members[0]?.memberId;
+        if (payerId) {
+          if (!Object.prototype.hasOwnProperty.call(balances, payerId)) {
+            balances[payerId] = 0;
+            if (!memberMap[payerId]) {
+              memberMap[payerId] = {
+                memberId: payerId,
+                name: snapshots[payerId]?.name || rec.payer || '已離隊旅伴',
+                icon: snapshots[payerId]?.icon || '👤'
+              };
+            }
+          }
+          balances[payerId] += twd;
+        }
+
+        const share = twd / recordedIds.length;
+        recordedIds.forEach(mid => { balances[mid] -= share; });
+
+        const payerObj = memberMap[payerId] || { icon: '💳', name: rec.payer || '旅伴' };
+        const splitBadges = recordedIds.map(mid => {
           const mem = memberMap[mid];
           return mem ? `${mem.icon || ''}${escapeHtml(mem.name)}` : '';
         }).filter(Boolean).join('、');
+
+        const safeRecId = escapeJsAttr(rec.id);
 
         return `
           <div class="bg-white p-3 rounded-2xl shadow-sm border border-stone-200/80 flex items-center justify-between gap-2">
@@ -5817,15 +6447,15 @@
                 <span class="text-xs font-extrabold text-gray-900 truncate">${escapeHtml(rec.cat)} ${escapeHtml(rec.title)}</span>
               </div>
               <div class="text-[11px] text-gray-500 mt-1">
-                <span class="font-bold text-[#C8963E]">${payerIcon} ${escapeHtml(payerLabel)}</span> 先付・分攤：${splitBadges}
+                <span class="font-bold text-[#C8963E]">${payerObj.icon || '💳'} ${escapeHtml(payerObj.name)}</span> 先付・分攤：${splitBadges}
               </div>
             </div>
             <div class="text-right shrink-0">
               <div class="text-xs font-black text-[#6D5BBA]">NT$ ${Math.round(twd).toLocaleString()}</div>
-              <div class="text-[10px] font-bold text-gray-400">${rec.currency} ${rec.amount}</div>
+              <div class="text-[10px] font-bold text-gray-400">${escapeHtml(rec.currency)} ${rec.amount}</div>
             </div>
-            <button type="button" onclick="openAccEditModal('${rec.id}')" class="px-1.5 py-1 rounded-lg bg-stone-100 text-[10px] font-bold text-gray-600 shrink-0">編輯</button>
-            <button type="button" onclick="deleteAccRecord('${rec.id}')" class="px-1 py-1 text-xs text-gray-400 hover:text-[#A8102A] font-bold shrink-0">✕</button>
+            <button type="button" onclick="openAccEditModal('${safeRecId}')" class="px-1.5 py-1 rounded-lg bg-stone-100 text-[10px] font-bold text-gray-600 shrink-0">編輯</button>
+            <button type="button" onclick="deleteAccRecord('${safeRecId}')" class="px-1 py-1 text-xs text-gray-400 hover:text-[#A8102A] font-bold shrink-0">✕</button>
           </div>
         `;
       }).join('');
@@ -5873,7 +6503,7 @@
       if (gridEl) {
         const phrases = trip.phrases || WEATHER_PRESETS.london.phrases;
         gridEl.innerHTML = phrases.map(p => `
-          <button type="button" onclick="copyPhrase('${escapeHtml(p.local)}')" class="p-2 rounded-lg bg-white border border-gray-200/80 text-left hover:border-[#6D5BBA] transition">
+          <button type="button" onclick="copyPhrase('${escapeJsAttr(p.local)}')" class="p-2 rounded-lg bg-white border border-gray-200/80 text-left hover:border-[#6D5BBA] transition">
             <div class="font-bold text-gray-900 truncate">${escapeHtml(p.local)}</div>
             <div class="text-[10px] text-gray-500 truncate">${escapeHtml(p.meaning)}</div>
           </button>
@@ -5913,7 +6543,7 @@
         const active = state.weatherCity === c.key;
         const activeBg = idx % 2 === 0 ? 'bg-[#6D5BBA] text-white' : 'bg-[#C8963E] text-white';
         return `
-          <button type="button" onclick="switchWeatherCity('${escapeHtml(c.key)}')"
+          <button type="button" onclick="switchWeatherCity('${escapeJsAttr(c.key)}')"
             class="px-2 py-1 rounded-lg transition whitespace-nowrap ${active ? activeBg : 'text-gray-600'}">
             ${escapeHtml(c.label)}
           </button>
@@ -6219,8 +6849,8 @@
           <div class="flex items-center justify-between text-xs bg-stone-50 px-2.5 py-2 rounded-xl border border-stone-200/70">
             <span class="font-bold text-gray-800 truncate pr-2">${escapeHtml(item.title)}</span>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="font-extrabold text-[#6D5BBA]">${item.currency} ${item.amount} <span class="text-gray-400 font-normal">(≈NT$${Math.round(twd)})</span></span>
-              <button type="button" onclick="deleteSplitExpense('${item.id}')" class="text-gray-400 hover:text-[#A8102A] font-bold">✕</button>
+              <span class="font-extrabold text-[#6D5BBA]">${escapeHtml(item.currency)} ${item.amount} <span class="text-gray-400 font-normal">(≈NT$${Math.round(twd)})</span></span>
+              <button type="button" onclick="deleteSplitExpense('${escapeJsAttr(item.id)}')" class="text-gray-400 hover:text-[#A8102A] font-bold">✕</button>
             </div>
           </div>
         `;
