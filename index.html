@@ -148,6 +148,8 @@
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
@@ -177,6 +179,8 @@
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
@@ -2930,6 +2934,9 @@
         if (!cloudState.app) {
           cloudState.app = sdk.initializeApp(cfg);
           cloudState.auth = sdk.getAuth(cloudState.app);
+          try {
+            await sdk.setPersistence(cloudState.auth, sdk.browserLocalPersistence);
+          } catch (pErr) {}
           cloudState.db = sdk.getFirestore(cloudState.app);
           try {
             await sdk.enableIndexedDbPersistence(cloudState.db);
@@ -2945,9 +2952,15 @@
         });
 
         try {
-          await sdk.getRedirectResult(cloudState.auth);
+          const redirCred = await sdk.getRedirectResult(cloudState.auth);
+          if (redirCred && redirCred.user) {
+            showToast('☁️ Google 帳號登入成功！');
+          }
         } catch (redirErr) {
           console.warn('Redirect result:', redirErr);
+          if (redirErr && redirErr.code) {
+            showToast(`Google 跳轉登入未完成 (${redirErr.code})，建議改用下方 Email 登入`, true);
+          }
         }
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -2958,6 +2971,7 @@
           cloudState.user = user || null;
           if (user) {
             updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
+            closeCloudAccountModal();
             subscribeUserCloudTrips();
             if (cloudState.pendingInviteToken) {
               previewInviteToken(cloudState.pendingInviteToken);
@@ -3497,19 +3511,43 @@
         return;
       }
       try {
+        try {
+          await sdk.setPersistence(cloudState.auth, sdk.browserLocalPersistence);
+        } catch (pErr) {}
         const provider = new sdk.GoogleAuthProvider();
-        const isStandaloneOrInApp = window.matchMedia('(display-mode: standalone)').matches
-          || window.navigator.standalone === true
-          || /Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
-        if (isStandaloneOrInApp) {
-          await sdk.signInWithRedirect(cloudState.auth, provider);
-        } else {
-          await sdk.signInWithPopup(cloudState.auth, provider);
-          showToast('Google 帳號登入成功！');
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        // iOS Safari 16.4+ blocks cross-origin signInWithRedirect cookies (ITP).
+        // Always attempt signInWithPopup first so Safari returns the credential directly.
+        try {
+          const result = await sdk.signInWithPopup(cloudState.auth, provider);
+          if (result && result.user) {
+            cloudState.user = result.user;
+            updateSyncStatusUI('synced', '☁️ 已同步');
+            refreshCloudAccountModalUI();
+            closeCloudAccountModal();
+            showToast('☁️ Google 帳號登入成功！');
+          }
+        } catch (popupErr) {
+          if (popupErr && (popupErr.code === 'auth/popup-blocked' || popupErr.code === 'auth/operation-not-supported-in-this-environment')) {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+              showToast('iPhone 主畫面模式阻擋了 Google 彈窗，請改用下方 Email 註冊/登入！', true);
+              return;
+            }
+            await sdk.signInWithRedirect(cloudState.auth, provider);
+          } else {
+            throw popupErr;
+          }
         }
       } catch (err) {
         console.error('Google sign-in error:', err);
-        showToast(`Google 登入失敗：${err.message || '請改用 Email 登入'}`, true);
+        const code = err?.code || '';
+        if (code === 'auth/unauthorized-domain') {
+          showToast('請先至 Firebase Console ➔ Authentication ➔ 已授權網域新增 chifu0917.github.io', true);
+        } else {
+          showToast(`Google 登入失敗 (${code || '請改用下方 Email 登入'})`, true);
+        }
       }
     }
 
