@@ -2380,9 +2380,14 @@
         (trip.recommendations || []).forEach(rec => {
           if (rec.photo && rec.photo.startsWith('data:')) rec.photo = '';
         });
+        // 精簡預設天氣與短句資料以大幅縮短網址長度，匯入時自動由 weatherPreset 還原
+        if (trip.weatherPreset && WEATHER_PRESETS[trip.weatherPreset]) {
+          delete trip.weatherCities;
+          delete trip.phrases;
+        }
       }
       return {
-        v: 1,
+        v: 2,
         singleTripShare: true,
         exportedAt: Date.now(),
         trip
@@ -2395,15 +2400,31 @@
       const bytes = new TextEncoder().encode(json);
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return 'TRIP1_' + btoa(bin);
+      const urlSafeB64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'TRIP2_' + urlSafeB64;
     }
 
     function decodeTripFromShareInput(rawInput) {
       let str = (rawInput || '').trim();
       if (!str) return null;
-      const hashIdx = str.indexOf('#trip=');
-      if (hashIdx !== -1) {
-        str = decodeURIComponent(str.slice(hashIdx + 6).split('&')[0]);
+      const match = str.match(/[?#&]trip=([^&#\s]+)/);
+      if (match && match[1]) {
+        str = decodeURIComponent(match[1]);
+      } else {
+        const hashIdx = str.indexOf('#trip=');
+        if (hashIdx !== -1) {
+          str = decodeURIComponent(str.slice(hashIdx + 6).split('&')[0]);
+        }
+      }
+      if (str.startsWith('TRIP2_')) {
+        let b64 = str.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        return parsed && parsed.trip ? parsed.trip : null;
       }
       if (str.startsWith('TRIP1_')) {
         const b64 = str.slice(6);
@@ -2443,17 +2464,11 @@
     function copyTripShareLink() {
       try {
         const code = encodeTripToShareCode();
-        const baseUrl = window.location.href.split('#')[0];
-        const shareUrl = `${baseUrl}#trip=${encodeURIComponent(code)}`;
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const shareUrl = `${baseUrl}?trip=${code}#trip=${code}`;
         const trip = getCurrentTrip();
         const shareText = `✨ 邀請你一起共用 Wanderia 旅遊手帳「${trip.title}」！\n點擊連結即可同步本趟行程、購物清單與旅伴分帳：\n${shareUrl}`;
-        if (navigator.share && /^https?:/.test(window.location.protocol)) {
-          navigator.share({ title: trip.title, text: shareText, url: shareUrl }).catch(() => {
-            copyTextFallback(shareText, '已複製共用連結，快貼到 LINE 群組傳給旅伴！');
-          });
-        } else {
-          copyTextFallback(shareText, '已複製共用連結，快貼到 LINE 群組傳給旅伴！');
-        }
+        copyTextFallback(shareText, `已複製「${trip.title}」專屬共用連結，快貼到 LINE 傳給旅伴！`);
       } catch (e) {
         showToast('產生連結失敗，請改用「匯出本趟專用共用檔」', true);
       }
@@ -2491,9 +2506,21 @@
     function mergeOrImportSharedTrip(sharedTrip) {
       if (!sharedTrip || !sharedTrip.id) return false;
       lastDeletedSnapshot = createUndoSnapshot('匯入共用旅程前的資料');
+      const presetObj = sharedTrip.weatherPreset && WEATHER_PRESETS[sharedTrip.weatherPreset]
+        ? WEATHER_PRESETS[sharedTrip.weatherPreset]
+        : null;
+      const defaultScaffold = buildDefaultHkMoTrip();
       const normalizedTrip = {
-        ...buildDefaultHkMoTrip(),
+        ...defaultScaffold,
         ...sharedTrip,
+        weatherCities: (sharedTrip.weatherCities && sharedTrip.weatherCities.length)
+          ? sharedTrip.weatherCities
+          : (presetObj ? JSON.parse(JSON.stringify(presetObj.cities)) : defaultScaffold.weatherCities),
+        phrases: (sharedTrip.phrases && sharedTrip.phrases.length)
+          ? sharedTrip.phrases
+          : (presetObj ? JSON.parse(JSON.stringify(presetObj.phrases)) : defaultScaffold.phrases),
+        translateLang: sharedTrip.translateLang || (presetObj ? presetObj.translateLang : 'auto'),
+        translateBadge: sharedTrip.translateBadge || (presetObj ? presetObj.translateBadge : '繁中 ⇄ 當地語言'),
         recommendations: (sharedTrip.recommendations || []).map(r => ({
           ...r,
           district: normalizeDistrictLabel(r.district)
@@ -2558,12 +2585,12 @@
 
     function checkUrlHashForSharedTrip() {
       try {
-        const hash = window.location.hash || '';
-        if (hash.includes('trip=')) {
-          const tripObj = decodeTripFromShareInput(hash);
+        const fullSearchAndHash = (window.location.search || '') + '&' + (window.location.hash || '');
+        if (fullSearchAndHash.includes('trip=')) {
+          const tripObj = decodeTripFromShareInput(fullSearchAndHash);
           if (tripObj) {
             mergeOrImportSharedTrip(tripObj);
-            history.replaceState(null, '', window.location.pathname + window.location.search);
+            history.replaceState(null, '', window.location.pathname);
           }
         }
       } catch (e) {}
