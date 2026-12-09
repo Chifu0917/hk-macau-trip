@@ -123,10 +123,10 @@
   <div class="app-shell">
     <!-- STICKY TOP HEADER -->
     <header id="app-top-header" class="sticky top-0 z-30 text-white shadow-md safe-top-header" style="background: linear-gradient(135deg, #6D5BBA 0%, #4A3B8C 68%, #C8963E 100%);">
-      <div class="px-3.5 pb-3 flex items-center justify-between gap-2">
-        <button type="button" onclick="openTripManagerModal()" class="min-w-0 text-left group flex-1 flex items-center gap-2.5">
+      <div class="px-3.5 pb-3 flex items-center justify-between gap-2.5">
+        <button type="button" onclick="openTripManagerModal()" title="點擊切換或建立新旅程" class="min-w-0 text-left group flex-1 flex items-center gap-2.5">
           <!-- Wanderia Bespoke Brand Emblem SVG -->
-          <div class="w-9 h-9 rounded-2xl bg-white/15 border border-amber-200/50 flex items-center justify-center shrink-0 shadow-xs backdrop-blur-xs">
+          <div class="w-10 h-10 rounded-2xl bg-white/15 border border-amber-200/50 flex items-center justify-center shrink-0 shadow-xs backdrop-blur-xs">
             <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="27" stroke="#F6E2A6" stroke-width="1.6" stroke-dasharray="3 2.5"/>
               <path d="M39 14A11 11 0 1 0 45.5 33A8.8 8.8 0 1 1 39 14Z" fill="#FFE79E" fill-opacity="0.9"/>
@@ -141,19 +141,19 @@
               <span class="text-white/40 text-[9px]">•</span>
               <span id="header-subtitle" class="text-[9px] font-bold tracking-wider text-purple-100 truncate">Dream. Wander. Discover.</span>
             </div>
-            <h1 class="text-[14px] font-black tracking-tight mt-0.5 flex items-center gap-1.5">
-              <span id="header-trip-title" class="truncate">港澳聖誕專屬手帳</span>
-              <span id="header-date-range" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-200 whitespace-nowrap shrink-0">2026/12/24–2026/12/28</span>
+            <h1 class="text-[15px] font-black tracking-tight mt-0.5 flex items-center gap-1">
+              <span id="header-trip-title" class="truncate">港澳聖誕五日遊</span>
+              <span class="text-[11px] text-amber-200/90 shrink-0">▾</span>
             </h1>
+            <div class="mt-0.5">
+              <span id="header-date-range" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-200 whitespace-nowrap">2026/12/24–2026/12/28</span>
+            </div>
           </div>
         </button>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openShareTripModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-300 text-amber-950 shadow-xs active:scale-95 transition whitespace-nowrap">
+        <div class="shrink-0">
+          <button type="button" onclick="openShareTripModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-[11px] font-extrabold bg-amber-300 text-amber-950 shadow-xs active:scale-95 transition whitespace-nowrap">
             <span>🤝 共用</span>
-          </button>
-          <button type="button" onclick="openTripManagerModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 active:scale-95 transition whitespace-nowrap">
-            <span>🗂️ 旅程</span>
           </button>
         </div>
       </div>
@@ -1300,7 +1300,7 @@
         <div class="space-y-3">
           <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span id="share-trip-name" class="text-xs font-black text-[#01633A] truncate">港澳聖誕專屬手帳</span>
+              <span id="share-trip-name" class="text-xs font-black text-[#01633A] truncate">港澳聖誕五日遊</span>
               <span id="share-trip-dates" class="text-[10px] font-bold text-gray-600 shrink-0">2026/12/24–2026/12/28</span>
             </div>
             <div id="share-trip-companions" class="text-[11px] font-bold text-gray-700"></div>
@@ -1511,7 +1511,7 @@
     function buildDefaultHkMoTrip() {
       return {
         id: 'trip-hkmo-2026',
-        title: '港澳聖誕專屬手帳',
+        title: '港澳聖誕五日遊',
         startDate: '2026-12-24',
         endDate: '2026-12-28',
         regions: ['香港', '澳門'],
@@ -1745,6 +1745,11 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) {
             appStore = parsed;
+            const defaultTrip = appStore.trips.find(t => t.id === 'trip-hkmo-2026');
+            if (defaultTrip && defaultTrip.title === '港澳聖誕專屬手帳') {
+              defaultTrip.title = '港澳聖誕五日遊';
+              saveState();
+            }
             if (!Array.isArray(appStore.toolOrder) || appStore.toolOrder.length !== 4) {
               appStore.toolOrder = ['translate', 'weather', 'currency', 'split'];
             }
