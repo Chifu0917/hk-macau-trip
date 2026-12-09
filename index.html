@@ -1143,14 +1143,14 @@
             <input id="trip-form-title" type="text" required placeholder="例: 東京櫻花 5日自由行 / 首爾美食之旅" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#01633A]" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-gray-700 mb-1">出發日期 *</label>
-              <input id="trip-form-start" type="date" required class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold" />
+              <input id="trip-form-start" type="date" required class="w-full min-w-0 max-w-full box-border px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold appearance-none" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-[11px] font-bold text-gray-700 mb-1">回程日期 *</label>
-              <input id="trip-form-end" type="date" required class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold" />
+              <input id="trip-form-end" type="date" required class="w-full min-w-0 max-w-full box-border px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold appearance-none" />
             </div>
           </div>
 
@@ -4868,15 +4868,25 @@
         ]);
         if (previewEl) previewEl.src = png180;
 
-        if (window.location.protocol === 'blob:' || window.location.protocol === 'data:' || window.location.href.includes('usercontent')) {
-          const appleIcon = document.getElementById('apple-touch-icon');
-          const favLink = document.getElementById('favicon-link');
+        // 自動檢查 ./apple-touch-icon.png 是否已上傳至 GitHub，若尚未上傳則即時套用內建 180x180 PNG Data URL
+        const appleIcon = document.getElementById('apple-touch-icon');
+        const favLink = document.getElementById('favicon-link');
+        const checkAssetExists = (url) => new Promise((resolve) => {
+          if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return resolve(false);
+          const testImg = new Image();
+          testImg.onload = () => resolve(true);
+          testImg.onerror = () => resolve(false);
+          testImg.src = url + '?v=' + Date.now();
+        });
+
+        const hasApplePng = await checkAssetExists('./apple-touch-icon.png');
+        if (!hasApplePng) {
           if (appleIcon) appleIcon.href = png180;
           if (favLink) favLink.href = png64;
 
           const runtimeManifest = {
             ...WANDERIA_MANIFEST_OBJ,
-            start_url: '.',
+            start_url: window.location.href.split('#')[0],
             icons: [
               { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
               { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
