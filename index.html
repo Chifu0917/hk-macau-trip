@@ -833,8 +833,22 @@
         <button type="button" onclick="confirmResetData()" class="text-[11px] font-bold text-gray-400 hover:text-[#C8963E] underline">
           清空本機所有旅程
         </button>
-        <span class="text-gray-300">|</span>
-        <span class="text-[10px] font-mono text-gray-400">v1.3.0-guest-join</span>
+      </div>
+
+      <!-- Version & Build Timestamp Card -->
+      <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[11px] font-black text-[#4A3B8C] flex items-center gap-1.5">
+            <span>🏷️ 目前版本：</span>
+            <span id="tools-version-label" class="font-mono">v1.3.1</span>
+          </div>
+          <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium mt-0.5">
+            更新日期：2026/12/09 16:17
+          </div>
+        </div>
+        <button type="button" onclick="forceReloadLatestVersion()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
+          🔄 強制重整最新版
+        </button>
       </div>
     </section>
 
@@ -1820,7 +1834,8 @@
     // =========================================================================
     // 0. DEFAULT PUBLIC FIREBASE WEB CONFIG (wanderia-a1b45)
     // =========================================================================
-    const WANDERIA_APP_VERSION = '1.3.0-guest-join';
+    const WANDERIA_APP_VERSION = 'v1.3.1-realtime-sync';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/09 16:17';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
       authDomain: "wanderia-a1b45.firebaseapp.com",
@@ -2098,6 +2113,8 @@
       syncStatus: 'local', // 'local' | 'connecting' | 'synced' | 'syncing' | 'offline' | 'error'
       syncMessage: '連線雲端中...',
       tripsUnsubscribe: null,
+      activeTripDocUnsubscribe: null,
+      activeTripDocId: '',
       remoteTripsMap: new Map(),
       lastLoadedTimestamps: new Map(),
       pendingInviteToken: '',
@@ -2724,6 +2741,7 @@
       saveState();
       closeTripManagerModal();
       renderAll();
+      subscribeActiveTripDocument();
       fetchMastercardRates(false);
       showToast(`已切換至「${target.title}」`);
     }
@@ -3215,6 +3233,11 @@
               cloudState.tripsUnsubscribe();
               cloudState.tripsUnsubscribe = null;
             }
+            if (cloudState.activeTripDocUnsubscribe) {
+              cloudState.activeTripDocUnsubscribe();
+              cloudState.activeTripDocUnsubscribe = null;
+              cloudState.activeTripDocId = '';
+            }
             cloudState.remoteTripsMap.clear();
             cloudState.lastLoadedTimestamps.clear();
             updateSyncStatusUI('local', '點此登入雲端');
@@ -3237,6 +3260,79 @@
       if (trip.ownerId === uid) return 'owner';
       if (trip.roles && trip.roles[uid]) return trip.roles[uid];
       return trip.isCloudTrip ? 'member' : 'owner';
+    }
+
+    function applyRemoteTripSnapshotData(tripDocId, data) {
+      if (!data) return;
+      cloudState.isApplyingRemoteSnapshot = true;
+      try {
+        const norm = normalizeTripObject({
+          ...data,
+          tripId: tripDocId,
+          id: tripDocId,
+          isCloudTrip: true
+        });
+        norm.ownerId = data.ownerId || '';
+        norm.memberUids = Array.isArray(data.memberUids) ? data.memberUids : [];
+        norm.roles = data.roles || {};
+        norm.memberProfiles = data.memberProfiles || {};
+        norm.isCloudTrip = true;
+        cloudState.remoteTripsMap.set(norm.tripId, norm);
+        if (data.updatedAt) {
+          cloudState.lastLoadedTimestamps.set(norm.tripId, data.updatedAt);
+        }
+
+        const idx = appStore.trips.findIndex(t => (t.tripId || t.id) === norm.tripId);
+        if (idx !== -1) {
+          appStore.trips[idx] = norm;
+        } else {
+          appStore.trips.unshift(norm);
+        }
+        localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
+        if (norm.tripId === appStore.activeTripId) {
+          renderAll();
+        }
+        if (!document.getElementById('share-trip-modal')?.classList.contains('hidden')) {
+          renderCloudCollaboratorsAndInvites();
+        }
+        updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
+      } finally {
+        cloudState.isApplyingRemoteSnapshot = false;
+      }
+    }
+
+    function subscribeActiveTripDocument() {
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.db || !cloudState.user || !hasAnyTrips()) return;
+      const curTrip = getCurrentTrip();
+      const targetId = curTrip.tripId || curTrip.id;
+      if (!curTrip.isCloudTrip || !targetId) {
+        if (cloudState.activeTripDocUnsubscribe) {
+          cloudState.activeTripDocUnsubscribe();
+          cloudState.activeTripDocUnsubscribe = null;
+          cloudState.activeTripDocId = '';
+        }
+        return;
+      }
+      if (cloudState.activeTripDocId === targetId && cloudState.activeTripDocUnsubscribe) {
+        return;
+      }
+      if (cloudState.activeTripDocUnsubscribe) {
+        cloudState.activeTripDocUnsubscribe();
+      }
+      cloudState.activeTripDocId = targetId;
+      const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', targetId);
+      cloudState.activeTripDocUnsubscribe = sdk.onSnapshot(
+        tripRef,
+        (docSnap) => {
+          if (docSnap.exists() && !docSnap.metadata.hasPendingWrites) {
+            applyRemoteTripSnapshotData(docSnap.id, docSnap.data());
+          }
+        },
+        (err) => {
+          console.warn('Active trip doc listener warning:', err);
+        }
+      );
     }
 
     function subscribeUserCloudTrips() {
@@ -3298,6 +3394,7 @@
               }
             }
             renderAll();
+            subscribeActiveTripDocument();
             if (!document.getElementById('share-trip-modal')?.classList.contains('hidden')) {
               renderCloudCollaboratorsAndInvites();
             }
@@ -3341,36 +3438,22 @@
         const actorUid = cloudState.user.uid;
         const mergeableListFields = new Set(['itinerary', 'recommendations', 'shopping', 'accExpenses', 'flights']);
 
-        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0 && sdk.runTransaction) {
-          let hadConcurrentConflict = false;
-          await sdk.runTransaction(cloudState.db, async (tx) => {
-            const snap = await tx.get(tripRef);
-            if (!snap.exists()) {
-              throw new Error('trip_doc_missing');
+        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0) {
+          const remoteCached = cloudState.remoteTripsMap.get(tripId);
+          const patch = {
+            updatedAt: now,
+            updatedBy: actorUid
+          };
+          changedFields.forEach(field => {
+            if (!Object.prototype.hasOwnProperty.call(cleanTrip, field)) return;
+            if (mergeableListFields.has(field) && remoteCached && Array.isArray(remoteCached[field])) {
+              patch[field] = mergeArrayById(remoteCached[field], cleanTrip[field]);
+            } else {
+              patch[field] = cleanTrip[field];
             }
-            const remoteData = snap.data();
-            const lastSeen = cloudState.lastLoadedTimestamps.get(tripId) || 0;
-            if (remoteData.updatedAt && lastSeen && remoteData.updatedAt > lastSeen && remoteData.updatedBy !== actorUid) {
-              hadConcurrentConflict = true;
-            }
-            const patch = {
-              updatedAt: now,
-              updatedBy: actorUid
-            };
-            changedFields.forEach(field => {
-              if (!Object.prototype.hasOwnProperty.call(cleanTrip, field)) return;
-              if (mergeableListFields.has(field) && hadConcurrentConflict && Array.isArray(remoteData[field])) {
-                patch[field] = mergeArrayById(remoteData[field], cleanTrip[field]);
-              } else {
-                patch[field] = cleanTrip[field];
-              }
-            });
-            tx.update(tripRef, patch);
           });
+          await sdk.updateDoc(tripRef, patch);
           cloudState.lastLoadedTimestamps.set(tripId, now);
-          if (hadConcurrentConflict) {
-            showToast('🔄 偵測到旅伴剛更新，已自動合併最新資料');
-          }
         } else {
           const payload = {
             ...cleanTrip,
@@ -3398,7 +3481,7 @@
       } catch (err) {
         console.error('pushTripUpdateToFirestore error:', err);
         updateSyncStatusUI('error', '⚠️ 同步失敗');
-        showToast('雲端儲存失敗，變更已暫存於本機', true);
+        showToast(`⚠️ 雲端儲存失敗 (${err?.code || '權限或網路錯誤'})，請確認網路或再試一次`, true);
       }
     }
 
@@ -3875,6 +3958,22 @@
           id: joinedTripId,
           isCloudTrip: true
         });
+        joinedNorm.ownerId = tripData.ownerId || '';
+        joinedNorm.memberUids = Array.isArray(tripData.memberUids)
+          ? [...new Set([...tripData.memberUids, uid])]
+          : [uid];
+        joinedNorm.roles = { ...(tripData.roles || {}), [uid]: (tripData.roles && tripData.roles[uid]) || 'member' };
+        joinedNorm.memberProfiles = {
+          ...(tripData.memberProfiles || {}),
+          [uid]: {
+            uid,
+            name: displayName,
+            email: cloudState.user.email || '',
+            isAnonymous: !!cloudState.user.isAnonymous
+          }
+        };
+        cloudState.remoteTripsMap.set(joinedTripId, deepCloneData(joinedNorm));
+
         const existIdx = appStore.trips.findIndex(t => (t.tripId || t.id) === joinedTripId);
         if (existIdx !== -1) appStore.trips[existIdx] = joinedNorm;
         else appStore.trips.unshift(joinedNorm);
@@ -3883,7 +3982,7 @@
         syncRuntimeStateWithTrip(joinedNorm);
         localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
 
-        // Only clear invite token AFTER trip data is successfully loaded and saved
+        // Clear invite parameter only after joining & loading succeeds
         cloudState.pendingInviteToken = '';
         cloudState.pendingInvitePreview = null;
         try { sessionStorage.removeItem(PENDING_INVITE_SESSION_KEY); } catch (e) {}
@@ -3891,13 +3990,73 @@
 
         closeAcceptInviteModal();
         closeShareTripModal();
+        closeTripManagerModal();
         renderAll();
-        updateSyncStatusUI('synced', '☁️ 已同步');
-        showToast(`🎉 歡迎 ${displayName}！已成功加入「${joinedNorm.title || inv.tripTitle}」`);
+        subscribeActiveTripDocument();
+        fetchMastercardRates(false);
+        updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
+        showToast(`🎉 已成功加入共編旅程「${joinedNorm.title}」！`);
       } catch (err) {
         console.error('confirmJoinCloudInvite error:', err);
         updateSyncStatusUI('error', '⚠️ 加入失敗');
         showInviteDiagnosticError(classifyJoinError(err));
+      }
+    }
+
+    async function pushTripUpdateToFirestore(trip, changedFields = null) {
+      const sdk = window.__FirebaseSDK;
+      if (!sdk || !cloudState.db || !cloudState.user || !trip) return;
+      const tripId = trip.tripId || trip.id;
+      const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', tripId);
+
+      updateSyncStatusUI('syncing', '🔄 同步中...');
+      try {
+        const cleanTrip = normalizeTripObject(trip);
+        const now = Date.now();
+        const actorUid = cloudState.user.uid;
+
+        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0) {
+          const patch = {
+            updatedAt: now,
+            updatedBy: actorUid
+          };
+          changedFields.forEach(field => {
+            if (Object.prototype.hasOwnProperty.call(cleanTrip, field)) {
+              patch[field] = cleanTrip[field];
+            }
+          });
+          await sdk.updateDoc(tripRef, patch);
+          cloudState.remoteTripsMap.set(tripId, deepCloneData(cleanTrip));
+          cloudState.lastLoadedTimestamps.set(tripId, now);
+        } else {
+          const payload = {
+            ...cleanTrip,
+            isCloudTrip: true,
+            ownerId: trip.ownerId || actorUid,
+            memberUids: Array.isArray(trip.memberUids) && trip.memberUids.includes(actorUid)
+              ? trip.memberUids
+              : [...new Set([...(trip.memberUids || []), actorUid])],
+            roles: trip.roles || { [actorUid]: 'owner' },
+            memberProfiles: {
+              ...(trip.memberProfiles || {}),
+              [actorUid]: {
+                uid: actorUid,
+                name: cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : '旅伴'),
+                email: cloudState.user.email || ''
+              }
+            },
+            updatedAt: now,
+            updatedBy: actorUid
+          };
+          await sdk.setDoc(tripRef, payload, { merge: true });
+          cloudState.remoteTripsMap.set(tripId, deepCloneData(payload));
+          cloudState.lastLoadedTimestamps.set(tripId, now);
+        }
+        updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
+      } catch (err) {
+        console.error('pushTripUpdateToFirestore error:', err);
+        updateSyncStatusUI('error', '⚠️ 同步失敗');
+        showToast(`⚠️ 雲端儲存失敗 (${err?.code || '權限或網路錯誤'})，請確認網路或再試一次`, true);
       }
     }
 
@@ -4184,6 +4343,11 @@
         if (cloudState.tripsUnsubscribe) {
           cloudState.tripsUnsubscribe();
           cloudState.tripsUnsubscribe = null;
+        }
+        if (cloudState.activeTripDocUnsubscribe) {
+          cloudState.activeTripDocUnsubscribe();
+          cloudState.activeTripDocUnsubscribe = null;
+          cloudState.activeTripDocId = '';
         }
         cloudState.remoteTripsMap.clear();
         cloudState.lastLoadedTimestamps.clear();
@@ -6955,6 +7119,23 @@
       renderWeatherWidget();
       renderDynamicCurrencySection();
       renderSplitExpenses();
+      renderToolsVersionBadge();
+    }
+
+    function renderToolsVersionBadge() {
+      const verEl = document.getElementById('tools-version-label');
+      const dateEl = document.getElementById('tools-build-date');
+      if (verEl) verEl.textContent = WANDERIA_APP_VERSION;
+      if (dateEl) dateEl.textContent = `更新日期：${WANDERIA_BUILD_TIMESTAMP}`;
+    }
+
+    function forceReloadLatestVersion() {
+      showToast('正在清除舊快取並重新載入最新版...');
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        window.location.replace(url.toString());
+      }, 350);
     }
 
     window.__onFirebaseSdkReady = function () {
