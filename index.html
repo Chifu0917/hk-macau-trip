@@ -836,17 +836,17 @@
       </div>
 
       <!-- Version & Build Timestamp Card -->
-      <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-black text-[#4A3B8C] flex items-center gap-1.5">
-            <span>🏷️ 目前版本：</span>
-            <span id="tools-version-label" class="font-mono">v1.3.1</span>
+      <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2.5 overflow-hidden">
+        <div class="min-w-0 flex-1 space-y-0.5">
+          <div class="text-[11px] font-black text-[#4A3B8C] flex items-center gap-1 whitespace-nowrap overflow-hidden">
+            <span class="shrink-0">🏷️ 版本：</span>
+            <span id="tools-version-label" class="font-mono truncate">v1.3.2-ux-polish</span>
           </div>
-          <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium mt-0.5">
-            更新日期：2026/12/09 16:17
+          <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
+            更新：2026/12/09 17:31
           </div>
         </div>
-        <button type="button" onclick="forceReloadLatestVersion()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
+        <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
           🔄 強制重整最新版
         </button>
       </div>
@@ -920,8 +920,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 (供地圖顯示與導航) *</label>
-            <input id="itin-form-address" type="text" required placeholder="輸入完整地址或地標名稱" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 (供地圖顯示與導航，選填)</label>
+            <input id="itin-form-address" type="text" placeholder="輸入完整地址或地標名稱 (留空則以名稱搜尋地圖)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div>
@@ -1015,8 +1015,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 *</label>
-            <input id="rec-form-address" type="text" required placeholder="輸入完整地址" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 (選填)</label>
+            <input id="rec-form-address" type="text" placeholder="輸入完整地址 (未填寫時將自動以名稱與地區搜尋地圖)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div>
@@ -1339,7 +1339,7 @@
 
           <div>
             <label class="block text-[11px] font-bold text-gray-700 mb-1">旅程標題 *</label>
-            <input id="trip-form-title" type="text" required placeholder="例: 東京櫻花 5日自由行 / 首爾美食之旅" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
+            <input id="trip-form-title" type="text" required oninput="onTripDestinationInput()" placeholder="例: 東京櫻花 5日自由行 / 釜山美食之旅" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div class="space-y-2">
@@ -1360,13 +1360,13 @@
 
           <div>
             <label class="block text-[11px] font-bold text-gray-700 mb-1">目的地地區分類 (以頓號分隔，用於推薦與購物篩選) *</label>
-            <input id="trip-form-regions" type="text" required placeholder="例: 東京、橫濱、鎌倉 或 首爾、釜山" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <input id="trip-form-regions" type="text" required oninput="onTripDestinationInput()" placeholder="例: 東京、橫濱、鎌倉 或 首爾、釜山" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-bold text-gray-700 mb-1">主要當地外幣 *</label>
-              <select id="trip-form-curr1" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
+              <select id="trip-form-curr1" onchange="window.__manualCurr1Selected=true" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
                 <option value="JPY">🇯🇵 JPY 日圓</option>
                 <option value="KRW">🇰🇷 KRW 韓元</option>
                 <option value="HKD">🇭🇰 HKD 港幣</option>
@@ -1381,7 +1381,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-gray-700 mb-1">次要外幣 (選填)</label>
-              <select id="trip-form-curr2" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
+              <select id="trip-form-curr2" onchange="window.__manualCurr2Selected=true" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
                 <option value="USD">🇺🇸 USD 美元</option>
                 <option value="MOP">🇲🇴 MOP 澳門幣</option>
                 <option value="HKD">🇭🇰 HKD 港幣</option>
@@ -1395,7 +1395,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-bold text-gray-700 mb-1">氣象與短句預設城市</label>
-              <select id="trip-form-weather-preset" onchange="onWeatherPresetSelect()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
+              <select id="trip-form-weather-preset" onchange="window.__manualWeatherSelected=true; onWeatherPresetSelect()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
                 <option value="tokyo">🇯🇵 東京 / 關東</option>
                 <option value="osaka">🇯🇵 大阪 / 京都</option>
                 <option value="seoul">🇰🇷 首爾</option>
@@ -1834,8 +1834,8 @@
     // =========================================================================
     // 0. DEFAULT PUBLIC FIREBASE WEB CONFIG (wanderia-a1b45)
     // =========================================================================
-    const WANDERIA_APP_VERSION = 'v1.3.1-realtime-sync';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/09 16:17';
+    const WANDERIA_APP_VERSION = 'v1.3.3-weather-currency';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/09 17:42';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
       authDomain: "wanderia-a1b45.firebaseapp.com",
@@ -2084,6 +2084,80 @@
         ]
       }
     };
+
+    const DESTINATION_RULES = [
+      { keywords: ['釜山', 'busan'], currency: 'KRW', preset: 'busan', city: { key: 'pus', label: '🌊釜山', fullLabel: '韓國釜山 / 海雲台・西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['首爾', '韓國', '南韓', 'seoul', 'korea'], currency: 'KRW', preset: 'seoul', city: { key: 'sel', label: '🇰🇷首爾', fullLabel: '韓國首爾 / 明洞・弘大', lat: 37.5665, lon: 126.9780, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['濟州', 'jeju'], currency: 'KRW', preset: 'busan', city: { key: 'cju', label: '🍊濟州島', fullLabel: '韓國濟州島', lat: 33.4996, lon: 126.5312, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['大阪', 'osaka'], currency: 'JPY', preset: 'osaka', city: { key: 'osa', label: '🏯大阪', fullLabel: '日本大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['京都', 'kyoto'], currency: 'JPY', preset: 'osaka', city: { key: 'kyo', label: '⛩️京都', fullLabel: '日本京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['札幌', '北海道', 'sapporo', 'hokkaido'], currency: 'JPY', preset: 'tokyo', city: { key: 'spk', label: '❄️札幌', fullLabel: '日本北海道札幌', lat: 43.0618, lon: 141.3545, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['沖繩', '那霸', 'okinawa', 'naha'], currency: 'JPY', preset: 'tokyo', city: { key: 'oka', label: '🌺沖繩', fullLabel: '日本沖繩那霸', lat: 26.2124, lon: 127.6809, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['福岡', '九州', 'fukuoka'], currency: 'JPY', preset: 'tokyo', city: { key: 'fuk', label: '🍜福岡', fullLabel: '日本福岡博多', lat: 33.5902, lon: 130.4017, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['東京', '橫濱', '鎌倉', '日本', 'tokyo', 'japan'], currency: 'JPY', preset: 'tokyo', city: { key: 'tyo', label: '🗼東京', fullLabel: '日本東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['澳門', 'macau', 'macao'], currency: 'MOP', preset: 'hkmo', city: { key: 'mo', label: '🇲🇴澳門', fullLabel: '澳門半島 / 路氹城', lat: 22.1987, lon: 113.5439, official: 'https://www.smg.gov.mo/zh', officialName: '澳門氣象局 ↗' } },
+      { keywords: ['香港', 'hong kong', 'hk'], currency: 'HKD', preset: 'hkmo', city: { key: 'hk', label: '🇭🇰香港', fullLabel: '香港九龍 / 維多利亞港', lat: 22.3193, lon: 114.1694, official: 'https://www.hko.gov.hk/tc/index.html', officialName: '香港天文台 ↗' } },
+      { keywords: ['新加坡', 'singapore'], currency: 'SGD', preset: 'singapore', city: { key: 'sin', label: '🇸🇬新加坡', fullLabel: '新加坡濱海灣 / 烏節路', lat: 1.3521, lon: 103.8198, official: 'https://www.weather.gov.sg/home/', officialName: '新加坡氣象局 ↗' } },
+      { keywords: ['曼谷', '清邁', '泰國', 'bangkok', 'thailand'], currency: 'THB', preset: 'bangkok', city: { key: 'bkk', label: '🇹🇭曼谷', fullLabel: '泰國曼谷市中心', lat: 13.7563, lon: 100.5018, official: 'https://www.tmd.go.th/en/', officialName: '泰國氣象局 ↗' } },
+      { keywords: ['美國', '紐約', '洛杉磯', '舊金山', 'usa', 'new york', 'los angeles'], currency: 'USD', preset: 'london', city: { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約市中心', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' } },
+      { keywords: ['法國', '巴黎', 'france', 'paris'], currency: 'EUR', preset: 'london', city: { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' } },
+      { keywords: ['德國', '柏林', '慕尼黑', 'germany', 'berlin', 'munich'], currency: 'EUR', preset: 'london', city: { key: 'ber', label: '🇩🇪柏林', fullLabel: '德國柏林市中心', lat: 52.5200, lon: 13.4050, official: 'https://www.dwd.de/', officialName: '德國氣象局 ↗' } },
+      { keywords: ['義大利', '羅馬', '米蘭', '威尼斯', 'italy', 'rome', 'milan'], currency: 'EUR', preset: 'london', city: { key: 'rom', label: '🇮🇹羅馬', fullLabel: '義大利羅馬市中心', lat: 41.9028, lon: 12.4964, official: 'https://www.meteoam.it/', officialName: '義大利氣象局 ↗' } },
+      { keywords: ['英國', '倫敦', 'uk', 'london'], currency: 'GBP', preset: 'london', city: { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' } },
+      { keywords: ['澳洲', '雪梨', '墨爾本', 'australia', 'sydney'], currency: 'AUD', preset: 'london', city: { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' } }
+    ];
+
+    function detectDestinationMatches(text) {
+      const hay = String(text || '').toLowerCase();
+      if (!hay.trim()) return [];
+      const matched = [];
+      const seenKeys = new Set();
+      DESTINATION_RULES.forEach(rule => {
+        if (rule.keywords.some(kw => hay.includes(kw.toLowerCase()))) {
+          if (!seenKeys.has(rule.city.key)) {
+            seenKeys.add(rule.city.key);
+            matched.push(rule);
+          }
+        }
+      });
+      return matched;
+    }
+
+    function resolveTripWeatherCities(trip) {
+      if (!trip) return [];
+      const combinedText = `${trip.title || ''} ${(trip.regions || []).join(' ')} ${(trip.daysMeta || []).map(d => d.region).join(' ')}`;
+      const detected = detectDestinationMatches(combinedText);
+      const existingCities = Array.isArray(trip.weatherCities) ? trip.weatherCities : [];
+      const isDefaultTokyoOnly = existingCities.length === 2
+        && existingCities[0]?.key === 'tyo'
+        && existingCities[1]?.key === 'yok'
+        && !/東京|橫濱|日本|tokyo/i.test(combinedText);
+
+      if (isDefaultTokyoOnly) {
+        if (detected.length > 0) {
+          return detected.map(d => deepCloneData(d.city));
+        }
+        return [];
+      }
+
+      if (existingCities.length > 0) {
+        if (detected.length > 1) {
+          const merged = [...existingCities];
+          detected.forEach(d => {
+            if (!merged.some(c => c.key === d.city.key || c.label.includes(d.city.label.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, '')))) {
+              merged.push(deepCloneData(d.city));
+            }
+          });
+          return merged;
+        }
+        return existingCities;
+      }
+
+      if (detected.length > 0) {
+        return detected.map(d => deepCloneData(d.city));
+      }
+      return [];
+    }
 
     const MEMBER_ICON_POOL = ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼', '🐨', '🦁', '🐧', '🦄', '✨', '🌙', '🧭', '⭐', '🌸', '🍀'];
 
@@ -2358,9 +2432,10 @@
       if (state.selectedDay !== 'overview' && !validDays.includes(state.selectedDay)) {
         state.selectedDay = 'overview';
       }
-      const validCities = (trip.weatherCities || []).map(c => c.key);
+      const resolvedCities = resolveTripWeatherCities(trip);
+      const validCities = resolvedCities.map(c => c.key);
       if (!validCities.includes(state.weatherCity)) {
-        state.weatherCity = validCities[0] || 'tyo';
+        state.weatherCity = validCities[0] || '';
       }
       const validMemberIds = (trip.members || []).map(m => m.memberId);
       const kept = (state.selectedSplitterIds || []).filter(id => validMemberIds.includes(id));
@@ -2818,6 +2893,9 @@
     }
 
     function resetTripCreatorForm() {
+      window.__manualCurr1Selected = false;
+      window.__manualCurr2Selected = false;
+      window.__manualWeatherSelected = false;
       document.getElementById('trip-form-id').value = '';
       document.getElementById('trip-form-heading').textContent = '✨ 建立全新旅遊計畫';
       document.getElementById('trip-form-submit-btn').textContent = '+ 建立並切換至此旅程';
@@ -2839,9 +2917,38 @@
       onWeatherPresetSelect();
     }
 
+    function onTripDestinationInput() {
+      const editId = document.getElementById('trip-form-id')?.value;
+      if (editId) return; // Never overwrite manually configured currency on existing trips
+      const titleVal = document.getElementById('trip-form-title')?.value || '';
+      const regionsVal = document.getElementById('trip-form-regions')?.value || '';
+      const matches = detectDestinationMatches(`${titleVal} ${regionsVal}`);
+      if (!matches.length) return;
+      const primaryMatch = matches[0];
+      const curr1Sel = document.getElementById('trip-form-curr1');
+      const curr2Sel = document.getElementById('trip-form-curr2');
+      const weatherSel = document.getElementById('trip-form-weather-preset');
+      if (curr1Sel && !window.__manualCurr1Selected && CURRENCY_CATALOG[primaryMatch.currency]) {
+        curr1Sel.value = primaryMatch.currency;
+      }
+      if (curr2Sel && !window.__manualCurr2Selected && matches.length > 1) {
+        const secondCurr = matches.find(m => m.currency !== primaryMatch.currency)?.currency;
+        if (secondCurr && CURRENCY_CATALOG[secondCurr]) {
+          curr2Sel.value = secondCurr;
+        }
+      }
+      if (weatherSel && !window.__manualWeatherSelected && WEATHER_PRESETS[primaryMatch.preset]) {
+        weatherSel.value = primaryMatch.preset;
+        onWeatherPresetSelect();
+      }
+    }
+
     function editExistingTrip(tripId) {
       const t = findTripById(tripId);
       if (!t) return;
+      window.__manualCurr1Selected = true;
+      window.__manualCurr2Selected = true;
+      window.__manualWeatherSelected = true;
       document.getElementById('trip-form-id').value = t.tripId;
       document.getElementById('trip-form-heading').textContent = `⚙️ 編輯旅程設定：${t.title}`;
       document.getElementById('trip-form-submit-btn').textContent = '儲存旅程設定';
@@ -2912,29 +3019,31 @@
       const regions = regionsRaw.split(/\s*[、,，/／]\s*/).map(s => s.trim()).filter(Boolean);
       const safeRegions = regions.length ? regions : ['市區'];
       const currencies = curr1 === curr2 ? [curr1] : [curr1, curr2];
+      const detectedMatches = detectDestinationMatches(`${title} ${safeRegions.join(' ')}`);
 
       const presetObj = WEATHER_PRESETS[wPresetKey];
-      let weatherCities = presetObj ? deepCloneData(presetObj.cities) : [];
-      if (!isNaN(wLat) && !isNaN(wLon) && wName) {
-        if (weatherCities.length === 0 || wPresetKey === 'custom') {
-          weatherCities = [{
-            key: 'c1',
-            label: wName,
-            fullLabel: wName,
-            lat: wLat,
-            lon: wLon,
-            official: 'https://www.accuweather.com/',
-            officialName: '詳細氣象 ↗'
-          }];
-        } else {
-          weatherCities[0].label = wName;
-          weatherCities[0].fullLabel = wName;
-          weatherCities[0].lat = wLat;
-          weatherCities[0].lon = wLon;
-        }
+      let weatherCities = [];
+      if (wPresetKey === 'custom' && !isNaN(wLat) && !isNaN(wLon) && wName) {
+        weatherCities = [{
+          key: 'c1',
+          label: wName,
+          fullLabel: wName,
+          lat: wLat,
+          lon: wLon,
+          official: 'https://www.accuweather.com/',
+          officialName: '詳細氣象 ↗'
+        }];
+      } else if (detectedMatches.length > 0) {
+        weatherCities = detectedMatches.map(m => deepCloneData(m.city));
+      } else if (presetObj) {
+        weatherCities = deepCloneData(presetObj.cities);
       }
-      if (weatherCities.length === 0) {
-        weatherCities = [{ key: 'c1', label: safeRegions[0], fullLabel: safeRegions[0], lat: 35.6762, lon: 139.6503, official: 'https://www.accuweather.com/', officialName: '詳細氣象 ↗' }];
+
+      if (!isNaN(wLat) && !isNaN(wLon) && wName && weatherCities.length > 0 && wPresetKey === 'custom') {
+        weatherCities[0].label = wName;
+        weatherCities[0].fullLabel = wName;
+        weatherCities[0].lat = wLat;
+        weatherCities[0].lon = wLon;
       }
 
       if (editId) {
@@ -3701,7 +3810,6 @@
         document.getElementById('invite-preview-host').textContent = `👤 邀請人：${inv.creatorName || '旅伴'}`;
         document.getElementById('invite-preview-expiry').textContent = `⏳ 連結有效至：${new Date(inv.expiresAt).toLocaleString()}`;
 
-        // Populate optional companion member identity claiming dropdown
         const claimable = Array.isArray(inv.claimableMembers) ? inv.claimableMembers : [];
         if (claimBox && claimSel) {
           if (claimable.length > 0) {
@@ -3852,7 +3960,6 @@
       updateSyncStatusUI('syncing', '🔄 加入旅程中...');
 
       try {
-        // Re-verify invite validity right before joining
         const inviteRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_invites', inv.token);
         const latestInvSnap = await sdk.getDoc(inviteRef);
         if (!latestInvSnap.exists()) {
@@ -3870,7 +3977,6 @@
         let joinedTripId = inv.tripId;
         let usedBackendFunction = false;
 
-        // 1. Primary path: Trusted Firebase Cloud Function (`acceptWanderiaInvite`) if deployed
         if (sdk.httpsCallable && cloudState.functions) {
           try {
             const acceptFn = sdk.httpsCallable(cloudState.functions, 'acceptWanderiaInvite');
@@ -3885,7 +3991,6 @@
             }
           } catch (fnErr) {
             const fnCode = String(fnErr?.code || '');
-            // Only fall back to zero-read Firestore rules join if Cloud Function is not deployed on Spark plan
             if (fnCode.includes('not-found') || fnCode.includes('unimplemented') || fnCode.includes('internal')) {
               usedBackendFunction = false;
             } else {
@@ -3894,7 +3999,6 @@
           }
         }
 
-        // 2. Spark-compatible zero-read blind-write join (does NOT call getDoc(tripRef) before gaining permission)
         if (!usedBackendFunction) {
           const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', inv.tripId);
           await sdk.updateDoc(tripRef, {
@@ -3913,7 +4017,6 @@
           });
         }
 
-        // Now caller is an authorized member; read & reconcile companion member entry
         const tripRefAfterJoin = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', joinedTripId);
         const tripSnap = await sdk.getDoc(tripRefAfterJoin);
         if (!tripSnap.exists()) {
@@ -3982,7 +4085,6 @@
         syncRuntimeStateWithTrip(joinedNorm);
         localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
 
-        // Clear invite parameter only after joining & loading succeeds
         cloudState.pendingInviteToken = '';
         cloudState.pendingInvitePreview = null;
         try { sessionStorage.removeItem(PENDING_INVITE_SESSION_KEY); } catch (e) {}
@@ -5166,9 +5268,8 @@
                   <span class="text-xs font-extrabold text-gray-500 truncate">${escapeHtml(d.region)}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openDayZoneModal('${safeDate}')" class="px-2 py-1 rounded-xl bg-stone-100 text-gray-600 text-[10px] font-bold">編輯區域</button>
-                  <button type="button" onclick="selectDay('${safeDate}')" class="px-2.5 py-1 rounded-xl bg-purple-50 text-[#6D5BBA] text-[11px] font-extrabold transition">
-                    單日明細 →
+                  <button type="button" onclick="selectDay('${safeDate}')" class="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[11px] font-extrabold transition whitespace-nowrap">
+                    Detail →
                   </button>
                 </div>
               </div>
@@ -5254,10 +5355,12 @@
               </div>
 
               <div class="mt-2.5 space-y-1.5 text-xs">
-                <div class="flex items-start gap-1.5 text-gray-700">
-                  <span class="shrink-0">📍</span>
-                  <span class="font-medium break-all">${safeAddr}</span>
-                </div>
+                ${safeAddr ? `
+                  <div class="flex items-start gap-1.5 text-gray-700">
+                    <span class="shrink-0">📍</span>
+                    <span class="font-medium break-all">${safeAddr}</span>
+                  </div>
+                ` : ''}
                 ${safeTrans ? `
                   <div class="flex items-start gap-1.5 text-[#6D5BBA] bg-purple-50/70 px-2.5 py-1.5 rounded-xl">
                     <span class="shrink-0">🚇</span>
@@ -5381,7 +5484,7 @@
       const photo = sanitizePhotoUrl(document.getElementById('itin-form-photo').value);
       const transport = document.getElementById('itin-form-transport').value.trim();
       const note = document.getElementById('itin-form-note').value.trim();
-      if (!title || !address) return;
+      if (!title) return;
 
       if (id) {
         const idx = trip.itinerary.findIndex(i => i.id === id);
@@ -5693,10 +5796,17 @@
                 </div>
               </div>
 
-              <div class="text-[11px] text-gray-500 mt-1 flex items-start gap-1">
-                <span class="shrink-0">📍</span>
-                <span class="break-all">${safeAddr}</span>
-              </div>
+              ${safeAddr ? `
+                <div class="text-[11px] text-gray-500 mt-1 flex items-start gap-1">
+                  <span class="shrink-0">📍</span>
+                  <span class="break-all">${safeAddr}</span>
+                </div>
+              ` : `
+                <div class="text-[10px] text-gray-400 mt-1 flex items-center gap-1">
+                  <span class="shrink-0">🗺️</span>
+                  <span>將以「${escapeHtml([item.region, item.district, item.name].filter(Boolean).join(' '))}」搜尋地圖</span>
+                </div>
+              `}
 
               ${safeNote ? `
                 <div class="mt-2 text-[11px] text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200/60 leading-relaxed">
@@ -5750,13 +5860,27 @@
       }
     }
 
+    function getRecommendationMapQuery(item) {
+      if (!item) return '';
+      const addr = String(item.address || '').trim();
+      if (addr) return addr;
+      const trip = getCurrentTrip();
+      const parts = [
+        item.region || (trip.regions && trip.regions[0]) || '',
+        item.district || '',
+        item.name || ''
+      ].map(s => String(s).trim()).filter(Boolean);
+      return [...new Set(parts)].join(' ') || item.name || '';
+    }
+
     function openRecMap(id) {
       const trip = getCurrentTrip();
       const item = (trip.recommendations || []).find(i => i.id === id);
       if (!item) return;
-      const q = encodeURIComponent(item.address || item.name);
+      const searchText = getRecommendationMapQuery(item);
+      const q = encodeURIComponent(searchText);
       document.getElementById('rec-map-title').textContent = `🗺️ ${item.name}`;
-      document.getElementById('rec-map-addr').textContent = item.address || item.name;
+      document.getElementById('rec-map-addr').textContent = item.address ? item.address : `搜尋關鍵字：${searchText}`;
       document.getElementById('rec-map-iframe').src = `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
       document.getElementById('rec-map-gmap').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
       document.getElementById('rec-map-drawer').classList.remove('hidden');
@@ -5839,7 +5963,7 @@
       const address = document.getElementById('rec-form-address').value.trim();
       const photo = sanitizePhotoUrl(document.getElementById('rec-form-photo').value);
       const note = document.getElementById('rec-form-note').value.trim();
-      if (!name || !address) return;
+      if (!name) return;
 
       if (id) {
         const idx = trip.recommendations.findIndex(i => i.id === id);
@@ -5908,14 +6032,14 @@
       const time = document.getElementById('sched-time').value;
       const item = (trip.recommendations || []).find(i => i.id === recId);
       if (!item) return;
-
+      const fallbackSearchAddr = getRecommendationMapQuery(item);
       trip.itinerary.push({
         id: generateUniqueId('it'),
         day,
         time,
         type: 'spot',
         title: item.name,
-        address: item.address,
+        address: item.address ? item.address.trim() : fallbackSearchAddr,
         photo: item.photo || '',
         transport: item.district ? `鄰近 ${item.district}` : '',
         note: item.note || ''
@@ -6697,11 +6821,15 @@
 
     function renderWeatherCityTabs() {
       const trip = getCurrentTrip();
-      const cities = trip.weatherCities || [];
+      const cities = resolveTripWeatherCities(trip);
       const tabsEl = document.getElementById('weather-city-tabs');
       if (!tabsEl) return;
+      if (!cities.length) {
+        tabsEl.innerHTML = `<button type="button" onclick="openTripManagerModal()" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold whitespace-nowrap">+ 設定城市</button>`;
+        return;
+      }
       if (!cities.some(c => c.key === state.weatherCity)) {
-        state.weatherCity = cities[0]?.key || 'tyo';
+        state.weatherCity = cities[0]?.key || '';
       }
       tabsEl.innerHTML = cities.map((c, idx) => {
         const active = state.weatherCity === c.key;
@@ -6712,7 +6840,7 @@
             ${escapeHtml(c.label)}
           </button>
         `;
-      }).join('');
+      }).join('') + `<button type="button" onclick="openTripManagerModal()" title="管理或修改城市經緯度" class="px-1.5 py-1 rounded-lg text-gray-500 hover:text-[#6D5BBA]">⚙️</button>`;
     }
 
     async function renderWeatherWidget(forceRefresh = false) {
@@ -6720,20 +6848,36 @@
       const body = document.getElementById('weather-widget-body');
       if (!body) return;
       const trip = getCurrentTrip();
-      const cities = trip.weatherCities || WEATHER_PRESETS.tokyo.cities;
+      const cities = resolveTripWeatherCities(trip);
+      if (!cities.length) {
+        body.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2">
+            <div class="font-black text-amber-950">⚠️ 尚未辨識到此旅程的天氣城市</div>
+            <p class="text-[11px] text-amber-900 leading-relaxed">
+              系統無法從「${escapeHtml(trip.title || '目前旅程')}」自動判斷目的地經緯度，請手動選擇預設城市或輸入經緯度，避免顯示錯誤城市天氣。
+            </p>
+            <button type="button" onclick="editExistingTrip('${escapeJsAttr(trip.tripId)}'); openTripManagerModal();" class="px-3 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-[11px] font-extrabold">
+              📍 手動設定目的地城市
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       const coords = cities.find(c => c.key === state.weatherCity) || cities[0];
-      const cacheKey = `${trip.tripId}_${coords.key}`;
+      const cacheKey = `${trip.tripId}_${coords.key}_${coords.lat}_${coords.lon}`;
 
       if (!forceRefresh && state.weatherCache[cacheKey]) {
         renderWeatherData(body, coords, state.weatherCache[cacheKey]);
         return;
       }
 
-      body.innerHTML = `<div class="py-6 text-center text-xs text-gray-400 font-bold">正在同步 ${escapeHtml(coords.fullLabel)} 未來 5 天預報...</div>`;
+      body.innerHTML = `<div class="py-6 text-center text-xs text-gray-400 font-bold">正在同步 ${escapeHtml(coords.fullLabel)} 最新氣象預報...</div>`;
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
         const res = await fetch(url);
         const data = await res.json();
+        data.__fetchedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         state.weatherCache[cacheKey] = data;
         renderWeatherData(body, coords, data);
       } catch (err) {
@@ -6750,11 +6894,26 @@
     }
 
     function renderWeatherData(body, coords, data) {
+      const trip = getCurrentTrip();
       const cur = data.current || {};
       const daily = data.daily || {};
       const curMeta = weatherCodeToMeta(cur.weather_code);
       const days = (daily.time || []).slice(0, 5);
       const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+      const fetchedTime = data.__fetchedAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      let tripRangeNotice = '';
+      if (trip.startDate) {
+        const startMs = new Date(trip.startDate + 'T00:00:00').getTime();
+        const maxForecastMs = Date.now() + 15 * 86400 * 1000;
+        if (!isNaN(startMs) && startMs > maxForecastMs) {
+          tripRangeNotice = `
+            <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900 font-bold">
+              📅 您的出發日 (${escapeHtml(trip.startDate)}) 超出氣象局未來 16 日預報期間，以下先顯示「${escapeHtml(coords.fullLabel)}」近期氣候參考：
+            </div>
+          `;
+        }
+      }
 
       const forecastCols = days.map((dateStr, idx) => {
         const dt = new Date(dateStr + 'T00:00:00');
@@ -6774,6 +6933,7 @@
       }).join('');
 
       body.innerHTML = `
+        ${tripRangeNotice}
         <div class="rounded-2xl p-3 bg-gradient-to-r from-purple-50 to-amber-50 border border-stone-200/80 mb-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="text-3xl">${curMeta.icon}</span>
@@ -6784,6 +6944,7 @@
           </div>
           <div class="text-right text-[11px] space-y-1">
             <div class="font-bold text-gray-600">濕度 ${cur.relative_humidity_2m || 68}%</div>
+            <div class="text-[9px] text-gray-400">更新於 ${escapeHtml(fetchedTime)}</div>
             <button type="button" onclick="renderWeatherWidget(true)" class="px-2 py-0.5 rounded-lg bg-white border border-gray-200 font-extrabold text-[#6D5BBA]">↻ 更新</button>
           </div>
         </div>
@@ -7126,7 +7287,7 @@
       const verEl = document.getElementById('tools-version-label');
       const dateEl = document.getElementById('tools-build-date');
       if (verEl) verEl.textContent = WANDERIA_APP_VERSION;
-      if (dateEl) dateEl.textContent = `更新日期：${WANDERIA_BUILD_TIMESTAMP}`;
+      if (dateEl) dateEl.textContent = `更新：${WANDERIA_BUILD_TIMESTAMP}`;
     }
 
     function forceReloadLatestVersion() {
