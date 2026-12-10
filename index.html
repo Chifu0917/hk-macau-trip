@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#6D5BBA" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Wanderia" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link id="app-favicon" rel="icon" type="image/png" href="./favicon.png" />
@@ -33,6 +33,7 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+    html,
     body {
       font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #EFEAE1;
@@ -55,10 +56,12 @@
       overflow-x: hidden;
     }
     .safe-top-header {
+      background-color: transparent;
       padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
     }
     @media all and (display-mode: standalone) {
       .safe-top-header {
+        background-color: transparent;
         padding-top: calc(max(env(safe-area-inset-top, 48px), 48px) + 10px);
       }
     }
@@ -226,7 +229,6 @@
     <header id="app-top-header" class="sticky top-0 z-30 text-white shadow-md safe-top-header" style="background: linear-gradient(135deg, #6D5BBA 0%, #4A3B8C 64%, #C8963E 100%);">
       <div class="px-3.5 pb-3 flex items-center justify-between gap-2">
         <button type="button" onclick="openTripManagerModal()" class="min-w-0 text-left group flex-1 flex items-center gap-2.5">
-          <!-- Wanderia Brand Crest Icon -->
           <div class="w-9 h-9 rounded-2xl bg-white/15 border border-amber-200/40 flex items-center justify-center shrink-0 shadow-xs">
             <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="32" cy="32" r="27" stroke="#F6D57E" stroke-width="1.8" stroke-dasharray="3 2" opacity="0.85"/>
@@ -265,7 +267,7 @@
     </header>
 
     <!-- TOAST NOTIFICATION WITH UNDO SUPPORT -->
-    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-[420px]">
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] hidden w-[92%] max-w-[420px]">
       <div id="toast-inner" class="px-3.5 py-2.5 rounded-2xl shadow-lg text-white text-xs font-bold flex items-center justify-between gap-2 bg-[#6D5BBA] border border-white/20">
         <span id="toast-msg" class="truncate">已完成操作</span>
         <button id="toast-undo-btn" type="button" onclick="undoLastDelete()" class="hidden px-2.5 py-1 rounded-xl bg-amber-300 text-amber-950 text-[11px] font-black whitespace-nowrap shrink-0 active:scale-95">
@@ -307,17 +309,16 @@
             <span class="text-xs font-extrabold text-amber-200 shrink-0">開始 →</span>
           </button>
 
-          <label class="w-full p-3 rounded-2xl bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200/90 flex items-center justify-between gap-3 cursor-pointer active:scale-98 transition">
+          <button type="button" onclick="openTripBatchImportModal()" class="w-full p-3 rounded-2xl bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200/90 flex items-center justify-between gap-3 active:scale-98 transition text-left">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-8 h-8 rounded-xl bg-white shadow-2xs flex items-center justify-center text-sm shrink-0">📥</span>
               <div class="min-w-0">
                 <div class="text-xs font-black text-gray-900">匯入既有旅程 (.json)</div>
-                <div class="text-[10px] text-gray-500 truncate">支援舊版手帳備份檔或單趟旅程 JSON 檔</div>
+                <div class="text-[10px] text-gray-500 truncate">支援選擇 .json 檔案、複製範本或直接貼上 JSON</div>
               </div>
             </div>
-            <span class="text-xs font-extrabold text-[#6D5BBA] shrink-0">選擇檔案</span>
-            <input type="file" accept=".json,application/json" class="hidden" onchange="importTripsBackup(event)" />
-          </label>
+            <span class="text-xs font-extrabold text-[#6D5BBA] shrink-0">開啟匯入</span>
+          </button>
 
           <button type="button" onclick="openAcceptInviteModal()" class="w-full p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/90 flex items-center justify-between gap-3 active:scale-98 transition">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -366,7 +367,6 @@
 
         <div id="flight-card-slot" class="mb-3 space-y-2.5"></div>
 
-        <!-- Inline Map Drawer for Itinerary -->
         <div id="itin-map-drawer" class="hidden mb-3 bg-white rounded-2xl overflow-hidden shadow-md border-2 border-[#6D5BBA]">
           <div class="bg-[#6D5BBA] text-white px-3.5 py-2 flex items-center justify-between text-xs">
             <span id="itin-map-title" class="font-bold truncate pr-2">地圖位置預覽</span>
@@ -800,10 +800,9 @@
           <button type="button" onclick="exportAllTripsBackup()" class="py-2 px-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold transition whitespace-nowrap">
             📤 全部備份
           </button>
-          <label class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-700 border border-stone-200 text-[11px] font-extrabold text-center cursor-pointer transition whitespace-nowrap">
-            <span>📥 匯入檔案</span>
-            <input type="file" accept=".json,application/json" class="hidden" onchange="importTripsBackup(event)" />
-          </label>
+          <button type="button" onclick="openTripBatchImportModal()" class="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-700 border border-stone-200 text-[11px] font-extrabold text-center transition whitespace-nowrap">
+            📥 匯入檔案
+          </button>
         </div>
       </div>
 
@@ -848,14 +847,14 @@
         </button>
       </div>
 
-      <!-- Version & Build Timestamp Card (Mobile-Responsive Non-Wrapping Layout) -->
+      <!-- Version & Build Timestamp Card -->
       <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2 overflow-hidden">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="text-[11px] font-black text-[#4A3B8C] whitespace-nowrap truncate">
-            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.9-currencies-weather</span>
+            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.15-safe-area-header-seamless</span>
           </div>
           <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
-            更新：2026/12/10 09:45
+            更新：2026/12/10 11:08
           </div>
         </div>
         <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
@@ -1388,7 +1387,12 @@
             <h3 class="font-black text-gray-900 text-base">🗂️ Wanderia 旅遊計畫清單</h3>
             <p class="text-[11px] text-gray-500">每趟旅程擁有獨立 tripId、旅伴、推薦與記帳</p>
           </div>
-          <button type="button" onclick="closeTripManagerModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openTripBatchImportModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-extrabold whitespace-nowrap active:scale-95 transition">
+              📥 匯入既有旅程 (.json)
+            </button>
+            <button type="button" onclick="closeTripManagerModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+          </div>
         </div>
 
         <div id="trips-list-container" class="space-y-2 mb-4"></div>
@@ -1493,7 +1497,6 @@
             </select>
           </div>
 
-          <!-- Custom Hex Color Picker Row -->
           <div id="trip-custom-hex-box" class="hidden grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-white border border-stone-200">
             <div>
               <label class="block text-[10px] font-bold text-gray-600 mb-1">主色調 (Hex 色碼)</label>
@@ -1518,7 +1521,48 @@
       </div>
     </div>
 
-    <!-- CUSTOM TRIP CALENDAR POPOVER (CROSS-BROWSER / IFRAME / PWA SAFE) -->
+    <!-- ========================================================= -->
+    <!-- MODAL 10B: BATCH JSON IMPORT FOR FULL TRIPS               -->
+    <!-- ========================================================= -->
+    <div id="trip-batch-import-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
+          <div>
+            <h3 class="font-black text-gray-900 text-base">📥 匯入既有旅程 (.json)</h3>
+            <p class="text-[11px] text-gray-500">支援選擇 .json 檔案或直接貼上完整旅程 JSON，建立獨立新旅程</p>
+          </div>
+          <button type="button" onclick="closeTripBatchImportModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-purple-50/80 border border-purple-200">
+            <label class="px-3 py-1.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white font-extrabold cursor-pointer whitespace-nowrap">
+              <span>📂 選擇 .json 檔案</span>
+              <input id="trip-batch-file-input" type="file" accept=".json,application/json" class="hidden" onchange="handleTripBatchFileSelect(event)" />
+            </label>
+            <button type="button" onclick="copyTripSampleJson()" class="px-2.5 py-1.5 rounded-xl bg-white border border-purple-200 text-[#6D5BBA] font-extrabold whitespace-nowrap">
+              📋 複製 JSON 格式範本
+            </button>
+          </div>
+
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">或直接貼上完整旅程 JSON 內容：</label>
+            <textarea id="trip-batch-json-textarea" rows="8" placeholder='{\n  "singleTripShare": true,\n  "trip": {\n    "title": "關西五日自由行範例",\n    "startDate": "2027-05-01",\n    "endDate": "2027-05-05",\n    "regions": ["大阪", "京都"]\n  }\n}' class="w-full p-2.5 rounded-xl bg-stone-50 border border-gray-200 text-[11px] font-mono focus:outline-none focus:border-[#6D5BBA]"></textarea>
+          </div>
+
+          <div id="trip-batch-import-feedback" class="hidden p-2.5 rounded-xl text-[11px] font-bold"></div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeTripBatchImportModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">取消</button>
+            <button type="button" onclick="confirmTripBatchImport()" class="flex-1 py-2.5 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white font-black shadow-sm">
+              ✓ 確認匯入並同步
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM TRIP CALENDAR POPOVER -->
     <div id="trip-calendar-popover" class="fixed inset-0 bg-black/40 backdrop-blur-2xs z-50 hidden items-center justify-center p-4" onclick="closeTripCalendarPopover(event)">
       <div class="bg-white w-full max-w-[340px] rounded-3xl p-4 shadow-2xl border border-purple-200/80" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100">
@@ -1603,7 +1647,6 @@
             </div>
           </div>
 
-          <!-- Not connected to cloud warning -->
           <div id="share-cloud-required-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
             <div class="text-xs font-black text-amber-950">☁️ 尚未登入雲端帳號</div>
             <p class="text-[11px] text-amber-900 leading-relaxed">
@@ -1614,7 +1657,6 @@
             </button>
           </div>
 
-          <!-- Cloud Invite Link Generator (Owner / Admin) -->
           <div id="share-invite-generator-box" class="p-3 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-gray-900">1️⃣ 產生專屬雲端邀請連結</span>
@@ -1648,7 +1690,6 @@
             <div id="active-invites-list" class="space-y-1.5 pt-1"></div>
           </div>
 
-          <!-- Cloud Collaborators & Roles List -->
           <div id="share-collaborators-box" class="p-3 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-gray-900">2️⃣ 雲端共編成員與角色權限</span>
@@ -1657,7 +1698,6 @@
             <div id="cloud-collaborators-list" class="space-y-1.5"></div>
           </div>
 
-          <!-- Offline JSON Backup Exchange -->
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-2">
             <div class="text-xs font-black text-gray-900">3️⃣ 離線備份檔 (.json) 匯出</div>
             <p class="text-[11px] text-gray-500 leading-relaxed">
@@ -1668,7 +1708,6 @@
             </button>
           </div>
 
-          <!-- Accept Invite Token Input -->
           <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
             <div class="text-xs font-black text-amber-950">4️⃣ 貼上旅伴傳來的「邀請連結或 Token」</div>
             <div class="flex gap-1.5">
@@ -1725,14 +1764,12 @@
             </div>
           </div>
 
-          <!-- Granular Diagnostic Error Banner -->
           <div id="invite-error-box" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
             <div id="invite-error-title" class="text-xs font-black text-[#A8102A]">⚠️ 無法加入此邀請</div>
             <div id="invite-error-detail" class="text-[11px] text-rose-900 leading-relaxed"></div>
             <div id="invite-error-code" class="text-[10px] font-mono text-rose-600/90 pt-0.5"></div>
           </div>
 
-          <!-- Invited Trip Preview & 3-Way Join Card -->
           <div id="invite-preview-card" class="hidden p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-2.5">
             <div class="space-y-1">
               <div class="text-[10px] font-black text-[#6D5BBA] uppercase tracking-wider">✨ 受邀旅程資訊確認</div>
@@ -1742,7 +1779,6 @@
               <div id="invite-preview-expiry" class="text-[10px] text-amber-800 font-bold"></div>
             </div>
 
-            <!-- Companion Nickname & Optional Member Identity Claim -->
             <div class="p-2.5 rounded-xl bg-white border border-purple-200/80 space-y-2">
               <div>
                 <label class="block text-[11px] font-extrabold text-gray-700 mb-1">您的旅伴顯示暱稱 *</label>
@@ -1756,7 +1792,6 @@
               </div>
             </div>
 
-            <!-- Already Signed-in Join Action -->
             <div id="invite-signedin-join-box" class="hidden space-y-2">
               <div id="invite-signedin-user-label" class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200"></div>
               <button id="confirm-join-invite-btn" type="button" onclick="confirmJoinCloudInvite()" class="w-full py-2.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-sm active:scale-95 transition">
@@ -1764,21 +1799,17 @@
               </button>
             </div>
 
-            <!-- 3 Frictionless Join Options When Not Signed In -->
             <div id="invite-three-ways-box" class="space-y-2 pt-1">
               <div class="text-[11px] font-black text-gray-800">選擇加入方式（推薦方式一，免註冊直接共編）：</div>
 
-              <!-- Way 1: One-click Guest Join (Anonymous Auth) -->
               <button type="button" onclick="joinInviteAsGuest()" class="w-full py-2.5 px-3 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-black shadow-sm active:scale-95 transition">
                 🚀 方式一：訪客快速加入（免登入 Gmail）
               </button>
 
-              <!-- Way 2: Google Account Join -->
               <button type="button" onclick="joinInviteWithGoogle()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-stone-50 text-gray-900 border border-gray-300 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
                 <span>🌐 方式二：使用 Google 帳號登入並加入</span>
               </button>
 
-              <!-- Way 3: Email Account Join -->
               <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-1.5">
                 <div class="text-[11px] font-extrabold text-gray-700">✉️ 方式三：使用 Email 帳號登入或快速註冊加入</div>
                 <input id="invite-email-input" type="email" placeholder="電子信箱 (Email)" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-50 border border-gray-200 text-xs" />
@@ -1797,10 +1828,9 @@
 
           <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
             <span class="text-gray-500 font-medium">收到的是離線 `.json` 備份檔？</span>
-            <label class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 font-extrabold cursor-pointer">
-              <span>📂 匯入 JSON 檔</span>
-              <input type="file" accept=".json,application/json" class="hidden" onchange="importTripsBackup(event); closeAcceptInviteModal();" />
-            </label>
+            <button type="button" onclick="closeAcceptInviteModal(); openTripBatchImportModal();" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 font-extrabold">
+              📂 開啟 JSON 匯入
+            </button>
           </div>
         </div>
       </div>
@@ -1820,7 +1850,6 @@
         </div>
 
         <div class="space-y-3 text-xs">
-          <!-- Connection & Sync Status Box -->
           <div class="p-3 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-black text-[#4A3B8C]">同步狀態 (wanderia-a1b45)</span>
@@ -1829,7 +1858,6 @@
             <div id="cloud-modal-uid" class="text-[11px] text-gray-600 break-all font-mono">尚未登入雲端帳號</div>
           </div>
 
-          <!-- Signed-Out Auth Options -->
           <div id="cloud-auth-signin-box" class="hidden p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2.5">
             <div class="font-black text-gray-900">🔐 登入您的 Wanderia 雲端帳號</div>
             <button type="button" onclick="signInWithGoogleAccount()" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-stone-50 text-gray-900 border border-gray-300 font-black flex items-center justify-center gap-2 shadow-2xs active:scale-95 transition">
@@ -1856,7 +1884,6 @@
             </button>
           </div>
 
-          <!-- Signed-In User & Migration Box -->
           <div id="cloud-auth-signedin-box" class="hidden space-y-2.5">
             <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -1868,7 +1895,6 @@
               </button>
             </div>
 
-            <!-- Anonymous Guest Account Upgrade / Linking Box -->
             <div id="guest-upgrade-account-box" class="hidden p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-2.5">
               <div class="font-black text-[#4A3B8C]">🔗 將訪客帳號綁定正式帳號（保留原有 UID 與帳務紀錄）</div>
               <p class="text-[11px] text-gray-600 leading-relaxed">
@@ -1886,7 +1912,6 @@
               </form>
             </div>
 
-            <!-- LocalStorage to Cloud Migration Prompt -->
             <div id="local-migration-box" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
               <div class="font-black text-amber-950">📦 偵測到本機尚有未上傳的旅程資料</div>
               <p id="local-migration-desc" class="text-[11px] text-amber-900 leading-relaxed">
@@ -1898,7 +1923,6 @@
             </div>
           </div>
 
-          <!-- Advanced Firebase & Google Maps Config (Collapsed by default) -->
           <div id="firebase-config-setup-box" class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-black text-gray-700">⚙️ 進階：Firebase 與 Google Maps 設定</span>
@@ -1935,11 +1959,8 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 0. DEFAULT PUBLIC FIREBASE WEB CONFIG (wanderia-a1b45)
-    // =========================================================================
-    const WANDERIA_APP_VERSION = 'v1.3.13-date-autoformat';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 10:35';
+    const WANDERIA_APP_VERSION = 'v1.3.15-safe-area-header-seamless';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 11:08';
     const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
@@ -1951,9 +1972,113 @@
       measurementId: "G-S5L1WW8H3P"
     };
 
-    // =========================================================================
-    // 1. WANDERIA BRAND ICON & ASSET GENERATOR (180x180, 192x192, 512x512)
-    // =========================================================================
+    const APP_DB_KEY = 'wanderia_trips_db_v1';
+    const FIREBASE_CONFIG_STORAGE_KEY = 'wanderia_firebase_web_config_v1';
+    const PENDING_INVITE_SESSION_KEY = 'wanderia_pending_invite_token_v1';
+    const CURRENT_SCHEMA_VERSION = 6;
+    const MEMBER_ICON_POOL = ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼', '🐨', '🦁', '🐧', '🦄', '✨', '🌙', '🧭', '⭐', '🌸', '🍀'];
+
+    const appStore = {
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      activeTripId: '',
+      trips: [],
+      toolOrder: ['translate', 'weather', 'currency', 'split']
+    };
+
+    const cloudState = {
+      enabled: false,
+      appId: 'wanderia-default-app',
+      app: null,
+      auth: null,
+      db: null,
+      functions: null,
+      user: null,
+      tripsUnsubscribe: null,
+      activeTripDocUnsubscribe: null,
+      activeTripDocId: '',
+      isApplyingRemoteSnapshot: false,
+      syncStatus: 'local',
+      syncMessage: '連線雲端中...',
+      pendingInviteToken: '',
+      pendingInvitePreview: null,
+      remoteTripsMap: new Map(),
+      lastLoadedTimestamps: new Map()
+    };
+
+    const state = {
+      activeTab: 'itinerary',
+      selectedDay: 'overview',
+      recRegion: '全部',
+      recCategory: '美食',
+      recFoodSubFilter: '全部',
+      shopFilter: '全部',
+      weatherCity: '',
+      weatherCache: {},
+      selectedSplitterIds: [],
+      editAccSplitterIds: []
+    };
+
+    let deferredInstallPrompt = null;
+    let lastDeletedSnapshot = null;
+    let toastTimer = null;
+    let pendingDeleteAction = null;
+
+    function generateUniqueId(prefix = 'id') {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `${prefix}_${crypto.randomUUID().slice(0, 8)}_${Date.now().toString(36)}`;
+      }
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function deepCloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizePhotoUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https:\/\//i.test(s) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s)) {
+        return s;
+      }
+      return '';
+    }
+
+    function hasAnyTrips() {
+      return Array.isArray(appStore.trips) && appStore.trips.length > 0;
+    }
+
+    function getCurrentTrip() {
+      if (!hasAnyTrips()) return null;
+      const found = appStore.trips.find(t => (t.tripId || t.id) === appStore.activeTripId);
+      if (found) return found;
+      appStore.activeTripId = appStore.trips[0].tripId || appStore.trips[0].id;
+      return appStore.trips[0];
+    }
+
+    function findTripById(tripId) {
+      return (appStore.trips || []).find(t => (t.tripId || t.id) === tripId) || null;
+    }
+
+    function normalizeDistrictLabel(raw) {
+      return String(raw || '').trim();
+    }
+
     function getWanderiaLogoSvgString(size = 512) {
       const rx = Math.round(size * 0.22);
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
@@ -2055,9 +2180,6 @@
       showToast('已下載 manifest.webmanifest！');
     }
 
-    // =========================================================================
-    // 2. THEME, CURRENCY & DESTINATION PRESETS (ZERO HARDCODED PERSONAL DATA)
-    // =========================================================================
     const THEME_PRESETS = {
       wanderia: { primary: '#6D5BBA', dark: '#4A3B8C', accent: '#C8963E', accentDark: '#9A7026' },
       xmas: { primary: '#01633A', dark: '#01492B', accent: '#A8102A', accentDark: '#840B20' },
@@ -2247,306 +2369,125 @@
           { local: 'Merci beaucoup !', meaning: '非常感謝您！' }
         ]
       },
-      zurich: {
-        translateLang: 'de',
-        translateBadge: '繁中 ⇄ 德文',
-        cities: [
-          { key: 'zrh', label: '🇨🇭蘇黎世', fullLabel: '瑞士蘇黎世市中心', lat: 47.3769, lon: 8.5417, official: 'https://www.meteoswiss.admin.ch/', officialName: '瑞士氣象局 ↗' }
-        ],
-        phrases: [
-          { local: 'Die Rechnung, bitte.', meaning: '麻煩請結帳' },
-          { local: 'Wie viel kostet das?', meaning: '請問這個多少錢？' },
-          { local: 'Sprechen Sie Englisch?', meaning: '請問您說英文嗎？' },
-          { local: 'Vielen Dank!', meaning: '非常感謝您！' }
-        ]
-      },
-      prague: {
-        translateLang: 'cs',
-        translateBadge: '繁中 ⇄ 捷克文',
-        cities: [
-          { key: 'prg', label: '🇨🇿布拉格', fullLabel: '捷克布拉格舊城區', lat: 50.0755, lon: 14.4378, official: 'https://www.chmi.cz/', officialName: '捷克氣象局 ↗' }
-        ],
-        phrases: [
-          { local: 'Účet, prosím.', meaning: '麻煩請結帳' },
-          { local: 'Kolik to stojí?', meaning: '請問這個多少錢？' },
-          { local: 'Mluvíte anglicky?', meaning: '請問您說英文嗎？' },
-          { local: 'Děkuji mockrát!', meaning: '非常感謝您！' }
-        ]
-      },
-      newyork: {
-        translateLang: 'en',
-        translateBadge: '繁中 ⇄ 英文',
-        cities: [
-          { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約曼哈頓', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' }
-        ],
-        phrases: [
-          { local: 'Could we get the check, please?', meaning: '麻煩請幫我們結帳' },
-          { local: 'How much is this?', meaning: '請問這個多少錢？' },
-          { local: 'For here or to go?', meaning: '內用或外帶' },
-          { local: 'Thank you so much!', meaning: '非常感謝您！' }
-        ]
-      },
-      sydney: {
-        translateLang: 'en',
-        translateBadge: '繁中 ⇄ 英文',
-        cities: [
-          { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' }
-        ],
-        phrases: [
-          { local: 'Could we have the bill, please?', meaning: '麻煩請幫我們結帳' },
-          { local: 'How much is this?', meaning: '請問這個多少錢？' },
-          { local: 'Can I get a flat white?', meaning: '點一杯澳白咖啡' },
-          { local: 'Cheers, thank you!', meaning: '謝謝您！' }
-        ]
-      },
       newzealand: {
         translateLang: 'en',
         translateBadge: '繁中 ⇄ 英文',
         cities: [
-          { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市中心', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' },
-          { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭南島皇后鎮', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' }
+          { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市區', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: 'MetService ↗' },
+          { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭皇后鎮 / 南島', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: 'MetService ↗' }
         ],
         phrases: [
           { local: 'Could we have the bill, please?', meaning: '麻煩請幫我們結帳' },
           { local: 'How much is this?', meaning: '請問這個多少錢？' },
-          { local: 'Can I get a flat white?', meaning: '點一杯澳白咖啡' },
-          { local: 'Kia ora, thank you!', meaning: '你好，謝謝您！' }
+          { local: 'Do you take card?', meaning: '請問可以刷卡嗎？' },
+          { local: 'Thank you, cheers!', meaning: '謝謝！' }
         ]
       }
     };
 
     const DESTINATION_RULES = [
-      { keywords: ['釜山', 'busan'], currency: 'KRW', preset: 'busan', city: { key: 'pus', label: '🇰🇷釜山', fullLabel: '韓國釜山 / 海雲台・西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
-      { keywords: ['首爾', '韓國', '南韓', 'seoul', 'korea'], currency: 'KRW', preset: 'seoul', city: { key: 'sel', label: '🇰🇷首爾', fullLabel: '韓國首爾 / 明洞・弘大', lat: 37.5665, lon: 126.9780, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
-      { keywords: ['濟州', 'jeju'], currency: 'KRW', preset: 'busan', city: { key: 'cju', label: '🇰🇷濟州島', fullLabel: '韓國濟州島', lat: 33.4996, lon: 126.5312, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
-      { keywords: ['大阪', 'osaka'], currency: 'JPY', preset: 'osaka', city: { key: 'osa', label: '🇯🇵大阪', fullLabel: '日本大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['京都', 'kyoto'], currency: 'JPY', preset: 'osaka', city: { key: 'kyo', label: '🇯🇵京都', fullLabel: '日本京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['札幌', '北海道', 'sapporo', 'hokkaido'], currency: 'JPY', preset: 'tokyo', city: { key: 'spk', label: '🇯🇵札幌', fullLabel: '日本北海道札幌', lat: 43.0618, lon: 141.3545, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['沖繩', '那霸', 'okinawa', 'naha'], currency: 'JPY', preset: 'tokyo', city: { key: 'oka', label: '🇯🇵沖繩', fullLabel: '日本沖繩那霸', lat: 26.2124, lon: 127.6809, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['福岡', '九州', 'fukuoka'], currency: 'JPY', preset: 'tokyo', city: { key: 'fuk', label: '🇯🇵福岡', fullLabel: '日本福岡博多', lat: 33.5902, lon: 130.4017, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['東京', '橫濱', '鎌倉', '日本', 'tokyo', 'japan'], currency: 'JPY', preset: 'tokyo', city: { key: 'tyo', label: '🇯🇵東京', fullLabel: '日本東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['台北', '臺北', '台灣', '臺灣', 'taipei', 'taiwan'], currency: 'TWD', preset: 'taipei', city: { key: 'tpe', label: '🇹🇼台北', fullLabel: '台灣台北市中心', lat: 25.0330, lon: 121.5654, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
-      { keywords: ['台中', '臺中', 'taichung'], currency: 'TWD', preset: 'taipei', city: { key: 'txg', label: '🇹🇼台中', fullLabel: '台灣台中市中心', lat: 24.1477, lon: 120.6736, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
-      { keywords: ['台南', '臺南', 'tainan'], currency: 'TWD', preset: 'taipei', city: { key: 'tnn', label: '🇹🇼台南', fullLabel: '台灣台南市中西區', lat: 22.9999, lon: 120.2269, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
-      { keywords: ['高雄', 'kaohsiung'], currency: 'TWD', preset: 'taipei', city: { key: 'khh', label: '🇹🇼高雄', fullLabel: '台灣高雄市中心', lat: 22.6273, lon: 120.3014, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
-      { keywords: ['花蓮', '宜蘭', 'hualien', 'yilan'], currency: 'TWD', preset: 'taipei', city: { key: 'hun', label: '🇹🇼花蓮', fullLabel: '台灣花蓮市', lat: 23.9872, lon: 121.6016, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
-      { keywords: ['澳門', 'macau', 'macao'], currency: 'MOP', preset: 'hkmo', city: { key: 'mo', label: '🇲🇴澳門', fullLabel: '澳門半島 / 路氹城', lat: 22.1987, lon: 113.5439, official: 'https://www.smg.gov.mo/zh', officialName: '澳門氣象局 ↗' } },
-      { keywords: ['香港', 'hong kong', 'hk'], currency: 'HKD', preset: 'hkmo', city: { key: 'hk', label: '🇭🇰香港', fullLabel: '香港九龍 / 維多利亞港', lat: 22.3193, lon: 114.1694, official: 'https://www.hko.gov.hk/tc/index.html', officialName: '香港天文台 ↗' } },
-      { keywords: ['上海', 'shanghai'], currency: 'CNY', preset: 'china', city: { key: 'sha', label: '🇨🇳上海', fullLabel: '中國上海市中心', lat: 31.2304, lon: 121.4737, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['重慶', '重庆', 'chongqing'], currency: 'CNY', preset: 'china', city: { key: 'ckg', label: '🇨🇳重慶', fullLabel: '中國重慶市中心', lat: 29.5630, lon: 106.5516, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['四川', '成都', '九寨溝', 'sichuan', 'chengdu'], currency: 'CNY', preset: 'china', city: { key: 'ctu', label: '🇨🇳成都', fullLabel: '中國四川成都', lat: 30.5728, lon: 104.0668, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['廣州', 'guangzhou'], currency: 'CNY', preset: 'china', city: { key: 'can', label: '🇨🇳廣州', fullLabel: '中國廣東廣州', lat: 23.1291, lon: 113.2644, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['深圳', 'shenzhen'], currency: 'CNY', preset: 'china', city: { key: 'szx', label: '🇨🇳深圳', fullLabel: '中國廣東深圳', lat: 22.5431, lon: 114.0579, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['杭州', '蘇州', 'hangzhou', 'suzhou'], currency: 'CNY', preset: 'china', city: { key: 'hgh', label: '🇨🇳杭州', fullLabel: '中國浙江杭州', lat: 30.2741, lon: 120.1551, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['北京', '中國', '大陸', 'beijing', 'china'], currency: 'CNY', preset: 'china', city: { key: 'pek', label: '🇨🇳北京', fullLabel: '中國北京市中心', lat: 39.9042, lon: 116.4074, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
-      { keywords: ['新加坡', 'singapore'], currency: 'SGD', preset: 'singapore', city: { key: 'sin', label: '🇸🇬新加坡', fullLabel: '新加坡濱海灣 / 烏節路', lat: 1.3521, lon: 103.8198, official: 'https://www.weather.gov.sg/home/', officialName: '新加坡氣象局 ↗' } },
-      { keywords: ['曼谷', '清邁', '普吉', '泰國', 'bangkok', 'chiang mai', 'thailand'], currency: 'THB', preset: 'bangkok', city: { key: 'bkk', label: '🇹🇭曼谷', fullLabel: '泰國曼谷市中心', lat: 13.7563, lon: 100.5018, official: 'https://www.tmd.go.th/en/', officialName: '泰國氣象局 ↗' } },
-      { keywords: ['胡志明', 'ho chi minh', 'saigon'], currency: 'VND', preset: 'vietnam', city: { key: 'sgn', label: '🇻🇳胡志明', fullLabel: '越南胡志明市', lat: 10.8231, lon: 106.6297, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
-      { keywords: ['河內', '峴港', '富國島', '越南', 'hanoi', 'da nang', 'vietnam'], currency: 'VND', preset: 'vietnam', city: { key: 'han', label: '🇻🇳河內', fullLabel: '越南河內市', lat: 21.0278, lon: 105.8342, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
-      { keywords: ['蘇黎世', '日內瓦', '琉森', '少女峰', '策馬特', '瑞士', 'zurich', 'geneva', 'switzerland'], currency: 'CHF', preset: 'zurich', city: { key: 'zrh', label: '🇨🇭蘇黎世', fullLabel: '瑞士蘇黎世市中心', lat: 47.3769, lon: 8.5417, official: 'https://www.meteoswiss.admin.ch/', officialName: '瑞士氣象局 ↗' } },
-      { keywords: ['布拉格', '庫倫洛夫', '捷克', 'prague', 'czech'], currency: 'CZK', preset: 'prague', city: { key: 'prg', label: '🇨🇿布拉格', fullLabel: '捷克布拉格舊城區', lat: 50.0755, lon: 14.4378, official: 'https://www.chmi.cz/', officialName: '捷克氣象局 ↗' } },
-      { keywords: ['美國', '紐約', '洛杉磯', '舊金山', '西雅圖', '夏威夷', 'usa', 'new york', 'los angeles'], currency: 'USD', preset: 'newyork', city: { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約市中心', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' } },
-      { keywords: ['法國', '巴黎', 'france', 'paris'], currency: 'EUR', preset: 'paris', city: { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' } },
-      { keywords: ['德國', '柏林', '慕尼黑', '法蘭克福', 'germany', 'berlin', 'munich'], currency: 'EUR', preset: 'paris', city: { key: 'ber', label: '🇩🇪柏林', fullLabel: '德國柏林市中心', lat: 52.5200, lon: 13.4050, official: 'https://www.dwd.de/', officialName: '德國氣象局 ↗' } },
-      { keywords: ['義大利', '羅馬', '米蘭', '威尼斯', '佛羅倫斯', 'italy', 'rome', 'milan'], currency: 'EUR', preset: 'paris', city: { key: 'rom', label: '🇮🇹羅馬', fullLabel: '義大利羅馬市中心', lat: 41.9028, lon: 12.4964, official: 'https://www.meteoam.it/', officialName: '義大利氣象局 ↗' } },
-      { keywords: ['西班牙', '巴塞隆納', '馬德里', '荷蘭', '阿姆斯特丹', '奧地利', '維也納', '歐元', 'europe'], currency: 'EUR', preset: 'paris', city: { key: 'ams', label: '🇳🇱阿姆斯特丹', fullLabel: '荷蘭阿姆斯特丹', lat: 52.3676, lon: 4.9041, official: 'https://www.knmi.nl/', officialName: '荷蘭氣象局 ↗' } },
-      { keywords: ['英國', '倫敦', '愛丁堡', 'uk', 'london'], currency: 'GBP', preset: 'london', city: { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' } },
-      { keywords: ['澳洲', '雪梨', '墨爾本', '布里斯本', '黃金海岸', 'australia', 'sydney', 'melbourne'], currency: 'AUD', preset: 'sydney', city: { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' } },
-      { keywords: ['皇后鎮', '基督城', '蒂卡波', '瓦納卡', '南島', 'queenstown', 'christchurch', 'tekapo'], currency: 'NZD', preset: 'newzealand', city: { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭南島皇后鎮', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' } },
-      { keywords: ['奧克蘭', '羅托魯瓦', '威靈頓', '北島', '紐西蘭', '新西蘭', 'auckland', 'rotorua', 'wellington', 'new zealand', 'nz'], currency: 'NZD', preset: 'newzealand', city: { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市中心', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' } }
+      { keywords: ['香港', 'hk', 'hong kong'], preset: 'hkmo', currency: 'HKD', city: { key: 'hk', label: '🇭🇰香港', fullLabel: '香港九龍 / 維多利亞港', lat: 22.3193, lon: 114.1694, official: 'https://www.hko.gov.hk/tc/index.html', officialName: '香港天文台 ↗' } },
+      { keywords: ['澳門', 'macau', 'macao'], preset: 'hkmo', currency: 'MOP', city: { key: 'mo', label: '🇲🇴澳門', fullLabel: '澳門半島 / 路氹城', lat: 22.1987, lon: 113.5439, official: 'https://www.smg.gov.mo/zh', officialName: '澳門氣象局 ↗' } },
+      { keywords: ['東京', 'tokyo', '橫濱', 'yokohama', '鎌倉', '箱根'], preset: 'tokyo', currency: 'JPY', city: { key: 'tyo', label: '🇯🇵東京', fullLabel: '東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['大阪', 'osaka', '心齋橋', '難波', '梅田'], preset: 'osaka', currency: 'JPY', city: { key: 'osa', label: '🇯🇵大阪', fullLabel: '大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['京都', 'kyoto', '嵐山', '奈良', '神戶', '關西'], preset: 'osaka', currency: 'JPY', city: { key: 'kyo', label: '🇯🇵京都', fullLabel: '京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['北海道', '札幌', 'sapporo', '小樽', '函館'], preset: 'tokyo', currency: 'JPY', city: { key: 'spk', label: '🇯🇵札幌', fullLabel: '北海道札幌市區', lat: 43.0618, lon: 141.3545, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['沖繩', 'okinawa', '那霸'], preset: 'tokyo', currency: 'JPY', city: { key: 'oka', label: '🇯🇵沖繩', fullLabel: '沖繩那霸市區', lat: 26.2124, lon: 127.6809, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['日本', 'japan'], preset: 'tokyo', currency: 'JPY', city: { key: 'tyo', label: '🇯🇵東京', fullLabel: '東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['釜山', 'busan', '海雲台', '西面'], preset: 'busan', currency: 'KRW', city: { key: 'pus', label: '🇰🇷釜山', fullLabel: '釜山海雲台 / 西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['首爾', 'seoul', '明洞', '弘大', '韓國', 'korea', '濟州', 'jeju'], preset: 'seoul', currency: 'KRW', city: { key: 'sel', label: '🇰🇷首爾', fullLabel: '首爾明洞 / 弘大', lat: 37.5665, lon: 126.9780, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['台北', 'taipei', '新北', '台灣', 'taiwan', '台中', '高雄', '台南'], preset: 'taipei', currency: 'TWD', city: { key: 'tpe', label: '🇹🇼台北', fullLabel: '台北市中心', lat: 25.0330, lon: 121.5654, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
+      { keywords: ['重慶', 'chongqing'], preset: 'china', currency: 'CNY', city: { key: 'ckg', label: '🇨🇳重慶', fullLabel: '中國重慶市中心', lat: 29.5630, lon: 106.5516, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['四川', '成都', 'chengdu', 'sichuan', '九寨溝', '峨眉山'], preset: 'china', currency: 'CNY', city: { key: 'ctu', label: '🇨🇳成都', fullLabel: '中國四川省成都市區', lat: 30.5728, lon: 104.0668, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['上海', 'shanghai'], preset: 'china', currency: 'CNY', city: { key: 'sha', label: '🇨🇳上海', fullLabel: '上海市中心 / 外灘', lat: 31.2304, lon: 121.4737, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['北京', 'beijing'], preset: 'china', currency: 'CNY', city: { key: 'pek', label: '🇨🇳北京', fullLabel: '北京市中心', lat: 39.9042, lon: 116.4074, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['廣州', 'guangzhou', '深圳', 'shenzhen', '杭州', 'hangzhou', '中國', 'china'], preset: 'china', currency: 'CNY', city: { key: 'sha', label: '🇨🇳上海', fullLabel: '上海市中心 / 外灘', lat: 31.2304, lon: 121.4737, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['曼谷', 'bangkok', '清邁', 'chiang mai', '泰國', 'thailand', '普吉'], preset: 'bangkok', currency: 'THB', city: { key: 'bkk', label: '🇹🇭曼谷', fullLabel: '曼谷市中心 / 暹羅', lat: 13.7563, lon: 100.5018, official: 'https://www.tmd.go.th/en/', officialName: '泰國氣象局 ↗' } },
+      { keywords: ['新加坡', 'singapore'], preset: 'singapore', currency: 'SGD', city: { key: 'sin', label: '🇸🇬新加坡', fullLabel: '新加坡濱海灣 / 烏節路', lat: 1.3521, lon: 103.8198, official: 'https://www.weather.gov.sg/home/', officialName: '新加坡氣象局 ↗' } },
+      { keywords: ['河內', 'hanoi'], preset: 'vietnam', currency: 'VND', city: { key: 'han', label: '🇻🇳河內', fullLabel: '越南河內市', lat: 21.0278, lon: 105.8342, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
+      { keywords: ['胡志明', 'ho chi minh', '峴港', 'da nang', '越南', 'vietnam'], preset: 'vietnam', currency: 'VND', city: { key: 'sgn', label: '🇻🇳胡志明', fullLabel: '越南胡志明市', lat: 10.8231, lon: 106.6297, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
+      { keywords: ['倫敦', 'london', '英國', 'uk', 'united kingdom', '愛丁堡'], preset: 'london', currency: 'GBP', city: { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' } },
+      { keywords: ['巴黎', 'paris', '法國', 'france'], preset: 'paris', currency: 'EUR', city: { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' } },
+      { keywords: ['雪梨', 'sydney', '墨爾本', 'melbourne', '澳洲', 'australia', '布里斯本'], preset: 'london', currency: 'AUD', city: { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市區', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' } },
+      { keywords: ['皇后鎮', 'queenstown', '基督城', 'christchurch', '威靈頓', 'wellington', '南島'], preset: 'newzealand', currency: 'NZD', city: { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭皇后鎮 / 南島', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: 'MetService ↗' } },
+      { keywords: ['紐西蘭', 'new zealand', '奧克蘭', 'auckland', '羅托魯瓦', '蒂卡波', '北島'], preset: 'newzealand', currency: 'NZD', city: { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市區', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: 'MetService ↗' } },
+      { keywords: ['蘇黎世', 'zurich', '日內瓦', 'geneva', '瑞士', 'switzerland'], preset: 'london', currency: 'CHF', city: { key: 'zrh', label: '🇨🇭蘇黎世', fullLabel: '瑞士蘇黎世市中心', lat: 47.3769, lon: 8.5417, official: 'https://www.meteoswiss.admin.ch/', officialName: '瑞士氣象局 ↗' } },
+      { keywords: ['布拉格', 'prague', '捷克', 'czech'], preset: 'london', currency: 'CZK', city: { key: 'prg', label: '🇨🇿布拉格', fullLabel: '捷克布拉格市中心', lat: 50.0755, lon: 14.4378, official: 'https://www.chmi.cz/', officialName: '捷克氣象局 ↗' } },
+      { keywords: ['紐約', 'new york', '洛杉磯', 'los angeles', '美國', 'usa'], preset: 'london', currency: 'USD', city: { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約市中心', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' } }
     ];
 
-    function detectDestinationMatches(rawText) {
-      const text = String(rawText || '').toLowerCase();
-      if (!text.trim()) return [];
+    function getRegionFlagPrefix(rawRegion) {
+      const s = String(rawRegion || '').trim().toLowerCase();
+      if (!s || s === '全部' || s === '全部地區') return '';
+      if (/^(🇯🇵|🇰🇷|🇭🇰|🇲🇴|🇹🇼|🇨🇳|🇹🇭|🇸🇬|🇻🇳|🇬🇧|🇫🇷|🇺🇸|🇦🇺|🇳🇿|🇨🇭|🇨🇿|🐼)/.test(rawRegion)) return '';
+      const matched = DESTINATION_RULES.find(rule =>
+        rule.keywords.some(kw => s.includes(kw.toLowerCase()))
+      );
+      if (matched && matched.city && matched.city.label) {
+        const flagMatch = matched.city.label.match(/^([\u{1F1E6}-\u{1F1FF}]{2}|🐼)/u);
+        if (flagMatch) return flagMatch[0];
+      }
+      return '';
+    }
+
+    function formatRegionWithFlag(rawRegion) {
+      const clean = String(rawRegion || '').trim();
+      if (!clean || clean === '全部' || clean === '全部地區') return clean;
+      if (clean === '成都' || clean === '🐼成都') return '🇨🇳成都';
+      if (clean === '四川' || clean === '🐼四川') return '🇨🇳四川';
+      if (/^(🇯🇵|🇰🇷|🇭🇰|🇲🇴|🇹🇼|🇨🇳|🇹🇭|🇸🇬|🇻🇳|🇬🇧|🇫🇷|🇺🇸|🇦🇺|🇳🇿|🇨🇭|🇨🇿)/.test(clean)) return clean;
+      const flag = getRegionFlagPrefix(clean);
+      return flag ? `${flag} ${clean}` : clean;
+    }
+
+    function detectDestinationMatches(text) {
+      const hay = String(text || '').toLowerCase();
+      if (!hay.trim()) return [];
       const matches = [];
       const seenKeys = new Set();
-      const genericFallbackKeys = new Set(['pek', 'tyo', 'tpe', 'ams', 'nyc', 'syd', 'akl']);
       DESTINATION_RULES.forEach(rule => {
-        if (rule.keywords.some(kw => text.includes(kw.toLowerCase()))) {
+        if (rule.keywords.some(kw => hay.includes(kw.toLowerCase()))) {
           if (!seenKeys.has(rule.city.key)) {
             seenKeys.add(rule.city.key);
             matches.push(rule);
           }
         }
       });
-      if (matches.length > 1) {
-        const specificOnly = matches.filter(m => !genericFallbackKeys.has(m.city.key));
-        if (specificOnly.length > 0) return specificOnly;
-      }
       return matches;
-    }
-
-    function getRegionFlagPrefix(regionName) {
-      const r = String(regionName || '').trim();
-      if (!r || r === '全部') return '';
-      if (/^[\u{1F1E6}-\u{1F1FF}]{2}/u.test(r)) return '';
-      const lower = r.toLowerCase();
-      if (lower.includes('香港') || lower.includes('hong kong') || lower === 'hk') return '🇭🇰 ';
-      if (lower.includes('澳門') || lower.includes('macau') || lower.includes('macao')) return '🇲🇴 ';
-      if (['日本', '東京', '大阪', '京都', '北海道', '札幌', '沖繩', '福岡', '橫濱', '鎌倉', '名古屋', '神戶', '奈良', 'tokyo', 'osaka', 'kyoto', 'japan'].some(k => lower.includes(k))) return '🇯🇵 ';
-      if (['韓國', '首爾', '釜山', '濟州', '大邱', '仁川', 'seoul', 'busan', 'korea'].some(k => lower.includes(k))) return '🇰🇷 ';
-      if (['台灣', '臺灣', '台北', '臺北', '台中', '臺中', '台南', '臺南', '高雄', '花蓮', '宜蘭', 'taiwan', 'taipei'].some(k => lower.includes(k))) return '🇹🇼 ';
-      if (['中國', '大陸', '上海', '北京', '四川', '成都', '九寨溝', '廣州', '深圳', '重慶', '重庆', '杭州', '蘇州', 'sichuan', 'chengdu', 'chongqing', 'shanghai', 'beijing', 'china'].some(k => lower.includes(k))) return '🇨🇳 ';
-      if (['泰國', '曼谷', '清邁', '普吉', 'bangkok', 'thailand'].some(k => lower.includes(k))) return '🇹🇭 ';
-      if (['新加坡', 'singapore'].some(k => lower.includes(k))) return '🇸🇬 ';
-      if (['越南', '河內', '胡志明', '峴港', '富國島', 'vietnam', 'hanoi'].some(k => lower.includes(k))) return '🇻🇳 ';
-      if (['瑞士', '蘇黎世', '日內瓦', '琉森', '少女峰', '策馬特', 'zurich', 'switzerland'].some(k => lower.includes(k))) return '🇨🇭 ';
-      if (['捷克', '布拉格', '庫倫洛夫', 'prague', 'czech'].some(k => lower.includes(k))) return '🇨🇿 ';
-      if (['英國', '倫敦', '愛丁堡', 'london', 'uk'].some(k => lower.includes(k))) return '🇬🇧 ';
-      if (['法國', '巴黎', 'paris', 'france'].some(k => lower.includes(k))) return '🇫🇷 ';
-      if (['美國', '紐約', '洛杉磯', '舊金山', '夏威夷', 'usa', 'new york'].some(k => lower.includes(k))) return '🇺🇸 ';
-      if (['澳洲', '雪梨', '墨爾本', 'sydney', 'australia'].some(k => lower.includes(k))) return '🇦🇺 ';
-      if (['紐西蘭', '新西蘭', '奧克蘭', '皇后鎮', '基督城', '威靈頓', '羅托魯瓦', '蒂卡波', '瓦納卡', '南島', '北島', 'new zealand', 'auckland', 'queenstown', 'christchurch', 'nz'].some(k => lower.includes(k))) return '🇳🇿 ';
-      return '';
-    }
-
-    function formatRegionWithFlag(regionName) {
-      const r = String(regionName || '').trim();
-      if (!r || r === '全部') return '全部地區';
-      return `${getRegionFlagPrefix(r)}${r}`;
     }
 
     function resolveTripWeatherCities(trip) {
       if (!trip) return [];
-      const detected = detectDestinationMatches(`${trip.title || ''} ${(trip.regions || []).join(' ')}`);
-      const existingCities = Array.isArray(trip.weatherCities) ? trip.weatherCities : [];
-      const detectedKeys = new Set(detected.map(m => m.city.key));
-
-      if (detected.length > 0) {
-        const cleanedExisting = existingCities
-          .filter(c => c.isManualAdded || detectedKeys.has(c.key))
-          .map(c => {
-            const matchedRule = detected.find(m => m.city.key === c.key);
-            return matchedRule ? { ...c, label: matchedRule.city.label } : c;
-          });
-        detected.forEach(m => {
-          if (!cleanedExisting.some(c => c.key === m.city.key)) {
-            cleanedExisting.push(deepCloneData(m.city));
-          }
-        });
-        trip.weatherCities = cleanedExisting;
-        trip.weatherPreset = detected[0].preset;
-        const pObj = WEATHER_PRESETS[detected[0].preset];
-        if (pObj) {
-          trip.phrases = deepCloneData(pObj.phrases);
-          trip.translateLang = pObj.translateLang;
-          trip.translateBadge = pObj.translateBadge;
-        }
-        return trip.weatherCities;
+      const cities = Array.isArray(trip.weatherCities) ? trip.weatherCities : [];
+      if (cities.length > 0) {
+        return cities.map(c => ({
+          ...c,
+          label: formatRegionWithFlag(c.label || '')
+        }));
       }
-
-      return existingCities;
+      const detected = detectDestinationMatches(`${trip.title || ''} ${(trip.regions || []).join(' ')}`);
+      if (detected.length > 0) {
+        return detected.map(d => deepCloneData(d.city));
+      }
+      if (trip.weatherPreset && WEATHER_PRESETS[trip.weatherPreset]) {
+        return deepCloneData(WEATHER_PRESETS[trip.weatherPreset].cities || []);
+      }
+      return [];
     }
 
-    const MEMBER_ICON_POOL = ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼', '🐨', '🦁', '🐧', '🦄', '✨', '🌙', '🧭', '⭐', '🌸', '🍀'];
-
-    // =========================================================================
-    // 3. APP STORE, NON-DESTRUCTIVE MIGRATION & UNDO SYSTEM
-    // =========================================================================
-    const APP_DB_KEY = 'universal_travel_planner_db_v1';
-    const FIREBASE_CONFIG_STORAGE_KEY = 'wanderia_firebase_web_config_v1';
-    const PENDING_INVITE_SESSION_KEY = 'wanderia_pending_invite_token_v1';
-    const CURRENT_SCHEMA_VERSION = 6;
-
-    let appStore = {
-      schemaVersion: CURRENT_SCHEMA_VERSION,
-      activeTripId: '',
-      toolOrder: ['translate', 'weather', 'currency', 'split'],
-      trips: []
-    };
-
-    const cloudState = {
-      enabled: false,
-      app: null,
-      auth: null,
-      db: null,
-      functions: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'wanderia-prod',
-      user: null,
-      syncStatus: 'local', // 'local' | 'connecting' | 'synced' | 'syncing' | 'offline' | 'error'
-      syncMessage: '連線雲端中...',
-      tripsUnsubscribe: null,
-      activeTripDocUnsubscribe: null,
-      activeTripDocId: '',
-      remoteTripsMap: new Map(),
-      lastLoadedTimestamps: new Map(),
-      pendingInviteToken: '',
-      pendingInvitePreview: null,
-      isApplyingRemoteSnapshot: false
-    };
-    window.__WanderiaCloud = cloudState;
-
-    let state = {
-      activeTab: 'itinerary',
-      selectedDay: 'overview',
-      recRegion: '全部',
-      recCategory: '美食',
-      recFoodSubFilter: '全部',
-      shopFilter: '全部',
-      weatherCity: '',
-      weatherCache: {},
-      selectedSplitterIds: [],
-      editAccSplitterIds: []
-    };
-
-    let pendingDeleteAction = null;
-    let lastDeletedSnapshot = null;
-    let deferredInstallPrompt = null;
-
-    function generateUniqueId(prefix = 'id') {
-      const rand = Math.random().toString(36).slice(2, 8);
-      return `${prefix}_${Date.now()}_${rand}`;
-    }
-
-    function deepCloneData(obj) {
-      if (obj === null || typeof obj !== 'object') return obj;
-      try {
-        if (typeof structuredClone === 'function') return structuredClone(obj);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function sanitizePhotoUrl(rawUrl) {
-      if (!rawUrl) return '';
-      const trimmed = String(rawUrl).trim();
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return trimmed;
-      return '';
-    }
-
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeJsAttr(str) {
-      if (str === null || str === undefined) return '';
-      const jsEscaped = String(str)
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '\\"')
-        .replace(/\r/g, '\\r')
-        .replace(/\n/g, '\\n');
-      return escapeHtml(jsEscaped);
-    }
-
-    function buildBlankTripTemplate(overrides = {}) {
-      const tripId = overrides.tripId || overrides.id || generateUniqueId('trip');
-      const presetKey = overrides.weatherPreset || 'auto';
-      const presetObj = WEATHER_PRESETS[presetKey] || null;
-      const defaultMembers = [
-        { memberId: generateUniqueId('mem'), name: '我', icon: '🐰' }
-      ];
+    function buildBlankTripTemplate({ tripId = '', weatherPreset = 'auto' } = {}) {
+      const id = tripId || generateUniqueId('trip');
+      const preset = WEATHER_PRESETS[weatherPreset] || null;
       return {
-        tripId,
-        id: tripId,
+        tripId: id,
+        id,
         schemaVersion: CURRENT_SCHEMA_VERSION,
+        ownerId: '',
+        memberUids: [],
+        roles: {},
+        memberProfiles: {},
+        activeInvites: [],
+        isCloudTrip: false,
         title: '',
         startDate: '',
         endDate: '',
@@ -2555,15 +2496,17 @@
         customColors: null,
         currencies: ['JPY', 'USD'],
         rates: { JPY: 0.215, USD: 32.3 },
-        weatherPreset: presetKey,
-        weatherCities: presetObj ? deepCloneData(presetObj.cities) : [],
-        phrases: presetObj ? deepCloneData(presetObj.phrases) : deepCloneData(WEATHER_PRESETS.london.phrases),
-        translateLang: presetObj ? presetObj.translateLang : 'auto',
-        translateBadge: presetObj ? presetObj.translateBadge : '繁中 ⇄ 當地語言',
         includeForeignFee: false,
-        splitPeople: 1,
+        splitPeople: 2,
         accFeeIncluded: false,
-        members: defaultMembers,
+        weatherPreset: preset ? weatherPreset : 'auto',
+        weatherCities: preset ? deepCloneData(preset.cities || []) : [],
+        phrases: preset ? deepCloneData(preset.phrases || []) : deepCloneData(WEATHER_PRESETS.london.phrases),
+        translateLang: preset ? preset.translateLang : 'auto',
+        translateBadge: preset ? preset.translateBadge : '繁中 ⇄ 當地語言',
+        members: [
+          { memberId: generateUniqueId('mem'), name: '我', icon: '🐰' }
+        ],
         daysMeta: [],
         flights: [],
         itinerary: [],
@@ -2576,134 +2519,124 @@
 
     function normalizeTripObject(rawTrip) {
       const base = buildBlankTripTemplate({
-        tripId: rawTrip?.tripId || rawTrip?.id || generateUniqueId('trip'),
-        weatherPreset: rawTrip?.weatherPreset || 'auto'
+        tripId: rawTrip.tripId || rawTrip.id || generateUniqueId('trip'),
+        weatherPreset: rawTrip.weatherPreset || 'auto'
       });
-      const src = rawTrip ? deepCloneData(rawTrip) : {};
-      const permanentTripId = src.tripId || src.id || base.tripId;
-      const tripRates = src.rates || base.rates;
+      const merged = { ...base, ...rawTrip };
+      const resolvedId = rawTrip.tripId || rawTrip.id || base.tripId;
+      merged.tripId = resolvedId;
+      merged.id = resolvedId;
+      merged.schemaVersion = CURRENT_SCHEMA_VERSION;
+      merged.ownerId = rawTrip.ownerId || '';
+      merged.memberUids = Array.isArray(rawTrip.memberUids) ? [...new Set(rawTrip.memberUids)] : [];
+      merged.roles = (rawTrip.roles && typeof rawTrip.roles === 'object') ? { ...rawTrip.roles } : {};
+      merged.memberProfiles = (rawTrip.memberProfiles && typeof rawTrip.memberProfiles === 'object') ? { ...rawTrip.memberProfiles } : {};
+      merged.activeInvites = Array.isArray(rawTrip.activeInvites) ? rawTrip.activeInvites : [];
+      merged.isCloudTrip = Boolean(rawTrip.isCloudTrip || merged.ownerId || merged.memberUids.length > 0);
+      merged.title = String(rawTrip.title || '未命名旅程').trim();
+      merged.startDate = rawTrip.startDate || '';
+      merged.endDate = rawTrip.endDate || '';
+      merged.regions = Array.isArray(rawTrip.regions) && rawTrip.regions.length ? rawTrip.regions : ['市區'];
+      merged.theme = rawTrip.theme || 'wanderia';
+      merged.customColors = rawTrip.customColors || null;
+      merged.currencies = Array.isArray(rawTrip.currencies) && rawTrip.currencies.length ? rawTrip.currencies : ['JPY', 'USD'];
+      merged.rates = { ...base.rates, ...(rawTrip.rates || {}) };
+      merged.includeForeignFee = Boolean(rawTrip.includeForeignFee);
+      merged.splitPeople = Math.max(1, parseInt(rawTrip.splitPeople, 10) || 2);
+      merged.accFeeIncluded = Boolean(rawTrip.accFeeIncluded);
 
-      const rawMembers = Array.isArray(src.members) && src.members.length
-        ? src.members
+      if (Array.isArray(rawTrip.weatherCities) && rawTrip.weatherCities.length > 0) {
+        merged.weatherCities = rawTrip.weatherCities.map(c => ({
+          ...c,
+          label: formatRegionWithFlag(c.label || '')
+        }));
+      } else {
+        const detected = detectDestinationMatches(`${merged.title} ${merged.regions.join(' ')}`);
+        if (detected.length > 0) {
+          merged.weatherCities = detected.map(d => deepCloneData(d.city));
+        } else if (rawTrip.weatherPreset && WEATHER_PRESETS[rawTrip.weatherPreset]) {
+          merged.weatherCities = deepCloneData(WEATHER_PRESETS[rawTrip.weatherPreset].cities || []);
+        } else {
+          merged.weatherCities = [];
+        }
+      }
+
+      const rawMembers = Array.isArray(rawTrip.members) && rawTrip.members.length
+        ? rawTrip.members
         : [{ memberId: generateUniqueId('mem'), name: '我', icon: '🐰' }];
-      const members = rawMembers.map((m, idx) => ({
-        memberId: m.memberId || generateUniqueId('mem'),
-        linkedUid: m.linkedUid || '',
-        name: String(m.name || `旅伴${idx + 1}`).trim(),
-        icon: m.icon || MEMBER_ICON_POOL[idx % MEMBER_ICON_POOL.length]
-      }));
-
-      const findMemberByIdOrName = (idVal, nameVal) => {
-        if (idVal) {
-          const byId = members.find(m => m.memberId === idVal);
-          if (byId) return byId;
+      const seenNames = new Set();
+      merged.members = rawMembers.map((m, idx) => {
+        if (typeof m === 'string') {
+          const cleanName = m.trim() || `旅伴${idx + 1}`;
+          return {
+            memberId: generateUniqueId('mem'),
+            name: cleanName,
+            icon: MEMBER_ICON_POOL[idx % MEMBER_ICON_POOL.length]
+          };
         }
-        if (nameVal) {
-          const byName = members.find(m => m.name === nameVal);
-          if (byName) return byName;
+        const cleanName = (m.name || `旅伴${idx + 1}`).trim();
+        let memberId = m.memberId || generateUniqueId('mem');
+        if (seenNames.has(cleanName) && !m.memberId) {
+          memberId = generateUniqueId('mem');
         }
-        return members[0];
-      };
+        seenNames.add(cleanName);
+        return {
+          memberId,
+          linkedUid: m.linkedUid || '',
+          name: cleanName,
+          icon: m.icon || MEMBER_ICON_POOL[idx % MEMBER_ICON_POOL.length]
+        };
+      });
 
-      const accExpenses = Array.isArray(src.accExpenses)
-        ? src.accExpenses.map(rec => {
-            const payerMember = findMemberByIdOrName(rec.payerId, rec.payer);
-            let splitterIds = [];
-            if (Array.isArray(rec.splitterIds) && rec.splitterIds.length) {
-              splitterIds = [...new Set(rec.splitterIds)];
-            } else if (Array.isArray(rec.splitters) && rec.splitters.length) {
-              splitterIds = rec.splitters
-                .map(n => members.find(m => m.name === n)?.memberId)
-                .filter(Boolean);
-            }
-            if (!splitterIds.length) splitterIds = members.map(m => m.memberId);
+      const nameToId = {};
+      const idToMember = {};
+      merged.members.forEach(m => {
+        nameToId[m.name] = m.memberId;
+        idToMember[m.memberId] = m;
+      });
 
-            const lockedRate = typeof rec.lockedRateToTwd === 'number' && rec.lockedRateToTwd > 0
-              ? rec.lockedRateToTwd
-              : (rec.currency === 'TWD' ? 1 : (tripRates[rec.currency] || CURRENCY_CATALOG[rec.currency]?.defaultRate || 1));
+      merged.daysMeta = Array.isArray(rawTrip.daysMeta) ? rawTrip.daysMeta : [];
+      merged.flights = Array.isArray(rawTrip.flights) ? rawTrip.flights : [];
+      merged.itinerary = Array.isArray(rawTrip.itinerary) ? rawTrip.itinerary : [];
+      merged.recommendations = Array.isArray(rawTrip.recommendations) ? rawTrip.recommendations.map(r => ({
+        ...r,
+        memo: String(r.memo || r.notes || '').trim()
+      })) : [];
+      merged.shopping = Array.isArray(rawTrip.shopping) ? rawTrip.shopping : [];
+      merged.expenses = Array.isArray(rawTrip.expenses) ? rawTrip.expenses : [];
 
-            const splitterSnapshots = rec.splitterSnapshots || {};
-            splitterIds.forEach(sid => {
-              const mObj = members.find(m => m.memberId === sid);
-              if (mObj) splitterSnapshots[sid] = { name: mObj.name, icon: mObj.icon || '🐻' };
-            });
+      merged.accExpenses = (Array.isArray(rawTrip.accExpenses) ? rawTrip.accExpenses : []).map(rec => {
+        const payerId = rec.payerId || nameToId[rec.payer] || merged.members[0]?.memberId || '';
+        const rawSplitters = Array.isArray(rec.splitterIds) && rec.splitterIds.length
+          ? rec.splitterIds
+          : (Array.isArray(rec.splitters) && rec.splitters.length
+              ? rec.splitters.map(sName => nameToId[sName]).filter(Boolean)
+              : merged.members.map(m => m.memberId));
+        const splitterIds = [...new Set(rawSplitters)];
+        const splitterSnapshots = { ...(rec.splitterSnapshots || {}) };
+        splitterIds.forEach(sid => {
+          if (idToMember[sid] && !splitterSnapshots[sid]) {
+            splitterSnapshots[sid] = { name: idToMember[sid].name, icon: idToMember[sid].icon || '🐻' };
+          }
+        });
+        if (payerId && idToMember[payerId] && !splitterSnapshots[payerId]) {
+          splitterSnapshots[payerId] = { name: idToMember[payerId].name, icon: idToMember[payerId].icon || '🐻' };
+        }
+        const lockedRateToTwd = typeof rec.lockedRateToTwd === 'number' && rec.lockedRateToTwd > 0
+          ? rec.lockedRateToTwd
+          : (rec.currency === 'TWD' ? 1 : (merged.rates[rec.currency] || CURRENCY_CATALOG[rec.currency]?.defaultRate || 1));
 
-            return {
-              ...rec,
-              id: rec.id || generateUniqueId('acc'),
-              lockedRateToTwd: lockedRate,
-              payerId: payerMember ? payerMember.memberId : (rec.payerId || members[0].memberId),
-              payer: payerMember ? payerMember.name : (rec.payer || members[0].name),
-              splitterIds,
-              splitterSnapshots,
-              splitters: splitterIds.map(id => members.find(m => m.memberId === id)?.name || splitterSnapshots[id]?.name || '已離隊旅伴')
-            };
-          })
-        : [];
+        return {
+          ...rec,
+          payerId,
+          payer: idToMember[payerId]?.name || splitterSnapshots[payerId]?.name || rec.payer || '',
+          splitterIds,
+          splitterSnapshots,
+          lockedRateToTwd
+        };
+      });
 
-      const safeRegions = Array.isArray(src.regions) && src.regions.length ? src.regions : base.regions;
-      const startDate = src.startDate || '';
-      const endDate = src.endDate || '';
-      const daysMeta = Array.isArray(src.daysMeta) && src.daysMeta.length
-        ? src.daysMeta
-        : (startDate && endDate ? generateDaysMetaFromRange(startDate, endDate, safeRegions) : []);
-
-      const normalized = {
-        ...base,
-        ...src,
-        tripId: permanentTripId,
-        id: permanentTripId,
-        schemaVersion: CURRENT_SCHEMA_VERSION,
-        regions: safeRegions,
-        members,
-        daysMeta,
-        flights: Array.isArray(src.flights) ? src.flights : [],
-        itinerary: Array.isArray(src.itinerary)
-          ? src.itinerary.map(it => ({ ...it, address: it.address || '', photo: sanitizePhotoUrl(it.photo) }))
-          : [],
-        recommendations: Array.isArray(src.recommendations)
-          ? src.recommendations.map(r => ({
-              ...r,
-              address: r.address || '',
-              memo: r.memo || '',
-              district: normalizeDistrictLabel(r.district),
-              photo: sanitizePhotoUrl(r.photo)
-            }))
-          : [],
-        shopping: Array.isArray(src.shopping) ? src.shopping : [],
-        accExpenses,
-        expenses: Array.isArray(src.expenses) ? src.expenses : [],
-        isCloudTrip: !!src.isCloudTrip,
-        ownerId: src.ownerId || '',
-        memberUids: Array.isArray(src.memberUids) ? src.memberUids : [],
-        roles: src.roles || {},
-        memberProfiles: src.memberProfiles || {},
-        activeInvites: Array.isArray(src.activeInvites) ? src.activeInvites : []
-      };
-      resolveTripWeatherCities(normalized);
-      return normalized;
-    }
-
-    function hasAnyTrips() {
-      return Array.isArray(appStore.trips) && appStore.trips.length > 0;
-    }
-
-    function findTripById(tripId) {
-      if (!tripId || !hasAnyTrips()) return null;
-      return appStore.trips.find(t => (t.tripId || t.id) === tripId) || null;
-    }
-
-    function getCurrentTrip() {
-      if (!hasAnyTrips()) {
-        return buildBlankTripTemplate({ title: '尚未建立旅程' });
-      }
-      let trip = findTripById(appStore.activeTripId);
-      if (!trip) {
-        trip = appStore.trips[0];
-        appStore.activeTripId = trip.tripId || trip.id;
-      }
-      resolveTripWeatherCities(trip);
-      return trip;
+      return merged;
     }
 
     function syncRuntimeStateWithTrip(trip) {
@@ -2713,87 +2646,757 @@
         state.selectedSplitterIds = [];
         return;
       }
-      resolveTripWeatherCities(trip);
-      const validDays = (trip.daysMeta || []).map(d => d.date);
-      if (state.selectedDay !== 'overview' && !validDays.includes(state.selectedDay)) {
+      if (!Array.isArray(trip.daysMeta) || !trip.daysMeta.length) {
+        state.selectedDay = 'overview';
+      } else if (state.selectedDay !== 'overview' && !trip.daysMeta.some(d => d.date === state.selectedDay)) {
         state.selectedDay = 'overview';
       }
-      const validCities = (trip.weatherCities || []).map(c => c.key);
-      if (!validCities.includes(state.weatherCity)) {
-        state.weatherCity = validCities[0] || '';
+      const wCities = resolveTripWeatherCities(trip);
+      if (!wCities.some(c => c.key === state.weatherCity)) {
+        state.weatherCity = wCities[0]?.key || '';
       }
-      const validMemberIds = (trip.members || []).map(m => m.memberId);
-      const kept = (state.selectedSplitterIds || []).filter(id => validMemberIds.includes(id));
-      state.selectedSplitterIds = kept.length ? kept : [...validMemberIds];
+      state.selectedSplitterIds = (trip.members || []).map(m => m.memberId);
     }
 
-    function normalizeDistrictLabel(str) {
-      if (!str) return '';
-      return String(str)
-        .split(/\s*[、,，/／]\s*/)
-        .map(s => s.trim())
-        .filter(Boolean)
-        .join(' / ');
-    }
-
-    function showToast(msg, isWarn = false, allowUndo = false) {
-      const box = document.getElementById('toast-box');
-      const inner = document.getElementById('toast-inner');
-      const text = document.getElementById('toast-msg');
-      const undoBtn = document.getElementById('toast-undo-btn');
-      if (!box || !inner || !text) return;
-      text.textContent = msg;
-      const theme = getActiveThemeColors();
-      inner.style.backgroundColor = isWarn ? theme.accent : theme.primary;
-      if (undoBtn) {
-        if (allowUndo && lastDeletedSnapshot) undoBtn.classList.remove('hidden');
-        else undoBtn.classList.add('hidden');
-      }
-      box.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, allowUndo ? 4500 : 2800);
-    }
-
-    function createUndoSnapshot(label) {
+    function createUndoSnapshot(label = '先前操作') {
       return {
         label,
-        storeJson: JSON.stringify(appStore)
+        appStore: deepCloneData(appStore),
+        selectedDay: state.selectedDay,
+        recRegion: state.recRegion,
+        shopFilter: state.shopFilter,
+        selectedSplitterIds: [...state.selectedSplitterIds]
       };
     }
 
     function undoLastDelete() {
       if (!lastDeletedSnapshot) return;
-      try {
-        appStore = JSON.parse(lastDeletedSnapshot.storeJson);
-        lastDeletedSnapshot = null;
-        if (saveState()) {
-          renderAll();
-          showToast('已復原剛才刪除的資料！');
+      const snap = lastDeletedSnapshot;
+      lastDeletedSnapshot = null;
+
+      appStore.schemaVersion = snap.appStore.schemaVersion || CURRENT_SCHEMA_VERSION;
+      appStore.activeTripId = snap.appStore.activeTripId || '';
+      appStore.trips = (snap.appStore.trips || []).map(normalizeTripObject);
+      appStore.toolOrder = snap.appStore.toolOrder || ['translate', 'weather', 'currency', 'split'];
+
+      state.selectedDay = snap.selectedDay || 'overview';
+      state.recRegion = snap.recRegion || '全部';
+      state.shopFilter = snap.shopFilter || '全部';
+      if (hasAnyTrips()) {
+        const cur = getCurrentTrip();
+        state.selectedSplitterIds = (snap.selectedSplitterIds || []).filter(id =>
+          (cur.members || []).some(m => m.memberId === id)
+        );
+        if (!state.selectedSplitterIds.length) {
+          state.selectedSplitterIds = (cur.members || []).map(m => m.memberId);
         }
-      } catch (e) {
-        showToast('復原失敗', true);
       }
+
+      if (saveState()) {
+        renderAll();
+        if (!document.getElementById('trip-manager-modal')?.classList.contains('hidden')) {
+          renderTripsListInModal();
+        }
+        hideToast();
+        showToast(`已復原「${snap.label}」`);
+      }
+    }
+
+    function hideToast() {
+      const box = document.getElementById('toast-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function showToast(msg, isWarn = false, allowUndo = false) {
+      const box = document.getElementById('toast-box');
+      const inner = document.getElementById('toast-inner');
+      const msgEl = document.getElementById('toast-msg');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      if (!box || !inner || !msgEl) return;
+
+      msgEl.textContent = msg;
+      inner.className = `px-3.5 py-2.5 rounded-2xl shadow-lg text-white text-xs font-bold flex items-center justify-between gap-2 border border-white/20 ${isWarn ? 'bg-[#C8963E]' : 'bg-[#6D5BBA]'}`;
+      if (undoBtn) {
+        if (allowUndo && lastDeletedSnapshot) undoBtn.classList.remove('hidden');
+        else undoBtn.classList.add('hidden');
+      }
+
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, allowUndo ? 5500 : 2600);
     }
 
     function saveState(changedFields = null) {
       try {
         appStore.schemaVersion = CURRENT_SCHEMA_VERSION;
         localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
-      } catch (err) {
-        console.error('saveState local failed:', err);
-        showToast('⚠️ 儲存失敗：瀏覽器空間不足，請減少照片數量或匯出備份！', true);
+        if (!cloudState.isApplyingRemoteSnapshot && cloudState.enabled && cloudState.user && hasAnyTrips()) {
+          const curTrip = getCurrentTrip();
+          if (curTrip && curTrip.isCloudTrip) {
+            pushTripUpdateToFirestore(curTrip, changedFields);
+          }
+        }
+        return true;
+      } catch (e) {
+        console.error('saveState failed:', e);
+        showToast('儲存空間已滿或受限，請嘗試精簡照片或匯出備份', true);
         return false;
       }
+    }
 
-      if (!cloudState.isApplyingRemoteSnapshot && cloudState.enabled && cloudState.user && hasAnyTrips()) {
-        const activeTrip = getCurrentTrip();
-        if (activeTrip && activeTrip.isCloudTrip) {
-          pushTripUpdateToFirestore(activeTrip, changedFields);
+    function cleanShareParamsFromUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('invite');
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
+    }
+
+    function checkUrlForCloudInvite() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let inviteToken = params.get('invite');
+        if (!inviteToken && window.location.hash) {
+          const hMatch = window.location.hash.match(/invite=([^&]+)/i);
+          if (hMatch && hMatch[1]) inviteToken = decodeURIComponent(hMatch[1]);
         }
+        if (!inviteToken) {
+          try {
+            inviteToken = sessionStorage.getItem(PENDING_INVITE_SESSION_KEY) || '';
+          } catch (e) {}
+        }
+        if (inviteToken) {
+          cloudState.pendingInviteToken = inviteToken.trim();
+          try { sessionStorage.setItem(PENDING_INVITE_SESSION_KEY, cloudState.pendingInviteToken); } catch (e) {}
+          const inp = document.getElementById('standalone-invite-input');
+          if (inp) inp.value = cloudState.pendingInviteToken;
+          openAcceptInviteModal();
+          if (cloudState.enabled && cloudState.db) {
+            previewInviteToken(cloudState.pendingInviteToken);
+          }
+        }
+      } catch (e) {
+        console.error('checkUrlForCloudInvite error:', e);
+      }
+    }
+
+    function prepareTripForCleanImport(rawTrip) {
+      if (!rawTrip || typeof rawTrip !== 'object') return null;
+      const cleanTitle = String(rawTrip.title || '').trim();
+      if (!cleanTitle) return null;
+
+      try {
+        const freshTripId = generateUniqueId('trip');
+        const cloned = deepCloneData(rawTrip);
+        delete cloned.activeInvites;
+        delete cloned.joinedInviteToken;
+        delete cloned.updatedAt;
+        delete cloned.updatedBy;
+
+        const baseTrip = buildBlankTripTemplate({
+          tripId: freshTripId,
+          weatherPreset: cloned.weatherPreset || 'auto'
+        });
+        const mergedRaw = {
+          ...baseTrip,
+          ...cloned,
+          tripId: freshTripId,
+          id: freshTripId,
+          title: cleanTitle
+        };
+        const normalizedTrip = normalizeTripObject(mergedRaw);
+        normalizedTrip.tripId = freshTripId;
+        normalizedTrip.id = freshTripId;
+        normalizedTrip.title = cleanTitle;
+        normalizedTrip.activeInvites = [];
+        normalizedTrip.memberProfiles = {};
+
+        if (cloudState.enabled && cloudState.user) {
+          const uid = cloudState.user.uid;
+          normalizedTrip.isCloudTrip = true;
+          normalizedTrip.ownerId = uid;
+          normalizedTrip.memberUids = [uid];
+          normalizedTrip.roles = { [uid]: 'owner' };
+          normalizedTrip.memberProfiles = {
+            [uid]: {
+              uid,
+              name: cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : '旅伴'),
+              email: cloudState.user.email || '',
+              isAnonymous: !!cloudState.user.isAnonymous
+            }
+          };
+        } else {
+          normalizedTrip.isCloudTrip = false;
+          normalizedTrip.ownerId = '';
+          normalizedTrip.memberUids = [];
+          normalizedTrip.roles = {};
+          normalizedTrip.memberProfiles = {};
+        }
+
+        return normalizedTrip;
+      } catch (err) {
+        console.error('prepareTripForCleanImport failed:', err);
+        return null;
+      }
+    }
+
+    function buildSampleFullTripJsonObject() {
+      return {
+        v: CURRENT_SCHEMA_VERSION,
+        singleTripShare: true,
+        trip: {
+          title: '關西五日自由行範例',
+          startDate: '2027-05-01',
+          endDate: '2027-05-05',
+          regions: ['大阪', '京都'],
+          theme: 'wanderia',
+          customColors: null,
+          currencies: ['JPY', 'USD'],
+          rates: {
+            JPY: 0.215,
+            USD: 32.3
+          },
+          includeForeignFee: false,
+          splitPeople: 2,
+          accFeeIncluded: true,
+          weatherPreset: 'osaka',
+          weatherCities: [
+            {
+              key: 'osa',
+              label: '🇯🇵大阪',
+              fullLabel: '大阪市區 / 心齋橋',
+              lat: 34.6937,
+              lon: 135.5023,
+              official: 'https://www.jma.go.jp/bosai/forecast/',
+              officialName: '日本氣象廳 ↗'
+            },
+            {
+              key: 'kyo',
+              label: '🇯🇵京都',
+              fullLabel: '京都市區 / 嵐山',
+              lat: 35.0116,
+              lon: 135.7681,
+              official: 'https://www.jma.go.jp/bosai/forecast/',
+              officialName: '日本氣象廳 ↗'
+            }
+          ],
+          members: [
+            { memberId: 'mem_demo_1', name: '旅伴一號', icon: '🐰' },
+            { memberId: 'mem_demo_2', name: '旅伴二號', icon: '🐻' }
+          ],
+          daysMeta: [
+            {
+              date: '05/01',
+              short: '05/01',
+              weekday: '六',
+              region: '大阪',
+              zones: ['難波', '心齋橋'],
+              heading: '05/01 (六) Day 1・大阪',
+              sub: '抵達大阪・難波與心齋橋周邊散步'
+            },
+            {
+              date: '05/02',
+              short: '05/02',
+              weekday: '日',
+              region: '京都',
+              zones: ['嵐山', '嵯峨野'],
+              heading: '05/02 (日) Day 2・京都',
+              sub: '前往嵐山渡月橋與竹林小徑'
+            },
+            {
+              date: '05/03',
+              short: '05/03',
+              weekday: '一',
+              region: '京都',
+              zones: ['祇園', '河原町'],
+              heading: '05/03 (一) Day 3・京都',
+              sub: '清水寺周邊與河原町商圈逛街'
+            },
+            {
+              date: '05/04',
+              short: '05/04',
+              weekday: '二',
+              region: '大阪',
+              zones: ['梅田', '中之島'],
+              heading: '05/04 (二) Day 4・大阪',
+              sub: '梅田購物與中之島河畔散策'
+            },
+            {
+              date: '05/05',
+              short: '05/05',
+              weekday: '三',
+              region: '大阪',
+              zones: ['難波', '關西機場'],
+              heading: '05/05 (三) Day 5・大阪',
+              sub: '伴手禮採買後前往關西機場返程'
+            }
+          ],
+          flights: [
+            {
+              id: 'fl_demo_1',
+              day: '05/01',
+              badge: '去程航班',
+              airline: '範例航空 EX101',
+              duration: '2h 30m 直飛',
+              depTime: '08:30',
+              depCode: 'TPE',
+              depAirport: '桃園國際機場',
+              arrTime: '12:00',
+              arrCode: 'KIX',
+              arrAirport: '關西國際機場'
+            },
+            {
+              id: 'fl_demo_2',
+              day: '05/05',
+              badge: '回程航班',
+              airline: '範例航空 EX102',
+              duration: '2h 40m 直飛',
+              depTime: '17:00',
+              depCode: 'KIX',
+              depAirport: '關西國際機場',
+              arrTime: '18:40',
+              arrCode: 'TPE',
+              arrAirport: '桃園國際機場'
+            }
+          ],
+          itinerary: [
+            {
+              id: 'it_demo_1',
+              day: '05/01',
+              time: '15:00',
+              type: 'hotel',
+              title: '難波中央飯店辦理入住',
+              address: '大阪市中央區難波',
+              photo: '',
+              transport: '南海電鐵至難波站步行約 5 分鐘',
+              note: '先寄放行李，晚間於道頓堀附近用餐'
+            },
+            {
+              id: 'it_demo_2',
+              day: '05/02',
+              time: '09:30',
+              type: 'spot',
+              title: '嵐山渡月橋與天龍寺散步',
+              address: '京都市右京區嵯峨天龍寺芒之馬場町',
+              photo: '',
+              transport: 'JR 嵯峨嵐山站步行約 10 分鐘',
+              note: '建議上午前往人潮較少'
+            }
+          ],
+          recommendations: [
+            {
+              id: 'rec_demo_1',
+              region: '大阪',
+              category: '美食',
+              subType: '點心',
+              district: '難波',
+              name: '現烤奶油夾心餅乾鋪',
+              address: '',
+              photo: '',
+              note: '必吃：現烤奶油夾心餅乾，外酥內香',
+              memo: '下午時段容易售罄，建議提早前往',
+              selected: true
+            },
+            {
+              id: 'rec_demo_2',
+              region: '京都',
+              category: '景點',
+              subType: '',
+              district: '東山',
+              name: '清水寺與三年坂步道',
+              address: '京都市東山區清水1丁目294',
+              photo: '',
+              note: '俯瞰京都市景與傳統木造街屋',
+              memo: '',
+              selected: false
+            },
+            {
+              id: 'rec_demo_3',
+              region: '大阪',
+              category: '伴手禮',
+              subType: '伴手禮',
+              district: '梅田',
+              name: '宇治抹茶烘焙點心禮盒',
+              address: '',
+              photo: '',
+              note: '獨立包裝適合分送親友與同事',
+              memo: '可於回程前在車站或機場確認庫存',
+              selected: false
+            }
+          ],
+          shopping: [
+            {
+              id: 'sh_demo_1',
+              region: '京都',
+              name: '抹茶粉罐裝',
+              qty: 2,
+              note: '自用與送禮各 1 罐',
+              checked: false
+            },
+            {
+              id: 'sh_demo_2',
+              region: '大阪',
+              name: '常備藥妝與護手霜',
+              qty: 3,
+              note: '比價後一次買齊',
+              checked: true
+            }
+          ],
+          accExpenses: [
+            {
+              id: 'acc_demo_1',
+              day: '05/01',
+              cat: '🚇 交通',
+              title: '機場快線車票兩張',
+              currency: 'JPY',
+              amount: 2400,
+              lockedRateToTwd: 0.215,
+              payerId: 'mem_demo_1',
+              payer: '旅伴一號',
+              splitterIds: ['mem_demo_1', 'mem_demo_2'],
+              splitterSnapshots: {
+                mem_demo_1: { name: '旅伴一號', icon: '🐰' },
+                mem_demo_2: { name: '旅伴二號', icon: '🐻' }
+              },
+              splitters: ['旅伴一號', '旅伴二號']
+            }
+          ],
+          expenses: []
+        }
+      };
+    }
+
+    function openTripBatchImportModal() {
+      const fb = document.getElementById('trip-batch-import-feedback');
+      if (fb) fb.classList.add('hidden');
+      const modal = document.getElementById('trip-batch-import-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeTripBatchImportModal() {
+      const modal = document.getElementById('trip-batch-import-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function showTripBatchImportFeedback(kind, message) {
+      const fb = document.getElementById('trip-batch-import-feedback');
+      if (!fb) return;
+      if (kind === 'error') {
+        fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-rose-50 text-[#A8102A] border border-rose-200';
+      } else if (kind === 'warn') {
+        fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-950 border border-amber-300';
+      } else {
+        fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200';
+      }
+      fb.textContent = message;
+      fb.classList.remove('hidden');
+    }
+
+    function hideTripBatchImportFeedback() {
+      const fb = document.getElementById('trip-batch-import-feedback');
+      if (fb) fb.classList.add('hidden');
+    }
+
+    function handleTripBatchFileSelect(event) {
+      const inputEl = event && event.target ? event.target : null;
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (inputEl) inputEl.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onerror = function () {
+        showTripBatchImportFeedback('error', '❌ 讀取檔案失敗：無法存取所選 .json 檔案，請重新選擇。');
+        showToast('讀取檔案失敗，請重新選擇 .json 檔', true);
+      };
+      reader.onload = function (ev) {
+        const ta = document.getElementById('trip-batch-json-textarea');
+        if (ta) ta.value = ev.target.result || '';
+        hideTripBatchImportFeedback();
+        showToast(`已載入檔案「${file.name}」，可確認內容後點擊「確認匯入並同步」`);
+      };
+      reader.readAsText(file);
+    }
+
+    function copyTripSampleJson() {
+      const sampleJsonStr = JSON.stringify(buildSampleFullTripJsonObject(), null, 2);
+      const ta = document.getElementById('trip-batch-json-textarea');
+      if (ta && !ta.value.trim()) {
+        ta.value = sampleJsonStr;
+      }
+      copyTextFallback(sampleJsonStr, '已複製完整旅程 JSON 格式範本！');
+    }
+
+    function parseAndValidateImportedTripPayload(rawText) {
+      let imported;
+      try {
+        imported = JSON.parse(rawText);
+      } catch (err) {
+        return {
+          ok: false,
+          error: `JSON 語法解析失敗：${err && err.message ? err.message : '請確認引號、逗號與括號格式是否正確'}`
+        };
+      }
+
+      if (!imported || typeof imported !== 'object') {
+        return { ok: false, error: '匯入失敗：JSON 根層必須為物件格式。' };
+      }
+
+      if (imported.trip && typeof imported.trip === 'object') {
+        const prepared = prepareTripForCleanImport(imported.trip);
+        if (!prepared) {
+          return { ok: false, error: '匯入失敗：單趟旅程資料缺少有效的旅程名稱 (trip.title)。' };
+        }
+        return { ok: true, tripsToAdd: [prepared], toolOrder: null };
+      }
+
+      if (Array.isArray(imported.trips)) {
+        if (imported.trips.length === 0) {
+          return { ok: false, error: '匯入失敗：trips 陣列為空，沒有可匯入的旅程。' };
+        }
+        const preparedList = [];
+        for (const rawTrip of imported.trips) {
+          const item = prepareTripForCleanImport(rawTrip);
+          if (item) preparedList.push(item);
+        }
+        if (preparedList.length === 0) {
+          return { ok: false, error: '匯入失敗：trips 陣列中沒有包含有效旅程名稱 (title) 的旅程。' };
+        }
+        const validToolOrder = Array.isArray(imported.toolOrder) && imported.toolOrder.length === 4
+          ? imported.toolOrder
+          : null;
+        return { ok: true, tripsToAdd: preparedList, toolOrder: validToolOrder };
+      }
+
+      if (Object.prototype.hasOwnProperty.call(imported, 'title') || Array.isArray(imported.daysMeta) || Array.isArray(imported.itinerary) || Array.isArray(imported.recommendations)) {
+        const prepared = prepareTripForCleanImport(imported);
+        if (!prepared) {
+          return { ok: false, error: '匯入失敗：旅程物件缺少有效的旅程名稱 (title)。' };
+        }
+        return { ok: true, tripsToAdd: [prepared], toolOrder: null };
+      }
+
+      return { ok: false, error: '匯入失敗：不支援的 JSON 結構，請提供包含 title 的旅程物件、{ "trip": {...} } 或 { "trips": [...] }。' };
+    }
+
+    function executeImportedTripsList(tripsToAdd, toolOrder = null, backupBeforeImport = null) {
+      if (!Array.isArray(tripsToAdd) || tripsToAdd.length === 0) {
+        return { ok: false, error: '沒有可匯入的旅程資料。' };
+      }
+
+      const snapshot = backupBeforeImport || createUndoSnapshot('匯入旅程前的資料');
+      let lastImportedId = '';
+
+      tripsToAdd.forEach((tripObj) => {
+        const cleanObj = prepareTripForCleanImport(tripObj) || tripObj;
+        appStore.trips.unshift(cleanObj);
+        lastImportedId = cleanObj.tripId || cleanObj.id;
+      });
+
+      appStore.activeTripId = lastImportedId || appStore.trips[0].tripId;
+      if (toolOrder) {
+        appStore.toolOrder = toolOrder;
+      }
+
+      const activeTrip = getCurrentTrip();
+      state.selectedDay = 'overview';
+      state.recRegion = '全部';
+      state.shopFilter = '全部';
+      state.weatherCache = {};
+      syncRuntimeStateWithTrip(activeTrip);
+
+      try {
+        appStore.schemaVersion = CURRENT_SCHEMA_VERSION;
+        localStorage.setItem(APP_DB_KEY, JSON.stringify(appStore));
+      } catch (err) {
+        return { ok: false, error: '本機儲存空間不足，無法寫入新旅程資料。' };
+      }
+
+      lastDeletedSnapshot = snapshot;
+      renderAll();
+
+      let cloudSynced = false;
+      let cloudPending = false;
+      if (!cloudState.isApplyingRemoteSnapshot && cloudState.enabled && cloudState.user && activeTrip.isCloudTrip) {
+        if (navigator.onLine) {
+          pushTripUpdateToFirestore(activeTrip, null);
+          cloudSynced = true;
+        } else {
+          cloudPending = true;
+          updateSyncStatusUI('offline', '📴 本機已匯入・待連線同步');
+        }
+        subscribeActiveTripDocument();
+      }
+
+      fetchMastercardRates(false);
+      return {
+        ok: true,
+        activeTrip,
+        count: tripsToAdd.length,
+        cloudSynced,
+        cloudPending
+      };
+    }
+
+    function confirmTripBatchImport() {
+      const ta = document.getElementById('trip-batch-json-textarea');
+      const rawText = ta ? ta.value.trim() : '';
+      if (!rawText) {
+        showTripBatchImportFeedback('error', '❌ 請先選擇 .json 檔案或貼上完整旅程 JSON 內容。');
+        showToast('請先選擇 .json 檔案或貼上 JSON 內容', true);
+        return;
+      }
+
+      const parsedResult = parseAndValidateImportedTripPayload(rawText);
+      if (!parsedResult.ok) {
+        showTripBatchImportFeedback('error', `❌ ${parsedResult.error}`);
+        showToast(parsedResult.error, true);
+        return;
+      }
+
+      const backupBeforeImport = createUndoSnapshot('匯入旅程前的資料');
+      const result = executeImportedTripsList(parsedResult.tripsToAdd, parsedResult.toolOrder, backupBeforeImport);
+      if (!result.ok) {
+        showTripBatchImportFeedback('error', `❌ ${result.error}`);
+        showToast(result.error, true);
+        return;
+      }
+
+      if (ta) ta.value = '';
+      hideTripBatchImportFeedback();
+      closeTripBatchImportModal();
+      closeTripManagerModal();
+
+      if (result.cloudSynced) {
+        showToast(`✅ 已建立「${result.activeTrip.title}」並已發送雲端同步！`, false, true);
+      } else if (result.cloudPending) {
+        showToast(`⚠️ 本機已建立「${result.activeTrip.title}」，但目前離線尚未完成雲端同步`, true, true);
+      } else {
+        showToast(`✅ 本機已建立並切換至「${result.activeTrip.title}」（尚未登入雲端帳號）`, false, true);
+      }
+    }
+
+    function importTripsBackup(event) {
+      const inputEl = event && event.target ? event.target : null;
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (inputEl) inputEl.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onerror = function () {
+        showToast('讀取檔案失敗：無法存取所選檔案，請重新選擇 .json 檔', true);
+      };
+      reader.onload = function (ev) {
+        const rawContent = String(ev.target.result || '');
+        const parsedResult = parseAndValidateImportedTripPayload(rawContent);
+        if (!parsedResult.ok) {
+          showToast(parsedResult.error, true);
+          return;
+        }
+        const backupBeforeImport = createUndoSnapshot('匯入前的旅遊資料');
+        const result = executeImportedTripsList(parsedResult.tripsToAdd, parsedResult.toolOrder, backupBeforeImport);
+        if (!result.ok) {
+          showToast(result.error, true);
+          return;
+        }
+        closeTripBatchImportModal();
+        closeTripManagerModal();
+        if (result.cloudSynced) {
+          showToast(`✅ 已建立「${result.activeTrip.title}」並已發送雲端同步！`, false, true);
+        } else if (result.cloudPending) {
+          showToast(`⚠️ 本機已建立「${result.activeTrip.title}」，但目前離線尚未完成雲端同步`, true, true);
+        } else {
+          showToast(`✅ 本機已建立並切換至「${result.activeTrip.title}」（共 ${result.count} 趟）！`, false, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function mergeOrImportSharedTrip(sharedTrip, backupBeforeImport = null) {
+      if (!sharedTrip || typeof sharedTrip !== 'object') {
+        showToast('匯入失敗：缺少有效的旅程資料', true);
+        return false;
+      }
+      const prepared = prepareTripForCleanImport(sharedTrip);
+      if (!prepared) {
+        showToast('匯入失敗：旅程資料缺少有效的名稱 (title)', true);
+        return false;
+      }
+      const result = executeImportedTripsList([prepared], null, backupBeforeImport);
+      if (!result.ok) {
+        showToast(result.error, true);
+        return false;
+      }
+      closeShareTripModal();
+      closeAcceptInviteModal();
+      closeTripBatchImportModal();
+      closeTripManagerModal();
+      if (result.cloudSynced) {
+        showToast(`📥 已建立「${result.activeTrip.title}」並已發送雲端同步！`, false, true);
+      } else if (result.cloudPending) {
+        showToast(`⚠️ 本機已建立「${result.activeTrip.title}」，但目前離線尚未完成雲端同步`, true, true);
+      } else {
+        showToast(`📥 本機已建立並切換至旅程「${result.activeTrip.title}」！`, false, true);
       }
       return true;
+    }
+
+    function exportAllTripsBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(appStore, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Wanderia-全部旅程備份-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出全部旅程備份檔！');
+      } catch (e) {
+        showToast('匯出失敗，請稍後再試', true);
+      }
+    }
+
+    function exportSingleTripBackup() {
+      if (!hasAnyTrips()) return;
+      try {
+        const trip = normalizeTripObject(getCurrentTrip());
+        const safeTrip = deepCloneData(trip);
+        delete safeTrip.activeInvites;
+        delete safeTrip.joinedInviteToken;
+        delete safeTrip.memberProfiles;
+        safeTrip.activeInvites = [];
+        safeTrip.memberProfiles = {};
+
+        const payload = {
+          v: CURRENT_SCHEMA_VERSION,
+          singleTripShare: true,
+          tripId: safeTrip.tripId,
+          exportedAt: Date.now(),
+          trip: safeTrip
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = (safeTrip.title || 'trip').replace(/[\\/:*?"<>|]/g, '_');
+        a.href = url;
+        a.download = `Wanderia-${safeName}-${safeTrip.tripId.slice(-6)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已匯出「${safeTrip.title}」離線備份檔！`);
+      } catch (e) {
+        showToast('匯出失敗，請稍後再試', true);
+      }
     }
 
     function updateSyncStatusUI(status, message) {
@@ -2895,9 +3498,6 @@
       }
     }
 
-    // =========================================================================
-    // 4. DYNAMIC THEME ENGINE (APPLY TO ALL INNER PAGES & BUTTONS)
-    // =========================================================================
     function normalizeHexCode(val) {
       if (!val) return null;
       let s = String(val).trim();
@@ -2975,9 +3575,6 @@
       }
     }
 
-    // =========================================================================
-    // 5. TRIP SWITCHER & NEW TRIP CREATOR
-    // =========================================================================
     function generateDaysMetaFromRange(startStr, endStr, regions) {
       const start = new Date(startStr + 'T00:00:00');
       const end = new Date(endStr + 'T00:00:00');
@@ -3655,9 +4252,6 @@
       }
     }
 
-    // =========================================================================
-    // 6. REAL-TIME FIREBASE AUTH, FIRESTORE SYNC & GUEST/ACCOUNT INVITE ENGINE
-    // =========================================================================
     function classifyJoinError(err, fallbackContext = '') {
       const code = String(err?.code || err?.message || '').toLowerCase();
       if (code.includes('not-found') || code.includes('invite_not_found')) {
@@ -5047,6 +5641,15 @@
       previewInviteToken(inp.value);
     }
 
+    function importTripFromShareInput() {
+      const inp = document.getElementById('import-share-code-input');
+      if (!inp || !inp.value.trim()) {
+        showToast('請先貼上邀請連結或 Token', true);
+        return;
+      }
+      previewInviteToken(inp.value.trim());
+    }
+
     function openCloudAccountModal() {
       refreshCloudAccountModalUI();
       const modal = document.getElementById('cloud-account-modal');
@@ -5128,164 +5731,6 @@
       }
     }
 
-    function exportAllTripsBackup() {
-      try {
-        const blob = new Blob([JSON.stringify(appStore, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Wanderia-全部旅程備份-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('已匯出全部旅程備份檔！');
-      } catch (e) {
-        showToast('匯出失敗，請稍後再試', true);
-      }
-    }
-
-    function importTripsBackup(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (imported && imported.singleTripShare && imported.trip && (imported.trip.tripId || imported.trip.id)) {
-            mergeOrImportSharedTrip(imported.trip);
-            return;
-          }
-          if (!imported || !Array.isArray(imported.trips) || imported.trips.length === 0) {
-            showToast('備份檔格式不正確，無法匯入', true);
-            return;
-          }
-          const backupBeforeImport = createUndoSnapshot('匯入前的旅遊資料');
-          const normalizedTrips = imported.trips.map(normalizeTripObject);
-          normalizedTrips.forEach(nt => {
-            const idx = appStore.trips.findIndex(t => (t.tripId || t.id) === nt.tripId);
-            if (idx !== -1) appStore.trips[idx] = nt;
-            else appStore.trips.unshift(nt);
-          });
-          appStore.activeTripId = imported.activeTripId || normalizedTrips[0].tripId;
-          if (Array.isArray(imported.toolOrder) && imported.toolOrder.length === 4) {
-            appStore.toolOrder = imported.toolOrder;
-          }
-          saveState();
-          lastDeletedSnapshot = backupBeforeImport;
-          state.selectedDay = 'overview';
-          state.weatherCache = {};
-          syncRuntimeStateWithTrip(getCurrentTrip());
-          renderAll();
-          showToast(`已成功匯入 ${normalizedTrips.length} 趟旅程資料！`, false, true);
-        } catch (err) {
-          showToast('讀取備份檔失敗，請確認檔案為有效 JSON', true);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function exportSingleTripBackup() {
-      if (!hasAnyTrips()) return;
-      try {
-        const trip = normalizeTripObject(getCurrentTrip());
-        const payload = {
-          v: CURRENT_SCHEMA_VERSION,
-          singleTripShare: true,
-          tripId: trip.tripId,
-          exportedAt: Date.now(),
-          trip
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const safeName = (trip.title || 'trip').replace(/[\\/:*?"<>|]/g, '_');
-        a.href = url;
-        a.download = `Wanderia-${safeName}-${trip.tripId.slice(-6)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(`已匯出「${trip.title}」離線備份檔！`);
-      } catch (e) {
-        showToast('匯出失敗，請稍後再試', true);
-      }
-    }
-
-    function mergeOrImportSharedTrip(sharedTrip) {
-      if (!sharedTrip || (!sharedTrip.tripId && !sharedTrip.id)) {
-        showToast('匯入失敗：檔案缺少有效的旅程識別碼 (tripId)', true);
-        return false;
-      }
-      const backupBeforeImport = createUndoSnapshot('匯入旅程前的資料');
-      let normalizedTrip;
-      try {
-        normalizedTrip = normalizeTripObject(sharedTrip);
-      } catch (err) {
-        showToast(`匯入失敗：${err.message || '旅程資料格式錯誤'}`, true);
-        return false;
-      }
-
-      const existingIdx = appStore.trips.findIndex(t => (t.tripId || t.id) === normalizedTrip.tripId);
-      if (existingIdx !== -1) {
-        appStore.trips[existingIdx] = normalizedTrip;
-      } else {
-        appStore.trips.unshift(normalizedTrip);
-      }
-      appStore.activeTripId = normalizedTrip.tripId;
-      saveState();
-
-      lastDeletedSnapshot = backupBeforeImport;
-      state.weatherCache = {};
-      syncRuntimeStateWithTrip(normalizedTrip);
-      closeShareTripModal();
-      closeAcceptInviteModal();
-      closeTripManagerModal();
-      renderAll();
-      fetchMastercardRates(false);
-      showToast(`📥 已從離線檔案匯入「${normalizedTrip.title}」！`, false, true);
-      return true;
-    }
-
-    function importTripFromShareInput() {
-      const input = document.getElementById('import-share-code-input');
-      if (!input || !input.value.trim()) {
-        showToast('請先貼上邀請連結或 Token', true);
-        return;
-      }
-      const val = input.value.trim();
-      input.value = '';
-      closeShareTripModal();
-      previewInviteToken(val);
-    }
-
-    function cleanShareParamsFromUrl() {
-      try {
-        if (!window.history || !window.history.replaceState) return;
-        const url = new URL(window.location.href);
-        url.searchParams.delete('invite');
-        url.searchParams.delete('trip');
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } catch (e) {}
-    }
-
-    function checkUrlForCloudInvite() {
-      try {
-        const params = new URLSearchParams(window.location.search || '');
-        const inviteToken = params.get('invite') || sessionStorage.getItem(PENDING_INVITE_SESSION_KEY) || '';
-        if (inviteToken) {
-          cloudState.pendingInviteToken = inviteToken;
-          try { sessionStorage.setItem(PENDING_INVITE_SESSION_KEY, inviteToken); } catch (e) {}
-          previewInviteToken(inviteToken);
-          return true;
-        }
-      } catch (e) {}
-      return false;
-    }
-
-    // =========================================================================
-    // 7. DELETE CONFIRMATION & RESET HELPERS
-    // =========================================================================
     function openDeleteConfirmModal(title, desc, onConfirm) {
       document.getElementById('delete-confirm-title').textContent = title;
       document.getElementById('delete-confirm-desc').textContent = desc;
@@ -5342,9 +5787,6 @@
       }
     }
 
-    // =========================================================================
-    // 8. LONG-PRESS DRAG & DROP ENGINE
-    // =========================================================================
     function attachLongPressDrag(containerEl, itemSelector, idAttr, onReorderCallback) {
       if (!containerEl) return;
       let pressTimer = null;
@@ -5511,9 +5953,6 @@
       }
     }
 
-    // =========================================================================
-    // 9. PHOTO COMPRESSION & NAVIGATION
-    // =========================================================================
     function previewFormPhoto(prefix) {
       const input = document.getElementById(`${prefix}-form-photo`);
       const wrap = document.getElementById(`${prefix}-photo-preview-wrap`);
@@ -5606,9 +6045,6 @@
       });
     }
 
-    // =========================================================================
-    // 10. TAB 1: ITINERARY, FLIGHTS, ACCOMMODATIONS & DAY ZONES
-    // =========================================================================
     function selectDay(dateStr) {
       state.selectedDay = dateStr;
       closeItinMap();
@@ -5990,7 +6426,6 @@
       });
     }
 
-    // Flight CRUD
     function openFlightModal(editId = null) {
       const trip = getCurrentTrip();
       const modal = document.getElementById('flight-modal');
@@ -6080,7 +6515,6 @@
       });
     }
 
-    // Day Zone Edit
     function openDayZoneModal(dateStr) {
       const trip = getCurrentTrip();
       const d = (trip.daysMeta || []).find(item => item.date === dateStr);
@@ -6121,9 +6555,6 @@
       }
     }
 
-    // =========================================================================
-    // 11. TAB 2: RECOMMENDATIONS (推薦清單 + JSON 批次匯入 + 地址自動查詢)
-    // =========================================================================
     function setRecRegion(region) {
       state.recRegion = region;
       closeRecMap();
@@ -6253,7 +6684,6 @@
               </div>
             ` : ''}
             <div class="p-3.5">
-              <!-- Top Tag & Action Row (Classic Screenshot Layout without #index) -->
               <div class="flex items-start justify-between gap-1.5 mb-2">
                 <div class="flex items-center gap-1 flex-wrap min-w-0 flex-1">
                   ${regionBadge}
@@ -6271,7 +6701,6 @@
                 </div>
               </div>
 
-              <!-- Title & Unboxed Highlight Text -->
               <h3 class="text-[15px] font-black text-gray-900 leading-snug">${safeName}</h3>
               ${safeNote ? `
                 <p class="mt-1 text-xs text-gray-600 leading-relaxed">${safeNote}</p>
@@ -6283,7 +6712,6 @@
                 </div>
               ` : ''}
 
-              <!-- Soft Rounded Address Pill (only shown when address exists) -->
               ${safeAddr ? `
                 <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-stone-100/90 text-[11px] text-gray-700 flex items-center gap-1.5">
                   <span class="shrink-0">📍</span>
@@ -6291,7 +6719,6 @@
                 </div>
               ` : ''}
 
-              <!-- Bottom 3 Soft Action Buttons -->
               <div class="grid grid-cols-3 gap-1.5 mt-3">
                 <button type="button" onclick="openRecMap('${safeId}')" class="py-2 px-1 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-gray-800 text-[11px] font-extrabold whitespace-nowrap transition">
                   🗺️ 看地圖
@@ -6806,9 +7233,6 @@
       }
     }
 
-    // =========================================================================
-    // 12. TAB 3: SHOPPING LIST (購物清單)
-    // =========================================================================
     function adjustNewShopQty(delta) {
       const input = document.getElementById('shop-input-qty');
       if (!input) return;
@@ -7019,9 +7443,6 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 13. TAB 4: MULTI-PERSON ACCOUNTING (記帳 — KEYED BY UNIQUE memberId)
-    // =========================================================================
     function addAccMember(e) {
       e.preventDefault();
       const trip = getCurrentTrip();
@@ -7511,9 +7932,6 @@
       }
     }
 
-    // =========================================================================
-    // 14. TAB 5: TOOLS (TRANSLATE, WEATHER, DYNAMIC CURRENCY, SPLIT)
-    // =========================================================================
     function renderTranslateTool() {
       const trip = getCurrentTrip();
       const linkEl = document.getElementById('tool-translate-text-link');
@@ -7965,9 +8383,6 @@
       perEl.textContent = `NT$ ${perPerson.toLocaleString()}`;
     }
 
-    // =========================================================================
-    // 15. PWA SUPPORT & HEADER SYNC
-    // =========================================================================
     async function initPwaSupport() {
       try {
         const [touchPng, favPng] = await Promise.all([
