@@ -391,7 +391,7 @@
       <!-- ========================================================= -->
       <section id="panel-recommendations" class="tab-panel hidden">
         <div class="bg-white p-3 rounded-2xl shadow-sm border border-stone-200/80 mb-2.5">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center justify-between gap-1.5 mb-2.5">
             <div class="min-w-0 flex-1">
               <h2 class="text-[15px] font-black text-gray-900 flex items-center gap-1.5 whitespace-nowrap">
                 <span class="w-2 h-2 rounded-full bg-[#C8963E] shrink-0"></span>
@@ -399,9 +399,14 @@
               </h2>
               <p class="text-[10px] text-gray-500 mt-0.5 whitespace-nowrap">長按卡片可上下拖拉排序・一鍵排入行程</p>
             </div>
-            <button type="button" onclick="openRecModal()" class="px-2.5 py-1.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[11px] font-bold shadow-sm flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition">
-              <span>+ 新增推薦</span>
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openRecBatchImportModal()" class="px-2 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap active:scale-95 transition">
+                <span>📥 匯入</span>
+              </button>
+              <button type="button" onclick="openRecModal()" class="px-2.5 py-1.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[11px] font-bold shadow-sm flex items-center gap-1 whitespace-nowrap active:scale-95 transition">
+                <span>+ 推薦</span>
+              </button>
+            </div>
           </div>
 
           <div id="rec-region-tabs" class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl overflow-x-auto no-scrollbar"></div>
@@ -657,8 +662,16 @@
               <span>目的地天氣預報 Widget</span>
             </h2>
             <div class="flex items-center gap-1 shrink-0">
-              <div id="weather-city-tabs" class="flex bg-stone-100 p-0.5 rounded-xl text-[10px] font-bold whitespace-nowrap"></div>
+              <div id="weather-city-tabs" class="flex bg-stone-100 p-0.5 rounded-xl text-[10px] font-bold whitespace-nowrap overflow-x-auto max-w-[175px] no-scrollbar"></div>
+              <button type="button" onclick="toggleWeatherQuickAddBox()" title="查詢並新增氣象城市" class="px-1.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[10px] font-extrabold whitespace-nowrap">+ 城市</button>
               <span class="drag-handle px-1.5 py-1 rounded-lg bg-stone-100 text-gray-400 text-xs font-black" title="長按拖拉排序">⠿</span>
+            </div>
+          </div>
+          <div id="weather-quick-add-box" class="hidden mb-2.5 p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div class="text-[10px] font-extrabold text-gray-600">🔍 輸入城市名稱即時查詢當地氣象（支援中英文，例：重慶、成都、布拉格）：</div>
+            <div class="flex gap-1.5">
+              <input id="weather-quick-city-input" type="text" placeholder="輸入城市名稱..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
+              <button type="button" onclick="addWeatherCityFromQuickInput()" class="px-3 py-1.5 rounded-lg bg-[#6D5BBA] text-white text-xs font-extrabold whitespace-nowrap">查詢新增</button>
             </div>
           </div>
           <div id="weather-widget-body"></div>
@@ -835,19 +848,18 @@
         </button>
       </div>
 
-      <!-- Version & Build Timestamp Card -->
-      <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2.5 overflow-hidden">
+      <!-- Version & Build Timestamp Card (Mobile-Responsive Non-Wrapping Layout) -->
+      <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2 overflow-hidden">
         <div class="min-w-0 flex-1 space-y-0.5">
-          <div class="text-[11px] font-black text-[#4A3B8C] flex items-center gap-1 whitespace-nowrap overflow-hidden">
-            <span class="shrink-0">🏷️ 版本：</span>
-            <span id="tools-version-label" class="font-mono truncate">v1.3.2-ux-polish</span>
+          <div class="text-[11px] font-black text-[#4A3B8C] whitespace-nowrap truncate">
+            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.9-currencies-weather</span>
           </div>
           <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
-            更新：2026/12/09 17:31
+            更新：2026/12/10 09:45
           </div>
         </div>
-        <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
-          🔄 強制重整最新版
+        <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
+          🔄 強制重整
         </button>
       </div>
     </section>
@@ -920,8 +932,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 (供地圖顯示與導航，選填)</label>
-            <input id="itin-form-address" type="text" placeholder="輸入完整地址或地標名稱 (留空則以名稱搜尋地圖)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <label class="block text-xs font-bold text-gray-700 mb-1">地址 (選填，供地圖顯示與導航)</label>
+            <input id="itin-form-address" type="text" placeholder="輸入完整地址或地標名稱 (留空則以名稱搜尋)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div>
@@ -1006,7 +1018,7 @@
 
           <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">商圈 / 站名</label>
-            <input id="rec-form-district" type="text" placeholder="例: 新宿 / 澀谷 或 明洞 / 弘大" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <input id="rec-form-district" type="text" placeholder="例: 尖沙咀 / 中環 或 新宿 / 澀谷" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div>
@@ -1015,8 +1027,13 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">精確地址 (選填)</label>
-            <input id="rec-form-address" type="text" placeholder="輸入完整地址 (未填寫時將自動以名稱與地區搜尋地圖)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-gray-700">地址 (選填)</label>
+              <button type="button" id="rec-lookup-addr-btn" onclick="lookupRecAddressWithGoogleMaps()" class="text-[11px] font-extrabold text-[#6D5BBA] hover:underline flex items-center gap-1">
+                <span>🔍 依名稱自動查詢地址</span>
+              </button>
+            </div>
+            <input id="rec-form-address" type="text" placeholder="可留空，看地圖時將自動以名稱搜尋" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div>
@@ -1035,8 +1052,13 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">推薦亮點 / 必點必買備註</label>
-            <textarea id="rec-form-note" rows="2" placeholder="輸入必吃必買亮點或營業時間備註" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]"></textarea>
+            <label class="block text-xs font-bold text-gray-700 mb-1">推薦亮點 / 必點必買</label>
+            <textarea id="rec-form-note" rows="2" placeholder="輸入必吃必買亮點 (例: 必吃：西多士、菠蘿油)" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Note  (選填)</label>
+            <textarea id="rec-form-memo" rows="2" placeholder="例: 週一公休、只收現金、建議提前預約" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]"></textarea>
           </div>
 
           <div class="flex gap-2 pt-2">
@@ -1044,6 +1066,47 @@
             <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white text-xs font-bold shadow-md">儲存</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2B: BATCH JSON IMPORT FOR RECOMMENDATIONS           -->
+    <!-- ========================================================= -->
+    <div id="rec-batch-import-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
+          <div>
+            <h3 class="font-black text-gray-900 text-base">📥 批次匯入推薦清單 (JSON)</h3>
+            <p class="text-[11px] text-gray-500">支援一次匯入多筆景點、美食與伴手禮，地址可留空</p>
+          </div>
+          <button type="button" onclick="closeRecBatchImportModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-purple-50/80 border border-purple-200">
+            <label class="px-3 py-1.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white font-extrabold cursor-pointer whitespace-nowrap">
+              <span>📂 選擇 .json 檔案</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleRecBatchFileSelect(event)" />
+            </label>
+            <button type="button" onclick="copyRecSampleJson()" class="px-2.5 py-1.5 rounded-xl bg-white border border-purple-200 text-[#6D5BBA] font-extrabold whitespace-nowrap">
+              📋 複製 JSON 格式範本
+            </button>
+          </div>
+
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">或直接貼上推薦清單 JSON 陣列：</label>
+            <textarea id="rec-batch-json-textarea" rows="8" placeholder='[&#10;  {&#10;    "region": "香港",&#10;    "category": "美食",&#10;    "subType": "點心",&#10;    "district": "中環",&#10;    "name": "Bakehouse 酸種蛋塔",&#10;    "address": "",&#10;    "note": "招牌酸種蛋塔",&#10;    "memo": "建議上午前往",&#10;    "selected": true&#10;  }&#10;]' class="w-full p-2.5 rounded-xl bg-stone-50 border border-gray-200 text-[11px] font-mono focus:outline-none focus:border-[#6D5BBA]"></textarea>
+          </div>
+
+          <div id="rec-batch-import-feedback" class="hidden p-2.5 rounded-xl text-[11px] font-bold"></div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeRecBatchImportModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">取消</button>
+            <button type="button" onclick="importRecommendationsBatchJson()" class="flex-1 py-2.5 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white font-black shadow-sm">
+              ✓ 確認匯入並同步
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1339,17 +1402,27 @@
 
           <div>
             <label class="block text-[11px] font-bold text-gray-700 mb-1">旅程標題 *</label>
-            <input id="trip-form-title" type="text" required oninput="onTripDestinationInput()" placeholder="例: 東京櫻花 5日自由行 / 釜山美食之旅" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
+            <input id="trip-form-title" type="text" required oninput="onTripDestinationInput()" placeholder="例: 釜山海雲台 5日遊 / 東京櫻花自由行" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div class="space-y-2">
             <div class="min-w-0">
               <label class="block text-[11px] font-bold text-gray-700 mb-1">出發日期 *</label>
-              <input id="trip-form-start" type="date" required class="w-full max-w-full min-w-0 h-9 px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold block" />
+              <div class="relative flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-[#6D5BBA]">
+                <span id="trip-form-start-mask" aria-hidden="true" class="pointer-events-none absolute left-3 text-xs font-mono font-bold text-gray-300 select-none">YYYY/MM/DD</span>
+                <input id="trip-form-start" type="text" inputmode="numeric" maxlength="10" required oninput="formatTripDateInput(this)" onblur="finalizeTripDateInput(this)" class="relative z-10 w-full h-9 pl-3 pr-9 py-2 bg-transparent rounded-xl text-xs font-bold font-mono text-gray-900 focus:outline-none" />
+                <button type="button" onclick="openNativeTripDatePicker('trip-form-start')" title="開啟日曆選取" class="relative z-10 right-2 px-1.5 py-1 text-xs text-gray-500 hover:text-[#6D5BBA]">📅</button>
+                <input id="trip-form-start-picker" type="date" tabindex="-1" onchange="syncDateFromNativePicker('trip-form-start', this.value)" class="sr-only" />
+              </div>
             </div>
             <div class="min-w-0">
               <label class="block text-[11px] font-bold text-gray-700 mb-1">回程日期 *</label>
-              <input id="trip-form-end" type="date" required class="w-full max-w-full min-w-0 h-9 px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold block" />
+              <div class="relative flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-[#6D5BBA]">
+                <span id="trip-form-end-mask" aria-hidden="true" class="pointer-events-none absolute left-3 text-xs font-mono font-bold text-gray-300 select-none">YYYY/MM/DD</span>
+                <input id="trip-form-end" type="text" inputmode="numeric" maxlength="10" required oninput="formatTripDateInput(this)" onblur="finalizeTripDateInput(this)" class="relative z-10 w-full h-9 pl-3 pr-9 py-2 bg-transparent rounded-xl text-xs font-bold font-mono text-gray-900 focus:outline-none" />
+                <button type="button" onclick="openNativeTripDatePicker('trip-form-end')" title="開啟日曆選取" class="relative z-10 right-2 px-1.5 py-1 text-xs text-gray-500 hover:text-[#6D5BBA]">📅</button>
+                <input id="trip-form-end-picker" type="date" tabindex="-1" onchange="syncDateFromNativePicker('trip-form-end', this.value)" class="sr-only" />
+              </div>
             </div>
           </div>
 
@@ -1359,8 +1432,8 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-gray-700 mb-1">目的地地區分類 (以頓號分隔，用於推薦與購物篩選) *</label>
-            <input id="trip-form-regions" type="text" required oninput="onTripDestinationInput()" placeholder="例: 東京、橫濱、鎌倉 或 首爾、釜山" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">目的地地區分類 (以頓號分隔，自動帶入外幣與天氣) *</label>
+            <input id="trip-form-regions" type="text" required oninput="onTripDestinationInput()" placeholder="例: 釜山、首爾 或 奧克蘭、皇后鎮" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#6D5BBA]" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -1369,55 +1442,55 @@
               <select id="trip-form-curr1" onchange="window.__manualCurr1Selected=true" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
                 <option value="JPY">🇯🇵 JPY 日圓</option>
                 <option value="KRW">🇰🇷 KRW 韓元</option>
-                <option value="HKD">🇭🇰 HKD 港幣</option>
-                <option value="MOP">🇲🇴 MOP 澳門幣</option>
-                <option value="THB">🇹🇭 THB 泰銖</option>
-                <option value="SGD">🇸🇬 SGD 新幣</option>
+                <option value="TWD">🇹🇼 TWD 新台幣</option>
                 <option value="USD">🇺🇸 USD 美元</option>
                 <option value="EUR">🇪🇺 EUR 歐元</option>
+                <option value="CNY">🇨🇳 CNY 人民幣</option>
+                <option value="HKD">🇭🇰 HKD 港幣</option>
+                <option value="MOP">🇲🇴 MOP 澳門幣</option>
                 <option value="GBP">🇬🇧 GBP 英鎊</option>
+                <option value="SGD">🇸🇬 SGD 新加坡幣</option>
+                <option value="THB">🇹🇭 THB 泰銖</option>
                 <option value="AUD">🇦🇺 AUD 澳幣</option>
+                <option value="NZD">🇳🇿 NZD 紐幣</option>
+                <option value="VND">🇻🇳 VND 越南盾</option>
+                <option value="CHF">🇨🇭 CHF 瑞士法郎</option>
+                <option value="CZK">🇨🇿 CZK 捷克克朗</option>
               </select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-gray-700 mb-1">次要外幣 (選填)</label>
               <select id="trip-form-curr2" onchange="window.__manualCurr2Selected=true" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
                 <option value="USD">🇺🇸 USD 美元</option>
-                <option value="MOP">🇲🇴 MOP 澳門幣</option>
-                <option value="HKD">🇭🇰 HKD 港幣</option>
-                <option value="JPY">🇯🇵 JPY 日圓</option>
-                <option value="KRW">🇰🇷 KRW 韓元</option>
+                <option value="TWD">🇹🇼 TWD 新台幣</option>
                 <option value="EUR">🇪🇺 EUR 歐元</option>
+                <option value="JPY">🇯🇵 JPY 日圓</option>
+                <option value="CNY">🇨🇳 CNY 人民幣</option>
+                <option value="HKD">🇭🇰 HKD 港幣</option>
+                <option value="MOP">🇲🇴 MOP 澳門幣</option>
+                <option value="GBP">🇬🇧 GBP 英鎊</option>
+                <option value="KRW">🇰🇷 KRW 韓元</option>
+                <option value="SGD">🇸🇬 SGD 新加坡幣</option>
+                <option value="THB">🇹🇭 THB 泰銖</option>
+                <option value="AUD">🇦🇺 AUD 澳幣</option>
+                <option value="NZD">🇳🇿 NZD 紐幣</option>
+                <option value="VND">🇻🇳 VND 越南盾</option>
+                <option value="CHF">🇨🇭 CHF 瑞士法郎</option>
+                <option value="CZK">🇨🇿 CZK 捷克克朗</option>
               </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold text-gray-700 mb-1">氣象與短句預設城市</label>
-              <select id="trip-form-weather-preset" onchange="window.__manualWeatherSelected=true; onWeatherPresetSelect()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
-                <option value="tokyo">🇯🇵 東京 / 關東</option>
-                <option value="osaka">🇯🇵 大阪 / 京都</option>
-                <option value="seoul">🇰🇷 首爾</option>
-                <option value="busan">🇰🇷 釜山</option>
-                <option value="hkmo">🇭🇰🇲🇴 香港 / 澳門</option>
-                <option value="bangkok">🇹🇭 曼谷</option>
-                <option value="singapore">🇸🇬 新加坡</option>
-                <option value="london">🇬🇧 倫敦 / 歐洲</option>
-                <option value="custom">🌍 自訂城市經緯度</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-gray-700 mb-1">主題配色風格</label>
-              <select id="trip-form-theme" onchange="onTripThemePresetChange()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
-                <option value="wanderia">✨ Wanderia 薰衣草星光</option>
-                <option value="xmas">🎄 聖誕綠紅</option>
-                <option value="sakura">🌸 櫻花粉靛</option>
-                <option value="ocean">🌊 湛藍晴海</option>
-                <option value="royal">👑 皇家紫金</option>
-                <option value="custom">🎨 自訂 Hex 色碼</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">主題配色風格</label>
+            <select id="trip-form-theme" onchange="onTripThemePresetChange()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
+              <option value="wanderia">✨ Wanderia 薰衣草星光</option>
+              <option value="xmas">🎄 聖誕綠紅</option>
+              <option value="sakura">🌸 櫻花粉靛</option>
+              <option value="ocean">🌊 湛藍晴海</option>
+              <option value="royal">👑 皇家紫金</option>
+              <option value="custom">🎨 自訂 Hex 色碼</option>
+            </select>
           </div>
 
           <!-- Custom Hex Color Picker Row -->
@@ -1436,12 +1509,6 @@
                 <input id="trip-form-hex2" type="text" maxlength="7" value="#C8963E" oninput="syncPickerFromHex(2)" placeholder="#C8963E" class="w-full px-2 py-1.5 rounded-lg bg-stone-50 border border-gray-200 text-xs font-mono font-bold uppercase" />
               </div>
             </div>
-          </div>
-
-          <div id="trip-custom-coords-box" class="hidden grid grid-cols-3 gap-1.5">
-            <input id="trip-form-wname" type="text" placeholder="城市名" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs" />
-            <input id="trip-form-wlat" type="number" step="0.0001" placeholder="緯度 (35.68)" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs" />
-            <input id="trip-form-wlon" type="number" step="0.0001" placeholder="經度 (139.69)" class="px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs" />
           </div>
 
           <button id="trip-form-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-extrabold shadow-sm">
@@ -1803,10 +1870,10 @@
             </div>
           </div>
 
-          <!-- Advanced Firebase Web App Config Override (Collapsed by default) -->
+          <!-- Advanced Firebase & Google Maps Config (Collapsed by default) -->
           <div id="firebase-config-setup-box" class="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-black text-gray-700">⚙️ 進階：Firebase 專案連線設定 (已內建)</span>
+              <span class="font-black text-gray-700">⚙️ 進階：Firebase 與 Google Maps 設定</span>
               <button type="button" onclick="toggleFirebaseConfigEditor()" class="text-[10px] font-extrabold text-[#6D5BBA] underline">展開 / 收合</button>
             </div>
             <div id="firebase-config-editor" class="hidden space-y-2">
@@ -1818,6 +1885,15 @@
                 <button type="button" onclick="clearFirebaseWebConfig()" class="px-3 py-2 rounded-xl bg-gray-200 text-gray-700 font-bold text-[11px]">
                   恢復內建專案
                 </button>
+              </div>
+              <div class="pt-2 border-t border-stone-200 space-y-1.5">
+                <div class="font-bold text-gray-700">🗺️ Google Maps Places API Key (選填，用於推薦自動查地址)</div>
+                <div class="flex gap-1.5">
+                  <input id="gmaps-api-key-input" type="text" placeholder="AIzaSy... (未設定仍可使用內建地圖與匯入)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-mono" />
+                  <button type="button" onclick="saveGoogleMapsApiKey()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-amber-950 font-extrabold text-[11px] shrink-0">
+                    儲存 Key
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1834,8 +1910,9 @@
     // =========================================================================
     // 0. DEFAULT PUBLIC FIREBASE WEB CONFIG (wanderia-a1b45)
     // =========================================================================
-    const WANDERIA_APP_VERSION = 'v1.3.3-weather-currency';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/09 17:42';
+    const WANDERIA_APP_VERSION = 'v1.3.13-date-autoformat';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 10:35';
+    const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
       authDomain: "wanderia-a1b45.firebaseapp.com",
@@ -1962,16 +2039,22 @@
     };
 
     const CURRENCY_CATALOG = {
-      JPY: { flag: '🇯🇵', name: '日圓', defaultRate: 0.215, step: 100, chips: [500, 1000, 3000, 5000, 10000] },
-      KRW: { flag: '🇰🇷', name: '韓元', defaultRate: 0.0235, step: 1000, chips: [5000, 10000, 30000, 50000, 100000] },
-      HKD: { flag: '🇭🇰', name: '港幣', defaultRate: 4.15, step: 0.1, chips: [20, 50, 100, 200, 500] },
-      MOP: { flag: '🇲🇴', name: '澳門幣', defaultRate: 4.03, step: 0.1, chips: [20, 50, 100, 200, 500] },
-      THB: { flag: '🇹🇭', name: '泰銖', defaultRate: 0.94, step: 10, chips: [100, 200, 500, 1000, 2000] },
-      SGD: { flag: '🇸🇬', name: '新幣', defaultRate: 24.1, step: 1, chips: [10, 20, 50, 100, 200] },
+      TWD: { flag: '🇹🇼', name: '新台幣', defaultRate: 1, step: 1, chips: [100, 500, 1000, 3000, 5000] },
       USD: { flag: '🇺🇸', name: '美元', defaultRate: 32.3, step: 1, chips: [10, 20, 50, 100, 200] },
       EUR: { flag: '🇪🇺', name: '歐元', defaultRate: 34.8, step: 1, chips: [10, 20, 50, 100, 200] },
+      JPY: { flag: '🇯🇵', name: '日圓', defaultRate: 0.215, step: 100, chips: [500, 1000, 3000, 5000, 10000] },
+      CNY: { flag: '🇨🇳', name: '人民幣', defaultRate: 4.46, step: 10, chips: [50, 100, 200, 500, 1000] },
+      HKD: { flag: '🇭🇰', name: '港幣', defaultRate: 4.15, step: 0.1, chips: [20, 50, 100, 200, 500] },
+      MOP: { flag: '🇲🇴', name: '澳門幣', defaultRate: 4.03, step: 0.1, chips: [20, 50, 100, 200, 500] },
       GBP: { flag: '🇬🇧', name: '英鎊', defaultRate: 41.2, step: 1, chips: [10, 20, 50, 100, 200] },
-      AUD: { flag: '🇦🇺', name: '澳幣', defaultRate: 21.1, step: 1, chips: [10, 20, 50, 100, 200] }
+      KRW: { flag: '🇰🇷', name: '韓元', defaultRate: 0.0235, step: 1000, chips: [5000, 10000, 30000, 50000, 100000] },
+      SGD: { flag: '🇸🇬', name: '新加坡幣', defaultRate: 24.1, step: 1, chips: [10, 20, 50, 100, 200] },
+      THB: { flag: '🇹🇭', name: '泰銖', defaultRate: 0.94, step: 10, chips: [100, 200, 500, 1000, 2000] },
+      AUD: { flag: '🇦🇺', name: '澳幣', defaultRate: 21.1, step: 1, chips: [10, 20, 50, 100, 200] },
+      NZD: { flag: '🇳🇿', name: '紐幣', defaultRate: 19.3, step: 1, chips: [10, 20, 50, 100, 200] },
+      VND: { flag: '🇻🇳', name: '越南盾', defaultRate: 0.00127, step: 10000, chips: [50000, 100000, 200000, 500000, 1000000] },
+      CHF: { flag: '🇨🇭', name: '瑞士法郎', defaultRate: 36.6, step: 1, chips: [10, 20, 50, 100, 200] },
+      CZK: { flag: '🇨🇿', name: '捷克克朗', defaultRate: 1.38, step: 50, chips: [100, 200, 500, 1000, 2000] }
     };
 
     const WEATHER_PRESETS = {
@@ -1979,8 +2062,8 @@
         translateLang: 'ja',
         translateBadge: '繁中 ⇄ 日文',
         cities: [
-          { key: 'tyo', label: '🗼東京', fullLabel: '東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' },
-          { key: 'yok', label: '🎡橫濱', fullLabel: '神奈川橫濱 / 鎌倉', lat: 35.4437, lon: 139.6380, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' }
+          { key: 'tyo', label: '🇯🇵東京', fullLabel: '東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' },
+          { key: 'yok', label: '🇯🇵橫濱', fullLabel: '神奈川橫濱 / 鎌倉', lat: 35.4437, lon: 139.6380, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' }
         ],
         phrases: [
           { local: 'お会計お願いします', meaning: '麻煩請結帳' },
@@ -1993,8 +2076,8 @@
         translateLang: 'ja',
         translateBadge: '繁中 ⇄ 日文',
         cities: [
-          { key: 'osa', label: '🏯大阪', fullLabel: '大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' },
-          { key: 'kyo', label: '⛩️京都', fullLabel: '京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' }
+          { key: 'osa', label: '🇯🇵大阪', fullLabel: '大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' },
+          { key: 'kyo', label: '🇯🇵京都', fullLabel: '京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' }
         ],
         phrases: [
           { local: 'お会計お願いします', meaning: '麻煩請結帳' },
@@ -2020,13 +2103,26 @@
         translateLang: 'ko',
         translateBadge: '繁中 ⇄ 韓文',
         cities: [
-          { key: 'pus', label: '🌊釜山', fullLabel: '釜山海雲台 / 西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' }
+          { key: 'pus', label: '🇰🇷釜山', fullLabel: '釜山海雲台 / 西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' }
         ],
         phrases: [
           { local: '계산해 주세요', meaning: '麻煩請結帳' },
           { local: '이거 얼마예요?', meaning: '請問這個多少錢？' },
           { local: '여기 세워 주세요', meaning: '請在這裡停車' },
           { local: '감사합니다', meaning: '謝謝您' }
+        ]
+      },
+      taipei: {
+        translateLang: 'en',
+        translateBadge: '繁中 ⇄ 英文',
+        cities: [
+          { key: 'tpe', label: '🇹🇼台北', fullLabel: '台北市中心', lat: 25.0330, lon: 121.5654, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' }
+        ],
+        phrases: [
+          { local: '不好意思，請問可以結帳嗎？', meaning: '餐廳結帳' },
+          { local: '請問這個多少錢？', meaning: '詢問價格' },
+          { local: '去冰微糖，謝謝！', meaning: '手搖飲點餐' },
+          { local: '請問捷運站在哪裡？', meaning: '詢問交通' }
         ]
       },
       hkmo: {
@@ -2041,6 +2137,20 @@
           { local: '唔該，有落！', meaning: '小巴喊下車用' },
           { local: '請問呢個幾多錢？', meaning: '請問這個多少錢？' },
           { local: '唔該晒，走冰少甜', meaning: '謝謝，去冰微糖' }
+        ]
+      },
+      china: {
+        translateLang: 'en',
+        translateBadge: '繁中 ⇄ 英文',
+        cities: [
+          { key: 'sha', label: '🇨🇳上海', fullLabel: '上海市中心 / 外灘', lat: 31.2304, lon: 121.4737, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' },
+          { key: 'pek', label: '🇨🇳北京', fullLabel: '北京市中心', lat: 39.9042, lon: 116.4074, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' }
+        ],
+        phrases: [
+          { local: '你好，買單！', meaning: '餐廳結帳' },
+          { local: '請問可以掃碼支付嗎？', meaning: '行動支付' },
+          { local: '不要辣，謝謝！', meaning: '點餐備註' },
+          { local: '請問地鐵站怎麼走？', meaning: '詢問交通' }
         ]
       },
       bangkok: {
@@ -2069,12 +2179,25 @@
           { local: 'Can I get a tax refund?', meaning: '請問可以退稅嗎？' }
         ]
       },
+      vietnam: {
+        translateLang: 'vi',
+        translateBadge: '繁中 ⇄ 越南文',
+        cities: [
+          { key: 'sgn', label: '🇻🇳胡志明', fullLabel: '越南胡志明市', lat: 10.8231, lon: 106.6297, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' },
+          { key: 'han', label: '🇻🇳河內', fullLabel: '越南河內市', lat: 21.0278, lon: 105.8342, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Tính tiền giúp tôi', meaning: '麻煩幫我結帳' },
+          { local: 'Cái này bao nhiêu tiền?', meaning: '請問這個多少錢？' },
+          { local: 'Không cay, cảm ơn', meaning: '不要辣，謝謝' },
+          { local: 'Cảm ơn rất nhiều', meaning: '非常感謝您' }
+        ]
+      },
       london: {
         translateLang: 'en',
         translateBadge: '繁中 ⇄ 英文',
         cities: [
-          { key: 'lon', label: '🇬🇧倫敦', fullLabel: '倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' },
-          { key: 'par', label: '🇫🇷巴黎', fullLabel: '巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' }
+          { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' }
         ],
         phrases: [
           { local: 'Could we have the bill, please?', meaning: '麻煩請幫我們結帳' },
@@ -2082,81 +2205,210 @@
           { local: 'Do you offer VAT refund?', meaning: '請問有提供退稅嗎？' },
           { local: 'Thank you so much!', meaning: '非常感謝您！' }
         ]
+      },
+      paris: {
+        translateLang: 'fr',
+        translateBadge: '繁中 ⇄ 法文',
+        cities: [
+          { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' }
+        ],
+        phrases: [
+          { local: "L'addition, s'il vous plaît.", meaning: '麻煩請結帳' },
+          { local: 'Combien ça coûte ?', meaning: '請問這個多少錢？' },
+          { local: 'Détaxe possible ?', meaning: '請問可以退稅嗎？' },
+          { local: 'Merci beaucoup !', meaning: '非常感謝您！' }
+        ]
+      },
+      zurich: {
+        translateLang: 'de',
+        translateBadge: '繁中 ⇄ 德文',
+        cities: [
+          { key: 'zrh', label: '🇨🇭蘇黎世', fullLabel: '瑞士蘇黎世市中心', lat: 47.3769, lon: 8.5417, official: 'https://www.meteoswiss.admin.ch/', officialName: '瑞士氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Die Rechnung, bitte.', meaning: '麻煩請結帳' },
+          { local: 'Wie viel kostet das?', meaning: '請問這個多少錢？' },
+          { local: 'Sprechen Sie Englisch?', meaning: '請問您說英文嗎？' },
+          { local: 'Vielen Dank!', meaning: '非常感謝您！' }
+        ]
+      },
+      prague: {
+        translateLang: 'cs',
+        translateBadge: '繁中 ⇄ 捷克文',
+        cities: [
+          { key: 'prg', label: '🇨🇿布拉格', fullLabel: '捷克布拉格舊城區', lat: 50.0755, lon: 14.4378, official: 'https://www.chmi.cz/', officialName: '捷克氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Účet, prosím.', meaning: '麻煩請結帳' },
+          { local: 'Kolik to stojí?', meaning: '請問這個多少錢？' },
+          { local: 'Mluvíte anglicky?', meaning: '請問您說英文嗎？' },
+          { local: 'Děkuji mockrát!', meaning: '非常感謝您！' }
+        ]
+      },
+      newyork: {
+        translateLang: 'en',
+        translateBadge: '繁中 ⇄ 英文',
+        cities: [
+          { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約曼哈頓', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Could we get the check, please?', meaning: '麻煩請幫我們結帳' },
+          { local: 'How much is this?', meaning: '請問這個多少錢？' },
+          { local: 'For here or to go?', meaning: '內用或外帶' },
+          { local: 'Thank you so much!', meaning: '非常感謝您！' }
+        ]
+      },
+      sydney: {
+        translateLang: 'en',
+        translateBadge: '繁中 ⇄ 英文',
+        cities: [
+          { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Could we have the bill, please?', meaning: '麻煩請幫我們結帳' },
+          { local: 'How much is this?', meaning: '請問這個多少錢？' },
+          { local: 'Can I get a flat white?', meaning: '點一杯澳白咖啡' },
+          { local: 'Cheers, thank you!', meaning: '謝謝您！' }
+        ]
+      },
+      newzealand: {
+        translateLang: 'en',
+        translateBadge: '繁中 ⇄ 英文',
+        cities: [
+          { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市中心', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' },
+          { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭南島皇后鎮', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' }
+        ],
+        phrases: [
+          { local: 'Could we have the bill, please?', meaning: '麻煩請幫我們結帳' },
+          { local: 'How much is this?', meaning: '請問這個多少錢？' },
+          { local: 'Can I get a flat white?', meaning: '點一杯澳白咖啡' },
+          { local: 'Kia ora, thank you!', meaning: '你好，謝謝您！' }
+        ]
       }
     };
 
     const DESTINATION_RULES = [
-      { keywords: ['釜山', 'busan'], currency: 'KRW', preset: 'busan', city: { key: 'pus', label: '🌊釜山', fullLabel: '韓國釜山 / 海雲台・西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['釜山', 'busan'], currency: 'KRW', preset: 'busan', city: { key: 'pus', label: '🇰🇷釜山', fullLabel: '韓國釜山 / 海雲台・西面', lat: 35.1796, lon: 129.0756, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
       { keywords: ['首爾', '韓國', '南韓', 'seoul', 'korea'], currency: 'KRW', preset: 'seoul', city: { key: 'sel', label: '🇰🇷首爾', fullLabel: '韓國首爾 / 明洞・弘大', lat: 37.5665, lon: 126.9780, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
-      { keywords: ['濟州', 'jeju'], currency: 'KRW', preset: 'busan', city: { key: 'cju', label: '🍊濟州島', fullLabel: '韓國濟州島', lat: 33.4996, lon: 126.5312, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
-      { keywords: ['大阪', 'osaka'], currency: 'JPY', preset: 'osaka', city: { key: 'osa', label: '🏯大阪', fullLabel: '日本大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['京都', 'kyoto'], currency: 'JPY', preset: 'osaka', city: { key: 'kyo', label: '⛩️京都', fullLabel: '日本京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['札幌', '北海道', 'sapporo', 'hokkaido'], currency: 'JPY', preset: 'tokyo', city: { key: 'spk', label: '❄️札幌', fullLabel: '日本北海道札幌', lat: 43.0618, lon: 141.3545, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['沖繩', '那霸', 'okinawa', 'naha'], currency: 'JPY', preset: 'tokyo', city: { key: 'oka', label: '🌺沖繩', fullLabel: '日本沖繩那霸', lat: 26.2124, lon: 127.6809, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['福岡', '九州', 'fukuoka'], currency: 'JPY', preset: 'tokyo', city: { key: 'fuk', label: '🍜福岡', fullLabel: '日本福岡博多', lat: 33.5902, lon: 130.4017, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
-      { keywords: ['東京', '橫濱', '鎌倉', '日本', 'tokyo', 'japan'], currency: 'JPY', preset: 'tokyo', city: { key: 'tyo', label: '🗼東京', fullLabel: '日本東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['濟州', 'jeju'], currency: 'KRW', preset: 'busan', city: { key: 'cju', label: '🇰🇷濟州島', fullLabel: '韓國濟州島', lat: 33.4996, lon: 126.5312, official: 'https://www.weather.go.kr/w/index.do', officialName: '韓國氣象廳 ↗' } },
+      { keywords: ['大阪', 'osaka'], currency: 'JPY', preset: 'osaka', city: { key: 'osa', label: '🇯🇵大阪', fullLabel: '日本大阪市區 / 心齋橋', lat: 34.6937, lon: 135.5023, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['京都', 'kyoto'], currency: 'JPY', preset: 'osaka', city: { key: 'kyo', label: '🇯🇵京都', fullLabel: '日本京都市區 / 嵐山', lat: 35.0116, lon: 135.7681, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['札幌', '北海道', 'sapporo', 'hokkaido'], currency: 'JPY', preset: 'tokyo', city: { key: 'spk', label: '🇯🇵札幌', fullLabel: '日本北海道札幌', lat: 43.0618, lon: 141.3545, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['沖繩', '那霸', 'okinawa', 'naha'], currency: 'JPY', preset: 'tokyo', city: { key: 'oka', label: '🇯🇵沖繩', fullLabel: '日本沖繩那霸', lat: 26.2124, lon: 127.6809, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['福岡', '九州', 'fukuoka'], currency: 'JPY', preset: 'tokyo', city: { key: 'fuk', label: '🇯🇵福岡', fullLabel: '日本福岡博多', lat: 33.5902, lon: 130.4017, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['東京', '橫濱', '鎌倉', '日本', 'tokyo', 'japan'], currency: 'JPY', preset: 'tokyo', city: { key: 'tyo', label: '🇯🇵東京', fullLabel: '日本東京都心 / 新宿・澀谷', lat: 35.6762, lon: 139.6503, official: 'https://www.jma.go.jp/bosai/forecast/', officialName: '日本氣象廳 ↗' } },
+      { keywords: ['台北', '臺北', '台灣', '臺灣', 'taipei', 'taiwan'], currency: 'TWD', preset: 'taipei', city: { key: 'tpe', label: '🇹🇼台北', fullLabel: '台灣台北市中心', lat: 25.0330, lon: 121.5654, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
+      { keywords: ['台中', '臺中', 'taichung'], currency: 'TWD', preset: 'taipei', city: { key: 'txg', label: '🇹🇼台中', fullLabel: '台灣台中市中心', lat: 24.1477, lon: 120.6736, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
+      { keywords: ['台南', '臺南', 'tainan'], currency: 'TWD', preset: 'taipei', city: { key: 'tnn', label: '🇹🇼台南', fullLabel: '台灣台南市中西區', lat: 22.9999, lon: 120.2269, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
+      { keywords: ['高雄', 'kaohsiung'], currency: 'TWD', preset: 'taipei', city: { key: 'khh', label: '🇹🇼高雄', fullLabel: '台灣高雄市中心', lat: 22.6273, lon: 120.3014, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
+      { keywords: ['花蓮', '宜蘭', 'hualien', 'yilan'], currency: 'TWD', preset: 'taipei', city: { key: 'hun', label: '🇹🇼花蓮', fullLabel: '台灣花蓮市', lat: 23.9872, lon: 121.6016, official: 'https://www.cwa.gov.tw/', officialName: '中央氣象署 ↗' } },
       { keywords: ['澳門', 'macau', 'macao'], currency: 'MOP', preset: 'hkmo', city: { key: 'mo', label: '🇲🇴澳門', fullLabel: '澳門半島 / 路氹城', lat: 22.1987, lon: 113.5439, official: 'https://www.smg.gov.mo/zh', officialName: '澳門氣象局 ↗' } },
       { keywords: ['香港', 'hong kong', 'hk'], currency: 'HKD', preset: 'hkmo', city: { key: 'hk', label: '🇭🇰香港', fullLabel: '香港九龍 / 維多利亞港', lat: 22.3193, lon: 114.1694, official: 'https://www.hko.gov.hk/tc/index.html', officialName: '香港天文台 ↗' } },
+      { keywords: ['上海', 'shanghai'], currency: 'CNY', preset: 'china', city: { key: 'sha', label: '🇨🇳上海', fullLabel: '中國上海市中心', lat: 31.2304, lon: 121.4737, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['重慶', '重庆', 'chongqing'], currency: 'CNY', preset: 'china', city: { key: 'ckg', label: '🇨🇳重慶', fullLabel: '中國重慶市中心', lat: 29.5630, lon: 106.5516, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['四川', '成都', '九寨溝', 'sichuan', 'chengdu'], currency: 'CNY', preset: 'china', city: { key: 'ctu', label: '🇨🇳成都', fullLabel: '中國四川成都', lat: 30.5728, lon: 104.0668, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['廣州', 'guangzhou'], currency: 'CNY', preset: 'china', city: { key: 'can', label: '🇨🇳廣州', fullLabel: '中國廣東廣州', lat: 23.1291, lon: 113.2644, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['深圳', 'shenzhen'], currency: 'CNY', preset: 'china', city: { key: 'szx', label: '🇨🇳深圳', fullLabel: '中國廣東深圳', lat: 22.5431, lon: 114.0579, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['杭州', '蘇州', 'hangzhou', 'suzhou'], currency: 'CNY', preset: 'china', city: { key: 'hgh', label: '🇨🇳杭州', fullLabel: '中國浙江杭州', lat: 30.2741, lon: 120.1551, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
+      { keywords: ['北京', '中國', '大陸', 'beijing', 'china'], currency: 'CNY', preset: 'china', city: { key: 'pek', label: '🇨🇳北京', fullLabel: '中國北京市中心', lat: 39.9042, lon: 116.4074, official: 'http://www.weather.com.cn/', officialName: '中國天氣網 ↗' } },
       { keywords: ['新加坡', 'singapore'], currency: 'SGD', preset: 'singapore', city: { key: 'sin', label: '🇸🇬新加坡', fullLabel: '新加坡濱海灣 / 烏節路', lat: 1.3521, lon: 103.8198, official: 'https://www.weather.gov.sg/home/', officialName: '新加坡氣象局 ↗' } },
-      { keywords: ['曼谷', '清邁', '泰國', 'bangkok', 'thailand'], currency: 'THB', preset: 'bangkok', city: { key: 'bkk', label: '🇹🇭曼谷', fullLabel: '泰國曼谷市中心', lat: 13.7563, lon: 100.5018, official: 'https://www.tmd.go.th/en/', officialName: '泰國氣象局 ↗' } },
-      { keywords: ['美國', '紐約', '洛杉磯', '舊金山', 'usa', 'new york', 'los angeles'], currency: 'USD', preset: 'london', city: { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約市中心', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' } },
-      { keywords: ['法國', '巴黎', 'france', 'paris'], currency: 'EUR', preset: 'london', city: { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' } },
-      { keywords: ['德國', '柏林', '慕尼黑', 'germany', 'berlin', 'munich'], currency: 'EUR', preset: 'london', city: { key: 'ber', label: '🇩🇪柏林', fullLabel: '德國柏林市中心', lat: 52.5200, lon: 13.4050, official: 'https://www.dwd.de/', officialName: '德國氣象局 ↗' } },
-      { keywords: ['義大利', '羅馬', '米蘭', '威尼斯', 'italy', 'rome', 'milan'], currency: 'EUR', preset: 'london', city: { key: 'rom', label: '🇮🇹羅馬', fullLabel: '義大利羅馬市中心', lat: 41.9028, lon: 12.4964, official: 'https://www.meteoam.it/', officialName: '義大利氣象局 ↗' } },
-      { keywords: ['英國', '倫敦', 'uk', 'london'], currency: 'GBP', preset: 'london', city: { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' } },
-      { keywords: ['澳洲', '雪梨', '墨爾本', 'australia', 'sydney'], currency: 'AUD', preset: 'london', city: { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' } }
+      { keywords: ['曼谷', '清邁', '普吉', '泰國', 'bangkok', 'chiang mai', 'thailand'], currency: 'THB', preset: 'bangkok', city: { key: 'bkk', label: '🇹🇭曼谷', fullLabel: '泰國曼谷市中心', lat: 13.7563, lon: 100.5018, official: 'https://www.tmd.go.th/en/', officialName: '泰國氣象局 ↗' } },
+      { keywords: ['胡志明', 'ho chi minh', 'saigon'], currency: 'VND', preset: 'vietnam', city: { key: 'sgn', label: '🇻🇳胡志明', fullLabel: '越南胡志明市', lat: 10.8231, lon: 106.6297, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
+      { keywords: ['河內', '峴港', '富國島', '越南', 'hanoi', 'da nang', 'vietnam'], currency: 'VND', preset: 'vietnam', city: { key: 'han', label: '🇻🇳河內', fullLabel: '越南河內市', lat: 21.0278, lon: 105.8342, official: 'https://nchmf.gov.vn/', officialName: '越南氣象局 ↗' } },
+      { keywords: ['蘇黎世', '日內瓦', '琉森', '少女峰', '策馬特', '瑞士', 'zurich', 'geneva', 'switzerland'], currency: 'CHF', preset: 'zurich', city: { key: 'zrh', label: '🇨🇭蘇黎世', fullLabel: '瑞士蘇黎世市中心', lat: 47.3769, lon: 8.5417, official: 'https://www.meteoswiss.admin.ch/', officialName: '瑞士氣象局 ↗' } },
+      { keywords: ['布拉格', '庫倫洛夫', '捷克', 'prague', 'czech'], currency: 'CZK', preset: 'prague', city: { key: 'prg', label: '🇨🇿布拉格', fullLabel: '捷克布拉格舊城區', lat: 50.0755, lon: 14.4378, official: 'https://www.chmi.cz/', officialName: '捷克氣象局 ↗' } },
+      { keywords: ['美國', '紐約', '洛杉磯', '舊金山', '西雅圖', '夏威夷', 'usa', 'new york', 'los angeles'], currency: 'USD', preset: 'newyork', city: { key: 'nyc', label: '🇺🇸紐約', fullLabel: '美國紐約市中心', lat: 40.7128, lon: -74.0060, official: 'https://www.weather.gov/', officialName: '美國氣象局 ↗' } },
+      { keywords: ['法國', '巴黎', 'france', 'paris'], currency: 'EUR', preset: 'paris', city: { key: 'par', label: '🇫🇷巴黎', fullLabel: '法國巴黎市中心', lat: 48.8566, lon: 2.3522, official: 'https://meteofrance.com/', officialName: '法國氣象局 ↗' } },
+      { keywords: ['德國', '柏林', '慕尼黑', '法蘭克福', 'germany', 'berlin', 'munich'], currency: 'EUR', preset: 'paris', city: { key: 'ber', label: '🇩🇪柏林', fullLabel: '德國柏林市中心', lat: 52.5200, lon: 13.4050, official: 'https://www.dwd.de/', officialName: '德國氣象局 ↗' } },
+      { keywords: ['義大利', '羅馬', '米蘭', '威尼斯', '佛羅倫斯', 'italy', 'rome', 'milan'], currency: 'EUR', preset: 'paris', city: { key: 'rom', label: '🇮🇹羅馬', fullLabel: '義大利羅馬市中心', lat: 41.9028, lon: 12.4964, official: 'https://www.meteoam.it/', officialName: '義大利氣象局 ↗' } },
+      { keywords: ['西班牙', '巴塞隆納', '馬德里', '荷蘭', '阿姆斯特丹', '奧地利', '維也納', '歐元', 'europe'], currency: 'EUR', preset: 'paris', city: { key: 'ams', label: '🇳🇱阿姆斯特丹', fullLabel: '荷蘭阿姆斯特丹', lat: 52.3676, lon: 4.9041, official: 'https://www.knmi.nl/', officialName: '荷蘭氣象局 ↗' } },
+      { keywords: ['英國', '倫敦', '愛丁堡', 'uk', 'london'], currency: 'GBP', preset: 'london', city: { key: 'lon', label: '🇬🇧倫敦', fullLabel: '英國倫敦市中心', lat: 51.5072, lon: -0.1276, official: 'https://www.metoffice.gov.uk/', officialName: '英國氣象局 ↗' } },
+      { keywords: ['澳洲', '雪梨', '墨爾本', '布里斯本', '黃金海岸', 'australia', 'sydney', 'melbourne'], currency: 'AUD', preset: 'sydney', city: { key: 'syd', label: '🇦🇺雪梨', fullLabel: '澳洲雪梨市中心', lat: -33.8688, lon: 151.2093, official: 'http://www.bom.gov.au/', officialName: '澳洲氣象局 ↗' } },
+      { keywords: ['皇后鎮', '基督城', '蒂卡波', '瓦納卡', '南島', 'queenstown', 'christchurch', 'tekapo'], currency: 'NZD', preset: 'newzealand', city: { key: 'zqn', label: '🇳🇿皇后鎮', fullLabel: '紐西蘭南島皇后鎮', lat: -45.0312, lon: 168.6626, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' } },
+      { keywords: ['奧克蘭', '羅托魯瓦', '威靈頓', '北島', '紐西蘭', '新西蘭', 'auckland', 'rotorua', 'wellington', 'new zealand', 'nz'], currency: 'NZD', preset: 'newzealand', city: { key: 'akl', label: '🇳🇿奧克蘭', fullLabel: '紐西蘭奧克蘭市中心', lat: -36.8485, lon: 174.7633, official: 'https://www.metservice.com/', officialName: '紐西蘭氣象局 ↗' } }
     ];
 
-    function detectDestinationMatches(text) {
-      const hay = String(text || '').toLowerCase();
-      if (!hay.trim()) return [];
-      const matched = [];
+    function detectDestinationMatches(rawText) {
+      const text = String(rawText || '').toLowerCase();
+      if (!text.trim()) return [];
+      const matches = [];
       const seenKeys = new Set();
+      const genericFallbackKeys = new Set(['pek', 'tyo', 'tpe', 'ams', 'nyc', 'syd', 'akl']);
       DESTINATION_RULES.forEach(rule => {
-        if (rule.keywords.some(kw => hay.includes(kw.toLowerCase()))) {
+        if (rule.keywords.some(kw => text.includes(kw.toLowerCase()))) {
           if (!seenKeys.has(rule.city.key)) {
             seenKeys.add(rule.city.key);
-            matched.push(rule);
+            matches.push(rule);
           }
         }
       });
-      return matched;
+      if (matches.length > 1) {
+        const specificOnly = matches.filter(m => !genericFallbackKeys.has(m.city.key));
+        if (specificOnly.length > 0) return specificOnly;
+      }
+      return matches;
+    }
+
+    function getRegionFlagPrefix(regionName) {
+      const r = String(regionName || '').trim();
+      if (!r || r === '全部') return '';
+      if (/^[\u{1F1E6}-\u{1F1FF}]{2}/u.test(r)) return '';
+      const lower = r.toLowerCase();
+      if (lower.includes('香港') || lower.includes('hong kong') || lower === 'hk') return '🇭🇰 ';
+      if (lower.includes('澳門') || lower.includes('macau') || lower.includes('macao')) return '🇲🇴 ';
+      if (['日本', '東京', '大阪', '京都', '北海道', '札幌', '沖繩', '福岡', '橫濱', '鎌倉', '名古屋', '神戶', '奈良', 'tokyo', 'osaka', 'kyoto', 'japan'].some(k => lower.includes(k))) return '🇯🇵 ';
+      if (['韓國', '首爾', '釜山', '濟州', '大邱', '仁川', 'seoul', 'busan', 'korea'].some(k => lower.includes(k))) return '🇰🇷 ';
+      if (['台灣', '臺灣', '台北', '臺北', '台中', '臺中', '台南', '臺南', '高雄', '花蓮', '宜蘭', 'taiwan', 'taipei'].some(k => lower.includes(k))) return '🇹🇼 ';
+      if (['中國', '大陸', '上海', '北京', '四川', '成都', '九寨溝', '廣州', '深圳', '重慶', '重庆', '杭州', '蘇州', 'sichuan', 'chengdu', 'chongqing', 'shanghai', 'beijing', 'china'].some(k => lower.includes(k))) return '🇨🇳 ';
+      if (['泰國', '曼谷', '清邁', '普吉', 'bangkok', 'thailand'].some(k => lower.includes(k))) return '🇹🇭 ';
+      if (['新加坡', 'singapore'].some(k => lower.includes(k))) return '🇸🇬 ';
+      if (['越南', '河內', '胡志明', '峴港', '富國島', 'vietnam', 'hanoi'].some(k => lower.includes(k))) return '🇻🇳 ';
+      if (['瑞士', '蘇黎世', '日內瓦', '琉森', '少女峰', '策馬特', 'zurich', 'switzerland'].some(k => lower.includes(k))) return '🇨🇭 ';
+      if (['捷克', '布拉格', '庫倫洛夫', 'prague', 'czech'].some(k => lower.includes(k))) return '🇨🇿 ';
+      if (['英國', '倫敦', '愛丁堡', 'london', 'uk'].some(k => lower.includes(k))) return '🇬🇧 ';
+      if (['法國', '巴黎', 'paris', 'france'].some(k => lower.includes(k))) return '🇫🇷 ';
+      if (['美國', '紐約', '洛杉磯', '舊金山', '夏威夷', 'usa', 'new york'].some(k => lower.includes(k))) return '🇺🇸 ';
+      if (['澳洲', '雪梨', '墨爾本', 'sydney', 'australia'].some(k => lower.includes(k))) return '🇦🇺 ';
+      if (['紐西蘭', '新西蘭', '奧克蘭', '皇后鎮', '基督城', '威靈頓', '羅托魯瓦', '蒂卡波', '瓦納卡', '南島', '北島', 'new zealand', 'auckland', 'queenstown', 'christchurch', 'nz'].some(k => lower.includes(k))) return '🇳🇿 ';
+      return '';
+    }
+
+    function formatRegionWithFlag(regionName) {
+      const r = String(regionName || '').trim();
+      if (!r || r === '全部') return '全部地區';
+      return `${getRegionFlagPrefix(r)}${r}`;
     }
 
     function resolveTripWeatherCities(trip) {
       if (!trip) return [];
-      const combinedText = `${trip.title || ''} ${(trip.regions || []).join(' ')} ${(trip.daysMeta || []).map(d => d.region).join(' ')}`;
-      const detected = detectDestinationMatches(combinedText);
+      const detected = detectDestinationMatches(`${trip.title || ''} ${(trip.regions || []).join(' ')}`);
       const existingCities = Array.isArray(trip.weatherCities) ? trip.weatherCities : [];
-      const isDefaultTokyoOnly = existingCities.length === 2
-        && existingCities[0]?.key === 'tyo'
-        && existingCities[1]?.key === 'yok'
-        && !/東京|橫濱|日本|tokyo/i.test(combinedText);
-
-      if (isDefaultTokyoOnly) {
-        if (detected.length > 0) {
-          return detected.map(d => deepCloneData(d.city));
-        }
-        return [];
-      }
-
-      if (existingCities.length > 0) {
-        if (detected.length > 1) {
-          const merged = [...existingCities];
-          detected.forEach(d => {
-            if (!merged.some(c => c.key === d.city.key || c.label.includes(d.city.label.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, '')))) {
-              merged.push(deepCloneData(d.city));
-            }
-          });
-          return merged;
-        }
-        return existingCities;
-      }
+      const detectedKeys = new Set(detected.map(m => m.city.key));
 
       if (detected.length > 0) {
-        return detected.map(d => deepCloneData(d.city));
+        const cleanedExisting = existingCities
+          .filter(c => c.isManualAdded || detectedKeys.has(c.key))
+          .map(c => {
+            const matchedRule = detected.find(m => m.city.key === c.key);
+            return matchedRule ? { ...c, label: matchedRule.city.label } : c;
+          });
+        detected.forEach(m => {
+          if (!cleanedExisting.some(c => c.key === m.city.key)) {
+            cleanedExisting.push(deepCloneData(m.city));
+          }
+        });
+        trip.weatherCities = cleanedExisting;
+        trip.weatherPreset = detected[0].preset;
+        const pObj = WEATHER_PRESETS[detected[0].preset];
+        if (pObj) {
+          trip.phrases = deepCloneData(pObj.phrases);
+          trip.translateLang = pObj.translateLang;
+          trip.translateBadge = pObj.translateBadge;
+        }
+        return trip.weatherCities;
       }
-      return [];
+
+      return existingCities;
     }
 
     const MEMBER_ICON_POOL = ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼', '🐨', '🦁', '🐧', '🦄', '✨', '🌙', '🧭', '⭐', '🌸', '🍀'];
@@ -2204,7 +2456,7 @@
       recCategory: '美食',
       recFoodSubFilter: '全部',
       shopFilter: '全部',
-      weatherCity: 'tyo',
+      weatherCity: '',
       weatherCache: {},
       selectedSplitterIds: [],
       editAccSplitterIds: []
@@ -2258,8 +2510,8 @@
 
     function buildBlankTripTemplate(overrides = {}) {
       const tripId = overrides.tripId || overrides.id || generateUniqueId('trip');
-      const presetKey = overrides.weatherPreset || 'tokyo';
-      const presetObj = WEATHER_PRESETS[presetKey] || WEATHER_PRESETS.tokyo;
+      const presetKey = overrides.weatherPreset || 'auto';
+      const presetObj = WEATHER_PRESETS[presetKey] || null;
       const defaultMembers = [
         { memberId: generateUniqueId('mem'), name: '我', icon: '🐰' }
       ];
@@ -2276,10 +2528,10 @@
         currencies: ['JPY', 'USD'],
         rates: { JPY: 0.215, USD: 32.3 },
         weatherPreset: presetKey,
-        weatherCities: deepCloneData(presetObj.cities),
-        phrases: deepCloneData(presetObj.phrases),
-        translateLang: presetObj.translateLang,
-        translateBadge: presetObj.translateBadge,
+        weatherCities: presetObj ? deepCloneData(presetObj.cities) : [],
+        phrases: presetObj ? deepCloneData(presetObj.phrases) : deepCloneData(WEATHER_PRESETS.london.phrases),
+        translateLang: presetObj ? presetObj.translateLang : 'auto',
+        translateBadge: presetObj ? presetObj.translateBadge : '繁中 ⇄ 當地語言',
         includeForeignFee: false,
         splitPeople: 1,
         accFeeIncluded: false,
@@ -2297,7 +2549,7 @@
     function normalizeTripObject(rawTrip) {
       const base = buildBlankTripTemplate({
         tripId: rawTrip?.tripId || rawTrip?.id || generateUniqueId('trip'),
-        weatherPreset: rawTrip?.weatherPreset || 'tokyo'
+        weatherPreset: rawTrip?.weatherPreset || 'auto'
       });
       const src = rawTrip ? deepCloneData(rawTrip) : {};
       const permanentTripId = src.tripId || src.id || base.tripId;
@@ -2368,7 +2620,7 @@
         ? src.daysMeta
         : (startDate && endDate ? generateDaysMetaFromRange(startDate, endDate, safeRegions) : []);
 
-      return {
+      const normalized = {
         ...base,
         ...src,
         tripId: permanentTripId,
@@ -2379,11 +2631,13 @@
         daysMeta,
         flights: Array.isArray(src.flights) ? src.flights : [],
         itinerary: Array.isArray(src.itinerary)
-          ? src.itinerary.map(it => ({ ...it, photo: sanitizePhotoUrl(it.photo) }))
+          ? src.itinerary.map(it => ({ ...it, address: it.address || '', photo: sanitizePhotoUrl(it.photo) }))
           : [],
         recommendations: Array.isArray(src.recommendations)
           ? src.recommendations.map(r => ({
               ...r,
+              address: r.address || '',
+              memo: r.memo || '',
               district: normalizeDistrictLabel(r.district),
               photo: sanitizePhotoUrl(r.photo)
             }))
@@ -2398,6 +2652,8 @@
         memberProfiles: src.memberProfiles || {},
         activeInvites: Array.isArray(src.activeInvites) ? src.activeInvites : []
       };
+      resolveTripWeatherCities(normalized);
+      return normalized;
     }
 
     function hasAnyTrips() {
@@ -2418,22 +2674,23 @@
         trip = appStore.trips[0];
         appStore.activeTripId = trip.tripId || trip.id;
       }
+      resolveTripWeatherCities(trip);
       return trip;
     }
 
     function syncRuntimeStateWithTrip(trip) {
       if (!trip) {
         state.selectedDay = 'overview';
-        state.weatherCity = 'tyo';
+        state.weatherCity = '';
         state.selectedSplitterIds = [];
         return;
       }
+      resolveTripWeatherCities(trip);
       const validDays = (trip.daysMeta || []).map(d => d.date);
       if (state.selectedDay !== 'overview' && !validDays.includes(state.selectedDay)) {
         state.selectedDay = 'overview';
       }
-      const resolvedCities = resolveTripWeatherCities(trip);
-      const validCities = resolvedCities.map(c => c.key);
+      const validCities = (trip.weatherCities || []).map(c => c.key);
       if (!validCities.includes(state.weatherCity)) {
         state.weatherCity = validCities[0] || '';
       }
@@ -2875,27 +3132,9 @@
       if (picker && valid) picker.value = valid;
     }
 
-    function onWeatherPresetSelect() {
-      const key = document.getElementById('trip-form-weather-preset').value;
-      const box = document.getElementById('trip-custom-coords-box');
-      if (!box) return;
-      if (key === 'custom') {
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-        const p = WEATHER_PRESETS[key];
-        if (p && p.cities[0]) {
-          document.getElementById('trip-form-wname').value = p.cities[0].label;
-          document.getElementById('trip-form-wlat').value = p.cities[0].lat;
-          document.getElementById('trip-form-wlon').value = p.cities[0].lon;
-        }
-      }
-    }
-
     function resetTripCreatorForm() {
       window.__manualCurr1Selected = false;
       window.__manualCurr2Selected = false;
-      window.__manualWeatherSelected = false;
       document.getElementById('trip-form-id').value = '';
       document.getElementById('trip-form-heading').textContent = '✨ 建立全新旅遊計畫';
       document.getElementById('trip-form-submit-btn').textContent = '+ 建立並切換至此旅程';
@@ -2903,23 +3142,85 @@
       document.getElementById('trip-form-title').value = '';
       document.getElementById('trip-form-start').value = '';
       document.getElementById('trip-form-end').value = '';
+      updateTripDateMask('trip-form-start');
+      updateTripDateMask('trip-form-end');
       document.getElementById('trip-form-members').value = '我、旅伴A';
       document.getElementById('trip-form-regions').value = '';
       document.getElementById('trip-form-curr1').value = 'JPY';
       document.getElementById('trip-form-curr2').value = 'USD';
-      document.getElementById('trip-form-weather-preset').value = 'tokyo';
       document.getElementById('trip-form-theme').value = 'wanderia';
       document.getElementById('trip-form-hex1').value = '#6D5BBA';
       document.getElementById('trip-form-hex1-picker').value = '#6D5BBA';
       document.getElementById('trip-form-hex2').value = '#C8963E';
       document.getElementById('trip-form-hex2-picker').value = '#C8963E';
       onTripThemePresetChange();
-      onWeatherPresetSelect();
+    }
+
+    function updateTripDateMask(inputId) {
+      const inp = document.getElementById(inputId);
+      const maskEl = document.getElementById(`${inputId}-mask`);
+      if (!inp || !maskEl) return;
+      const template = 'YYYY/MM/DD';
+      const val = String(inp.value || '');
+      if (!val) {
+        maskEl.innerHTML = `<span class="text-gray-300">${template}</span>`;
+        return;
+      }
+      const typedPart = escapeHtml(val);
+      const remainPart = escapeHtml(template.slice(val.length));
+      maskEl.innerHTML = `<span class="text-transparent">${typedPart}</span><span class="text-gray-300">${remainPart}</span>`;
+    }
+
+    function formatTripDateInput(el) {
+      if (!el) return;
+      const digits = String(el.value || '').replace(/\D/g, '').slice(0, 8);
+      if (digits.length <= 4) {
+        el.value = digits;
+        updateTripDateMask(el.id);
+        return;
+      }
+      const yyyy = digits.slice(0, 4);
+      let mm = digits.slice(4, 6);
+      if (mm.length === 2) {
+        const mNum = parseInt(mm, 10);
+        if (mNum === 0) mm = '01';
+        else if (mNum > 12) mm = '12';
+      }
+      if (digits.length <= 6) {
+        el.value = `${yyyy}/${mm}`;
+        updateTripDateMask(el.id);
+        return;
+      }
+      let dd = digits.slice(6, 8);
+      if (dd.length === 2) {
+        const yNum = parseInt(yyyy, 10);
+        const mNum = parseInt(mm, 10) || 1;
+        const maxDay = new Date(yNum, mNum, 0).getDate();
+        const dNum = parseInt(dd, 10);
+        if (dNum === 0) dd = '01';
+        else if (dNum > maxDay) dd = String(maxDay).padStart(2, '0');
+      }
+      el.value = `${yyyy}/${mm}/${dd}`;
+      updateTripDateMask(el.id);
+    }
+
+    function finalizeTripDateInput(el) {
+      if (!el) return;
+      if (!el.value.trim()) {
+        updateTripDateMask(el.id);
+        return;
+      }
+      formatTripDateInput(el);
+      const iso = parseFormattedTripDateToIso(el.value);
+      if (iso) {
+        el.value = iso.replace(/-/g, '/');
+      }
+      updateTripDateMask(el.id);
     }
 
     function onTripDestinationInput() {
       const editId = document.getElementById('trip-form-id')?.value;
-      if (editId) return; // Never overwrite manually configured currency on existing trips
+      if (editId) return;
       const titleVal = document.getElementById('trip-form-title')?.value || '';
       const regionsVal = document.getElementById('trip-form-regions')?.value || '';
       const matches = detectDestinationMatches(`${titleVal} ${regionsVal}`);
@@ -2927,7 +3228,6 @@
       const primaryMatch = matches[0];
       const curr1Sel = document.getElementById('trip-form-curr1');
       const curr2Sel = document.getElementById('trip-form-curr2');
-      const weatherSel = document.getElementById('trip-form-weather-preset');
       if (curr1Sel && !window.__manualCurr1Selected && CURRENCY_CATALOG[primaryMatch.currency]) {
         curr1Sel.value = primaryMatch.currency;
       }
@@ -2937,10 +3237,6 @@
           curr2Sel.value = secondCurr;
         }
       }
-      if (weatherSel && !window.__manualWeatherSelected && WEATHER_PRESETS[primaryMatch.preset]) {
-        weatherSel.value = primaryMatch.preset;
-        onWeatherPresetSelect();
-      }
     }
 
     function editExistingTrip(tripId) {
@@ -2948,19 +3244,19 @@
       if (!t) return;
       window.__manualCurr1Selected = true;
       window.__manualCurr2Selected = true;
-      window.__manualWeatherSelected = true;
       document.getElementById('trip-form-id').value = t.tripId;
       document.getElementById('trip-form-heading').textContent = `⚙️ 編輯旅程設定：${t.title}`;
       document.getElementById('trip-form-submit-btn').textContent = '儲存旅程設定';
       document.getElementById('trip-form-cancel-edit').classList.remove('hidden');
       document.getElementById('trip-form-title').value = t.title || '';
-      document.getElementById('trip-form-start').value = t.startDate || '';
-      document.getElementById('trip-form-end').value = t.endDate || '';
+      document.getElementById('trip-form-start').value = (t.startDate || '').replace(/-/g, '/');
+      document.getElementById('trip-form-end').value = (t.endDate || '').replace(/-/g, '/');
+      updateTripDateMask('trip-form-start');
+      updateTripDateMask('trip-form-end');
       document.getElementById('trip-form-members').value = (t.members || []).map(m => m.name).join('、');
       document.getElementById('trip-form-regions').value = (t.regions || []).join('、');
       document.getElementById('trip-form-curr1').value = (t.currencies && t.currencies[0]) || 'JPY';
       document.getElementById('trip-form-curr2').value = (t.currencies && t.currencies[1]) || 'USD';
-      document.getElementById('trip-form-weather-preset').value = t.weatherPreset || 'custom';
       document.getElementById('trip-form-theme').value = t.theme || 'wanderia';
       const pHex = (t.customColors && t.customColors.primary) || (THEME_PRESETS[t.theme]?.primary) || '#6D5BBA';
       const aHex = (t.customColors && t.customColors.accent) || (THEME_PRESETS[t.theme]?.accent) || '#C8963E';
@@ -2969,10 +3265,67 @@
       document.getElementById('trip-form-hex2').value = aHex;
       document.getElementById('trip-form-hex2-picker').value = aHex;
       onTripThemePresetChange();
-      if (t.weatherCities && t.weatherCities[0]) {
-        document.getElementById('trip-form-wname').value = t.weatherCities[0].label;
-        document.getElementById('trip-form-wlat').value = t.weatherCities[0].lat;
-        document.getElementById('trip-form-wlon').value = t.weatherCities[0].lon;
+    }
+
+    function parseFormattedTripDateToIso(rawVal) {
+      const m = String(rawVal || '').trim().match(/^(\d{4})[\/\-](\d{2})[\/\-](\d{2})$/);
+      if (!m) return null;
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const d = parseInt(m[3], 10);
+      if (y < 1900 || y > 2100 || mo < 1 || mo > 12) return null;
+      const maxDay = new Date(y, mo, 0).getDate();
+      if (d < 1 || d > maxDay) return null;
+      return `${m[1]}-${m[2]}-${m[3]}`;
+    }
+
+    function openNativeTripDatePicker(targetInputId) {
+      const picker = document.getElementById(`${targetInputId}-picker`);
+      const textInp = document.getElementById(targetInputId);
+      if (!picker) return;
+      const curIso = parseFormattedTripDateToIso(textInp?.value);
+      if (curIso) picker.value = curIso;
+      if (typeof picker.showPicker === 'function') {
+        try { picker.showPicker(); return; } catch (e) {}
+      }
+      picker.click();
+    }
+
+    function syncDateFromNativePicker(targetInputId, isoVal) {
+      const textInp = document.getElementById(targetInputId);
+      if (textInp && isoVal) {
+        textInp.value = isoVal.replace(/-/g, '/');
+        updateTripDateMask(targetInputId);
+      }
+    }
+
+    async function geocodeCityNameToWeatherCity(cityQuery) {
+      const cleanName = String(cityQuery || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim();
+      if (!cleanName) return null;
+      const localMatches = detectDestinationMatches(cleanName);
+      if (localMatches.length > 0) {
+        return deepCloneData(localMatches[0].city);
+      }
+      try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanName)}&count=1&language=zh&format=json`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const hit = data?.results?.[0];
+        if (!hit || typeof hit.latitude !== 'number' || typeof hit.longitude !== 'number') return null;
+        const displayLabel = hit.name || cleanName;
+        const countryLabel = hit.country ? `${hit.country} ${displayLabel}` : displayLabel;
+        return {
+          key: `geo_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          label: `📍${displayLabel}`,
+          fullLabel: countryLabel,
+          lat: hit.latitude,
+          lon: hit.longitude,
+          official: 'https://www.accuweather.com/',
+          officialName: '詳細氣象 ↗'
+        };
+      } catch (e) {
+        return null;
       }
     }
 
@@ -2996,55 +3349,50 @@
       });
     }
 
-    function saveTripForm(e) {
+    async function saveTripForm(e) {
       e.preventDefault();
       const editId = document.getElementById('trip-form-id').value;
       const title = document.getElementById('trip-form-title').value.trim();
-      const startDate = document.getElementById('trip-form-start').value;
-      const endDate = document.getElementById('trip-form-end').value;
+      const startRaw = document.getElementById('trip-form-start').value;
+      const endRaw = document.getElementById('trip-form-end').value;
+      const startDate = parseFormattedTripDateToIso(startRaw);
+      const endDate = parseFormattedTripDateToIso(endRaw);
       const membersRaw = document.getElementById('trip-form-members').value.trim();
       const regionsRaw = document.getElementById('trip-form-regions').value.trim();
       const curr1 = document.getElementById('trip-form-curr1').value;
       const curr2 = document.getElementById('trip-form-curr2').value;
-      const wPresetKey = document.getElementById('trip-form-weather-preset').value;
       const theme = document.getElementById('trip-form-theme').value;
       const hex1 = normalizeHexCode(document.getElementById('trip-form-hex1').value) || '#6D5BBA';
       const hex2 = normalizeHexCode(document.getElementById('trip-form-hex2').value) || '#C8963E';
       const customColors = theme === 'custom' ? { primary: hex1, accent: hex2 } : null;
-      const wName = document.getElementById('trip-form-wname').value.trim();
-      const wLat = parseFloat(document.getElementById('trip-form-wlat').value);
-      const wLon = parseFloat(document.getElementById('trip-form-wlon').value);
 
-      if (!title || !startDate || !endDate) return;
+      if (!title) return;
+      if (!startDate || !endDate) {
+        showToast('請輸入完整 8 碼日期，格式為 YYYY/MM/DD（例如 2026/12/12）', true);
+        return;
+      }
+      if (endDate < startDate) {
+        showToast('回程日期不可早於出發日期', true);
+        return;
+      }
       const regions = regionsRaw.split(/\s*[、,，/／]\s*/).map(s => s.trim()).filter(Boolean);
       const safeRegions = regions.length ? regions : ['市區'];
       const currencies = curr1 === curr2 ? [curr1] : [curr1, curr2];
       const detectedMatches = detectDestinationMatches(`${title} ${safeRegions.join(' ')}`);
 
-      const presetObj = WEATHER_PRESETS[wPresetKey];
       let weatherCities = [];
-      if (wPresetKey === 'custom' && !isNaN(wLat) && !isNaN(wLon) && wName) {
-        weatherCities = [{
-          key: 'c1',
-          label: wName,
-          fullLabel: wName,
-          lat: wLat,
-          lon: wLon,
-          official: 'https://www.accuweather.com/',
-          officialName: '詳細氣象 ↗'
-        }];
-      } else if (detectedMatches.length > 0) {
+      if (detectedMatches.length > 0) {
         weatherCities = detectedMatches.map(m => deepCloneData(m.city));
-      } else if (presetObj) {
-        weatherCities = deepCloneData(presetObj.cities);
+      } else {
+        for (const candidate of [...safeRegions, title]) {
+          const geoCity = await geocodeCityNameToWeatherCity(candidate);
+          if (geoCity && !weatherCities.some(c => c.key === geoCity.key)) {
+            weatherCities.push(geoCity);
+          }
+        }
       }
-
-      if (!isNaN(wLat) && !isNaN(wLon) && wName && weatherCities.length > 0 && wPresetKey === 'custom') {
-        weatherCities[0].label = wName;
-        weatherCities[0].fullLabel = wName;
-        weatherCities[0].lat = wLat;
-        weatherCities[0].lon = wLon;
-      }
+      const resolvedPresetKey = detectedMatches[0]?.preset || 'auto';
+      const presetObj = WEATHER_PRESETS[resolvedPresetKey] || null;
 
       if (editId) {
         const existing = findTripById(editId);
@@ -3058,8 +3406,9 @@
         existing.currencies = currencies;
         existing.theme = theme;
         existing.customColors = customColors;
-        existing.weatherPreset = wPresetKey;
-        existing.weatherCities = weatherCities;
+        existing.weatherPreset = resolvedPresetKey;
+        const manualCities = (existing.weatherCities || []).filter(c => c.isManualAdded && !weatherCities.some(w => w.key === c.key));
+        existing.weatherCities = [...weatherCities, ...manualCities];
         if (presetObj) {
           existing.phrases = deepCloneData(presetObj.phrases);
           existing.translateLang = presetObj.translateLang;
@@ -3093,7 +3442,7 @@
       const newTripId = generateUniqueId('trip');
       const newTrip = buildBlankTripTemplate({
         tripId: newTripId,
-        weatherPreset: wPresetKey
+        weatherPreset: resolvedPresetKey
       });
       newTrip.title = title;
       newTrip.startDate = startDate;
@@ -3271,11 +3620,36 @@
       showToast('已恢復內建預設 Firebase 專案 (wanderia-a1b45)');
     }
 
+    function getGoogleMapsApiKey() {
+      try {
+        return localStorage.getItem(GMAPS_API_KEY_STORAGE_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveGoogleMapsApiKey() {
+      const inp = document.getElementById('gmaps-api-key-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      try {
+        if (val) {
+          localStorage.setItem(GMAPS_API_KEY_STORAGE_KEY, val);
+          showToast('已儲存 Google Maps Places API Key！');
+        } else {
+          localStorage.removeItem(GMAPS_API_KEY_STORAGE_KEY);
+          showToast('已清除 Google Maps API Key');
+        }
+      } catch (e) {}
+    }
+
     async function initFirebaseEngine() {
       const sdk = window.__FirebaseSDK;
       const cfg = getStoredFirebaseConfig();
       const ta = document.getElementById('firebase-config-textarea');
       if (ta && cfg) ta.value = JSON.stringify(cfg, null, 2);
+      const gmInp = document.getElementById('gmaps-api-key-input');
+      if (gmInp) gmInp.value = getGoogleMapsApiKey();
 
       if (!sdk || !cfg) {
         cloudState.enabled = false;
@@ -3519,79 +3893,6 @@
           showToast('雲端同步發生錯誤，請檢查網路或 Firestore 權限規則', true);
         }
       );
-    }
-
-    function mergeArrayById(remoteArr, localArr) {
-      const rList = Array.isArray(remoteArr) ? remoteArr : [];
-      const lList = Array.isArray(localArr) ? localArr : [];
-      const mergedMap = new Map();
-      rList.forEach(item => {
-        if (item && item.id) mergedMap.set(item.id, item);
-      });
-      lList.forEach(item => {
-        if (item && item.id) mergedMap.set(item.id, item);
-      });
-      return Array.from(mergedMap.values());
-    }
-
-    async function pushTripUpdateToFirestore(trip, changedFields = null) {
-      const sdk = window.__FirebaseSDK;
-      if (!sdk || !cloudState.db || !cloudState.user || !trip) return;
-      const tripId = trip.tripId || trip.id;
-      const tripRef = sdk.doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'wanderia_trips', tripId);
-
-      updateSyncStatusUI('syncing', '🔄 同步中...');
-      try {
-        const cleanTrip = normalizeTripObject(trip);
-        const now = Date.now();
-        const actorUid = cloudState.user.uid;
-        const mergeableListFields = new Set(['itinerary', 'recommendations', 'shopping', 'accExpenses', 'flights']);
-
-        if (changedFields && Array.isArray(changedFields) && changedFields.length > 0) {
-          const remoteCached = cloudState.remoteTripsMap.get(tripId);
-          const patch = {
-            updatedAt: now,
-            updatedBy: actorUid
-          };
-          changedFields.forEach(field => {
-            if (!Object.prototype.hasOwnProperty.call(cleanTrip, field)) return;
-            if (mergeableListFields.has(field) && remoteCached && Array.isArray(remoteCached[field])) {
-              patch[field] = mergeArrayById(remoteCached[field], cleanTrip[field]);
-            } else {
-              patch[field] = cleanTrip[field];
-            }
-          });
-          await sdk.updateDoc(tripRef, patch);
-          cloudState.lastLoadedTimestamps.set(tripId, now);
-        } else {
-          const payload = {
-            ...cleanTrip,
-            isCloudTrip: true,
-            ownerId: trip.ownerId || actorUid,
-            memberUids: Array.isArray(trip.memberUids) && trip.memberUids.includes(actorUid)
-              ? trip.memberUids
-              : [...new Set([...(trip.memberUids || []), actorUid])],
-            roles: trip.roles || { [actorUid]: 'owner' },
-            memberProfiles: {
-              ...(trip.memberProfiles || {}),
-              [actorUid]: {
-                uid: actorUid,
-                name: cloudState.user.displayName || cloudState.user.email || (cloudState.user.isAnonymous ? '訪客旅伴' : '旅伴'),
-                email: cloudState.user.email || ''
-              }
-            },
-            updatedAt: now,
-            updatedBy: actorUid
-          };
-          await sdk.setDoc(tripRef, payload, { merge: true });
-          cloudState.lastLoadedTimestamps.set(tripId, now);
-        }
-        updateSyncStatusUI(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? '☁️ 已同步' : '📴 離線快取中');
-      } catch (err) {
-        console.error('pushTripUpdateToFirestore error:', err);
-        updateSyncStatusUI('error', '⚠️ 同步失敗');
-        showToast(`⚠️ 雲端儲存失敗 (${err?.code || '權限或網路錯誤'})，請確認網路或再試一次`, true);
-      }
     }
 
     function generateCryptographicInviteToken() {
@@ -5228,7 +5529,7 @@
         const firstD = days[0]?.date || '';
         const lastD = days[days.length - 1]?.date || '';
         headingEl.textContent = days.length ? `${firstD} – ${lastD} ${days.length}日行程總覽` : '行程總覽';
-        subEl.textContent = '一覽每日區域規劃、航班與已排定細節（點擊進入單日編輯）';
+        subEl.textContent = '一覽每日區域規劃、航班與已排定細節（點擊 Detail 進入單日編輯）';
         flightSlot.innerHTML = '';
 
         listEl.innerHTML = days.map(d => {
@@ -5268,7 +5569,7 @@
                   <span class="text-xs font-extrabold text-gray-500 truncate">${escapeHtml(d.region)}</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="selectDay('${safeDate}')" class="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[11px] font-extrabold transition whitespace-nowrap">
+                  <button type="button" onclick="selectDay('${safeDate}')" class="px-2.5 py-1 rounded-xl bg-purple-50 text-[#6D5BBA] text-[11px] font-extrabold transition">
                     Detail →
                   </button>
                 </div>
@@ -5330,7 +5631,8 @@
         const safeNote = escapeHtml(item.note);
         const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
         const isHotel = item.type === 'hotel';
-        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address || item.title)}`;
+        const fallbackQuery = [trip.regions?.[0], item.title].filter(Boolean).join(' ');
+        const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address || fallbackQuery)}`;
 
         return `
           <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${isHotel ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-stone-200/80'}">
@@ -5395,9 +5697,10 @@
       const trip = getCurrentTrip();
       const item = (trip.itinerary || []).find(i => i.id === id);
       if (!item) return;
-      const q = encodeURIComponent(item.address || item.title);
+      const searchTarget = item.address || [trip.regions?.[0], item.title].filter(Boolean).join(' ');
+      const q = encodeURIComponent(searchTarget);
       document.getElementById('itin-map-title').textContent = `🗺️ ${item.title}`;
-      document.getElementById('itin-map-addr').textContent = item.address || item.title;
+      document.getElementById('itin-map-addr').textContent = searchTarget;
       document.getElementById('itin-map-iframe').src = `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
       document.getElementById('itin-map-gmap').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
       document.getElementById('itin-map-drawer').classList.remove('hidden');
@@ -5648,7 +5951,7 @@
     }
 
     // =========================================================================
-    // 11. TAB 2: RECOMMENDATIONS (推薦清單)
+    // 11. TAB 2: RECOMMENDATIONS (推薦清單 + JSON 批次匯入 + 地址自動查詢)
     // =========================================================================
     function setRecRegion(region) {
       state.recRegion = region;
@@ -5675,7 +5978,7 @@
       const dynamicRegions = ['全部', ...(trip.regions || ['市區'])];
       document.getElementById('rec-region-tabs').innerHTML = dynamicRegions.map(r => {
         const active = state.recRegion === r;
-        const label = r === '全部' ? '全部地區' : r;
+        const label = formatRegionWithFlag(r);
         return `
           <button type="button" onclick="setRecRegion('${escapeJsAttr(r)}')"
             class="py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap flex-1 transition ${active ? 'bg-[#6D5BBA] text-white shadow-2xs' : 'text-gray-600 hover:text-gray-900'}">
@@ -5744,24 +6047,29 @@
         listEl.innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-stone-300 text-xs text-gray-400 space-y-2">
             <div>此篩選條件下目前沒有推薦項目</div>
-            <button type="button" onclick="openRecModal()" class="px-3.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-xs font-bold">+ 新增推薦地點</button>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" onclick="openRecBatchImportModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 text-xs font-extrabold">📥 匯入</button>
+              <button type="button" onclick="openRecModal()" class="px-3.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-xs font-bold">+ 推薦</button>
+            </div>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = items.map((item, idx) => {
+      listEl.innerHTML = items.map((item) => {
         const safeId = escapeJsAttr(item.id);
         const safeName = escapeHtml(item.name);
         const safeAddr = escapeHtml(item.address);
         const safeDist = escapeHtml(item.district || '');
         const safeNote = escapeHtml(item.note || '');
+        const safeMemo = escapeHtml(item.memo || '');
         const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
         const isSelected = !!item.selected;
         const borderClass = isSelected
-          ? 'border-amber-400 ring-2 ring-amber-200/70 bg-amber-50/20'
+          ? 'border-amber-400 ring-2 ring-amber-200/70 bg-amber-50/15'
           : 'border-stone-200/80 bg-white';
-        const regionBadge = `<span class="px-1.5 py-0.5 rounded-md bg-purple-50 text-[#6D5BBA] border border-purple-200 text-[10px] font-black whitespace-nowrap shrink-0">${escapeHtml(item.region || '')}</span>`;
+        const regionLabel = formatRegionWithFlag(item.region || '');
+        const regionBadge = `<span class="px-2 py-0.5 rounded-full bg-[#6D5BBA] text-white text-[10px] font-black whitespace-nowrap shrink-0">${escapeHtml(regionLabel)}</span>`;
 
         return `
           <div data-rec-id="${escapeHtml(item.id)}" class="draggable-item rounded-2xl overflow-hidden shadow-sm border transition ${borderClass}">
@@ -5773,55 +6081,54 @@
                 </button>
               </div>
             ` : ''}
-            <div class="p-3">
-              <div class="flex items-center justify-between gap-1.5 mb-2">
-                <div class="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-                  <span class="drag-handle px-1.5 py-0.5 rounded-md bg-stone-800 text-white text-[10px] font-black whitespace-nowrap shrink-0" title="長按拖拉調整順序">⠿#${idx + 1}</span>
+            <div class="p-3.5">
+              <!-- Top Tag & Action Row (Classic Screenshot Layout without #index) -->
+              <div class="flex items-start justify-between gap-1.5 mb-2">
+                <div class="flex items-center gap-1 flex-wrap min-w-0 flex-1">
                   ${regionBadge}
-                  ${safeDist ? `<span class="px-1.5 py-0.5 rounded-md bg-stone-100 text-gray-700 text-[10px] font-extrabold whitespace-nowrap shrink-0">${safeDist}</span>` : ''}
-                  ${item.subType && item.category === '美食' ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold whitespace-nowrap shrink-0">${escapeHtml(item.subType)}</span>` : ''}
+                  ${item.subType && item.category === '美食' ? `<span class="px-2 py-0.5 rounded-full bg-purple-50 text-[#6D5BBA] border border-purple-200 text-[10px] font-extrabold whitespace-nowrap">${escapeHtml(item.subType)}</span>` : ''}
+                  ${safeDist ? `<span class="px-2 py-0.5 rounded-full bg-stone-100 text-gray-800 border border-stone-200/80 text-[10px] font-extrabold whitespace-nowrap">🚇 ${safeDist}</span>` : ''}
                 </div>
 
-                <button type="button" onclick="toggleRecSelected('${safeId}')"
-                  class="px-2 py-0.5 rounded-xl text-[10px] font-extrabold border transition shrink-0 whitespace-nowrap ${isSelected ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs' : 'bg-stone-50 text-gray-600 border-gray-200 hover:border-amber-400'}">
-                  ${isSelected ? '★已納入' : '☆納入'}
-                </button>
-              </div>
-
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-[13px] font-black text-gray-900 leading-snug">${safeName}</h3>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openRecModal('${safeId}')" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-600 whitespace-nowrap">編輯</button>
+                  <button type="button" onclick="toggleRecSelected('${safeId}')"
+                    class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border transition whitespace-nowrap ${isSelected ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-2xs' : 'bg-stone-50 text-gray-600 border-gray-200 hover:border-amber-400'}">
+                    ${isSelected ? '★ 已納入' : '☆ 納入'}
+                  </button>
+                  <button type="button" onclick="openRecModal('${safeId}')" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[10px] font-bold text-gray-700 whitespace-nowrap">編輯</button>
                   <button type="button" onclick="deleteRecItem('${safeId}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-[10px] font-bold text-[#A8102A] whitespace-nowrap">刪除</button>
                 </div>
               </div>
 
-              ${safeAddr ? `
-                <div class="text-[11px] text-gray-500 mt-1 flex items-start gap-1">
-                  <span class="shrink-0">📍</span>
-                  <span class="break-all">${safeAddr}</span>
-                </div>
-              ` : `
-                <div class="text-[10px] text-gray-400 mt-1 flex items-center gap-1">
-                  <span class="shrink-0">🗺️</span>
-                  <span>將以「${escapeHtml([item.region, item.district, item.name].filter(Boolean).join(' '))}」搜尋地圖</span>
-                </div>
-              `}
-
+              <!-- Title & Unboxed Highlight Text -->
+              <h3 class="text-[15px] font-black text-gray-900 leading-snug">${safeName}</h3>
               ${safeNote ? `
-                <div class="mt-2 text-[11px] text-gray-700 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200/60 leading-relaxed">
-                  ${safeNote}
+                <p class="mt-1 text-xs text-gray-600 leading-relaxed">${safeNote}</p>
+              ` : ''}
+
+              ${safeMemo ? `
+                <div class="mt-1.5 text-[11px] text-amber-900 bg-amber-50/80 px-2.5 py-1 rounded-xl border border-amber-200/70 leading-relaxed">
+                  📝 ${safeMemo}
                 </div>
               ` : ''}
 
-              <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t border-gray-100">
-                <button type="button" onclick="openRecMap('${safeId}')" class="py-1.5 px-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] text-[10px] font-extrabold whitespace-nowrap transition">
+              <!-- Soft Rounded Address Pill (only shown when address exists) -->
+              ${safeAddr ? `
+                <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-stone-100/90 text-[11px] text-gray-700 flex items-center gap-1.5">
+                  <span class="shrink-0">📍</span>
+                  <span class="truncate font-medium">${safeAddr}</span>
+                </div>
+              ` : ''}
+
+              <!-- Bottom 3 Soft Action Buttons -->
+              <div class="grid grid-cols-3 gap-1.5 mt-3">
+                <button type="button" onclick="openRecMap('${safeId}')" class="py-2 px-1 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-gray-800 text-[11px] font-extrabold whitespace-nowrap transition">
                   🗺️ 看地圖
                 </button>
-                <button type="button" onclick="openScheduleModal('${safeId}')" class="py-1.5 px-1 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[10px] font-extrabold whitespace-nowrap transition">
+                <button type="button" onclick="openScheduleModal('${safeId}')" class="py-2 px-1 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[11px] font-extrabold whitespace-nowrap shadow-2xs transition">
                   📅 排入行程
                 </button>
-                <button type="button" onclick="addRecToShopping('${safeId}')" class="py-1.5 px-1 rounded-xl bg-[#C8963E] hover:bg-[#9A7026] text-white text-[10px] font-extrabold whitespace-nowrap transition">
+                <button type="button" onclick="addRecToShopping('${safeId}')" class="py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[#9A7026] text-[11px] font-extrabold whitespace-nowrap transition">
                   🛍️ 加購物單
                 </button>
               </div>
@@ -5860,27 +6167,15 @@
       }
     }
 
-    function getRecommendationMapQuery(item) {
-      if (!item) return '';
-      const addr = String(item.address || '').trim();
-      if (addr) return addr;
-      const trip = getCurrentTrip();
-      const parts = [
-        item.region || (trip.regions && trip.regions[0]) || '',
-        item.district || '',
-        item.name || ''
-      ].map(s => String(s).trim()).filter(Boolean);
-      return [...new Set(parts)].join(' ') || item.name || '';
-    }
-
     function openRecMap(id) {
       const trip = getCurrentTrip();
       const item = (trip.recommendations || []).find(i => i.id === id);
       if (!item) return;
-      const searchText = getRecommendationMapQuery(item);
-      const q = encodeURIComponent(searchText);
+      const fallbackQuery = [item.region, item.district, item.name].filter(Boolean).join(' ');
+      const searchTarget = item.address || fallbackQuery;
+      const q = encodeURIComponent(searchTarget);
       document.getElementById('rec-map-title').textContent = `🗺️ ${item.name}`;
-      document.getElementById('rec-map-addr').textContent = item.address ? item.address : `搜尋關鍵字：${searchText}`;
+      document.getElementById('rec-map-addr').textContent = searchTarget;
       document.getElementById('rec-map-iframe').src = `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
       document.getElementById('rec-map-gmap').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
       document.getElementById('rec-map-drawer').classList.remove('hidden');
@@ -5891,6 +6186,60 @@
       const iframe = document.getElementById('rec-map-iframe');
       if (drawer) drawer.classList.add('hidden');
       if (iframe) iframe.src = '';
+    }
+
+    async function lookupRecAddressWithGoogleMaps() {
+      const region = document.getElementById('rec-form-region')?.value || '';
+      const district = document.getElementById('rec-form-district')?.value.trim() || '';
+      const name = document.getElementById('rec-form-name')?.value.trim() || '';
+      const addrInput = document.getElementById('rec-form-address');
+      const btn = document.getElementById('rec-lookup-addr-btn');
+      if (!name) {
+        showToast('請先輸入景點或餐廳名稱再查詢地址', true);
+        return;
+      }
+      const queryText = [region, district, name].filter(Boolean).join(' ');
+      const apiKey = getGoogleMapsApiKey();
+      if (btn) btn.textContent = '⏳ 查詢中...';
+
+      try {
+        if (apiKey) {
+          const resp = await fetch('https://places.googleapis.com/v1/places:searchText', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': apiKey,
+              'X-Goog-FieldMask': 'places.formattedAddress,places.displayName'
+            },
+            body: JSON.stringify({ textQuery: queryText, languageCode: 'zh-TW' })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const foundAddr = data?.places?.[0]?.formattedAddress;
+            if (foundAddr && addrInput) {
+              addrInput.value = foundAddr;
+              showToast('✅ 已透過 Google Maps 帶入地址！');
+              return;
+            }
+          }
+        }
+
+        const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=zh-TW&q=${encodeURIComponent(queryText)}`;
+        const osmRes = await fetch(osmUrl);
+        if (osmRes.ok) {
+          const osmData = await osmRes.json();
+          if (Array.isArray(osmData) && osmData[0]?.display_name && addrInput) {
+            addrInput.value = osmData[0].display_name;
+            showToast('✅ 已自動帶入查詢地址！');
+            return;
+          }
+        }
+        showToast('查無精確門牌地址，可留空直接儲存（看地圖會自動以名稱搜尋）', true);
+      } catch (e) {
+        showToast('目前無法連線查詢地址，留空亦可正常儲存', true);
+      } finally {
+        if (btn) btn.innerHTML = '<span>🔍 依名稱自動查詢地址</span>';
+      }
     }
 
     function openRecModal(editId = null) {
@@ -5907,6 +6256,7 @@
       const addrInput = document.getElementById('rec-form-address');
       const photoInput = document.getElementById('rec-form-photo');
       const noteInput = document.getElementById('rec-form-note');
+      const memoInput = document.getElementById('rec-form-memo');
 
       regInput.innerHTML = (trip.regions || ['市區']).map(r =>
         `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`
@@ -5926,6 +6276,7 @@
         addrInput.value = item.address || '';
         photoInput.value = item.photo || '';
         noteInput.value = item.note || '';
+        if (memoInput) memoInput.value = item.memo || '';
       } else {
         titleEl.textContent = '新增推薦項目';
         idInput.value = '';
@@ -5938,6 +6289,7 @@
         addrInput.value = '';
         photoInput.value = '';
         noteInput.value = '';
+        if (memoInput) memoInput.value = '';
       }
       previewFormPhoto('rec');
       modal.classList.remove('hidden');
@@ -5963,12 +6315,13 @@
       const address = document.getElementById('rec-form-address').value.trim();
       const photo = sanitizePhotoUrl(document.getElementById('rec-form-photo').value);
       const note = document.getElementById('rec-form-note').value.trim();
+      const memo = (document.getElementById('rec-form-memo')?.value || '').trim();
       if (!name) return;
 
       if (id) {
         const idx = trip.recommendations.findIndex(i => i.id === id);
         if (idx !== -1) {
-          trip.recommendations[idx] = { ...trip.recommendations[idx], region, category, subType, selected, district, name, address, photo, note };
+          trip.recommendations[idx] = { ...trip.recommendations[idx], region, category, subType, selected, district, name, address, photo, note, memo };
         }
       } else {
         trip.recommendations.unshift({
@@ -5981,7 +6334,8 @@
           name,
           address,
           photo,
-          note
+          note,
+          memo
         });
       }
       if (saveState(['recommendations'])) {
@@ -5989,6 +6343,214 @@
         renderRecTabs();
         renderRecommendationsList();
         showToast(id ? '推薦項目已更新！' : '已新增推薦項目！');
+      }
+    }
+
+    function openRecBatchImportModal() {
+      const fb = document.getElementById('rec-batch-import-feedback');
+      if (fb) fb.classList.add('hidden');
+      const modal = document.getElementById('rec-batch-import-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeRecBatchImportModal() {
+      const modal = document.getElementById('rec-batch-import-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleRecBatchFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const ta = document.getElementById('rec-batch-json-textarea');
+        if (ta) ta.value = ev.target.result || '';
+        showToast(`已載入檔案：${file.name}`);
+      };
+      reader.readAsText(file);
+    }
+
+    function copyRecSampleJson() {
+      const sample = [
+        {
+          region: '香港',
+          category: '美食',
+          subType: '點心',
+          district: '中環',
+          name: 'Bakehouse 酸種蛋塔',
+          address: '香港中環士丹頓街5號地下',
+          photo: '',
+          note: '必吃：招牌酸種蛋塔，建議上午前往',
+          memo: '每人限購一盒，只收電子支付與現金',
+          selected: true
+        },
+        {
+          region: '澳門',
+          category: '景點',
+          subType: '',
+          district: '澳門半島',
+          name: '大三巴牌坊',
+          address: '',
+          photo: '',
+          note: '澳門世界文化遺產經典地標',
+          memo: '',
+          selected: false
+        }
+      ];
+      copyTextFallback(JSON.stringify(sample, null, 2), '已複製推薦清單 JSON 格式範本！');
+    }
+
+    function normalizeBatchCategory(rawCat) {
+      const c = String(rawCat || '').trim();
+      if (['景點', '美食', '伴手禮'].includes(c)) return c;
+      const lower = c.toLowerCase();
+      if (lower === 'spot' || lower === 'attraction' || lower === 'sightseeing') return '景點';
+      if (lower === 'gift' || lower === 'souvenir' || lower === 'shopping') return '伴手禮';
+      return '美食';
+    }
+
+    function normalizeBatchSubType(rawSub, category) {
+      const s = String(rawSub || '').trim();
+      if (['正餐', '點心', '飲品', '伴手禮'].includes(s)) return s;
+      if (category === '伴手禮') return '伴手禮';
+      return '';
+    }
+
+    function importRecommendationsBatchJson() {
+      if (!hasAnyTrips()) {
+        showToast('請先建立或選擇一趟旅程', true);
+        return;
+      }
+      const ta = document.getElementById('rec-batch-json-textarea');
+      const fb = document.getElementById('rec-batch-import-feedback');
+      const raw = ta ? ta.value.trim() : '';
+      if (!raw) {
+        showToast('請先貼上 JSON 內容或選擇 .json 檔案', true);
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        if (fb) {
+          fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-rose-50 text-[#A8102A] border border-rose-200';
+          fb.textContent = `❌ JSON 語法解析失敗：${e.message}`;
+          fb.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const itemsArray = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.recommendations) ? parsed.recommendations : null);
+
+      if (!itemsArray || itemsArray.length === 0) {
+        if (fb) {
+          fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-rose-50 text-[#A8102A] border border-rose-200';
+          fb.textContent = '❌ JSON 格式必須是非空的推薦項目陣列 [...] 或包含 recommendations 陣列的物件。';
+          fb.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const trip = getCurrentTrip();
+      const defaultRegion = (trip.regions && trip.regions[0]) || '市區';
+      const backupSnapshot = createUndoSnapshot('批次匯入推薦前');
+      let addedCount = 0;
+      let updatedCount = 0;
+      let skippedCount = 0;
+
+      const existingList = Array.isArray(trip.recommendations) ? [...trip.recommendations] : [];
+      const regionSet = new Set(trip.regions || [defaultRegion]);
+
+      itemsArray.forEach((entry) => {
+        if (!entry || typeof entry !== 'object') {
+          skippedCount++;
+          return;
+        }
+        const name = String(entry.name || entry.title || '').trim();
+        if (!name) {
+          skippedCount++;
+          return;
+        }
+        const category = normalizeBatchCategory(entry.category);
+        const subType = normalizeBatchSubType(entry.subType || entry.subtype, category);
+        const region = String(entry.region || defaultRegion).trim() || defaultRegion;
+        const district = normalizeDistrictLabel(entry.district || '');
+        const address = String(entry.address || '').trim();
+        const photo = sanitizePhotoUrl(entry.photo || '');
+        const note = String(entry.note || entry.highlight || '').trim();
+        const memo = String(entry.memo || entry.notes || '').trim();
+        const selected = Boolean(entry.selected);
+
+        regionSet.add(region);
+
+        const matchIdx = existingList.findIndex(r =>
+          (entry.id && r.id === entry.id) ||
+          (r.region === region && r.name === name && r.category === category)
+        );
+
+        if (matchIdx !== -1) {
+          existingList[matchIdx] = {
+            ...existingList[matchIdx],
+            region,
+            category,
+            subType,
+            district: district || existingList[matchIdx].district || '',
+            name,
+            address: address || existingList[matchIdx].address || '',
+            photo: photo || existingList[matchIdx].photo || '',
+            note: note || existingList[matchIdx].note || '',
+            memo: memo || existingList[matchIdx].memo || '',
+            selected: entry.selected !== undefined ? selected : existingList[matchIdx].selected
+          };
+          updatedCount++;
+        } else {
+          existingList.push({
+            id: entry.id ? String(entry.id) : generateUniqueId('rec'),
+            region,
+            category,
+            subType,
+            selected,
+            district,
+            name,
+            address,
+            photo,
+            note,
+            memo
+          });
+          addedCount++;
+        }
+      });
+
+      if (addedCount === 0 && updatedCount === 0) {
+        if (fb) {
+          fb.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-rose-50 text-[#A8102A] border border-rose-200';
+          fb.textContent = '❌ 沒有找到包含有效名稱 (name) 的推薦項目。';
+          fb.classList.remove('hidden');
+        }
+        return;
+      }
+
+      trip.recommendations = existingList;
+      trip.regions = Array.from(regionSet);
+
+      if (saveState(['recommendations', 'regions'])) {
+        lastDeletedSnapshot = backupSnapshot;
+        if (ta) ta.value = '';
+        closeRecBatchImportModal();
+        renderHeaderMeta();
+        renderRecTabs();
+        renderRecommendationsList();
+        renderShoppingSection();
+        showToast(`✅ 成功匯入：新增 ${addedCount} 筆、更新 ${updatedCount} 筆！`, false, true);
       }
     }
 
@@ -6032,17 +6594,18 @@
       const time = document.getElementById('sched-time').value;
       const item = (trip.recommendations || []).find(i => i.id === recId);
       if (!item) return;
-      const fallbackSearchAddr = getRecommendationMapQuery(item);
+
+      const combinedNote = [item.note, item.memo].filter(Boolean).join('｜');
       trip.itinerary.push({
         id: generateUniqueId('it'),
         day,
         time,
         type: 'spot',
         title: item.name,
-        address: item.address ? item.address.trim() : fallbackSearchAddr,
+        address: item.address || [item.region, item.district, item.name].filter(Boolean).join(' '),
         photo: item.photo || '',
         transport: item.district ? `鄰近 ${item.district}` : '',
-        note: item.note || ''
+        note: combinedNote
       });
       item.selected = true;
       if (saveState(['itinerary', 'recommendations'])) {
@@ -6063,7 +6626,7 @@
         region: item.region || trip.regions[0],
         name: item.name,
         qty: 1,
-        note: item.note || item.district || '',
+        note: item.note || item.memo || item.district || '',
         checked: false
       });
       if (saveState(['shopping'])) {
@@ -6474,7 +7037,7 @@
       document.getElementById('acc-edit-title').value = rec.title;
 
       const currSel = document.getElementById('acc-edit-currency');
-      const currOpts = [...(trip.currencies || ['JPY']), 'TWD'];
+      const currOpts = [...new Set([...(trip.currencies || ['JPY']), 'TWD'])];
       currSel.innerHTML = currOpts.map(c => `<option value="${c}">${c}</option>`).join('');
       currSel.value = rec.currency;
 
@@ -6625,7 +7188,7 @@
 
       if (currSel) {
         const prevCurr = currSel.value;
-        const currList = [...(trip.currencies || ['JPY']), 'TWD'];
+        const currList = [...new Set([...(trip.currencies || ['JPY']), 'TWD'])];
         currSel.innerHTML = currList.map(c => {
           const meta = CURRENCY_CATALOG[c] || { flag: '🇹🇼' };
           return `<option value="${c}">${c === 'TWD' ? '🇹🇼' : meta.flag} ${c}</option>`;
@@ -6819,15 +7382,56 @@
       renderWeatherWidget();
     }
 
+    function toggleWeatherQuickAddBox() {
+      const box = document.getElementById('weather-quick-add-box');
+      if (box) {
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          document.getElementById('weather-quick-city-input')?.focus();
+        }
+      }
+    }
+
+    async function addWeatherCityFromQuickInput() {
+      if (!hasAnyTrips()) {
+        showToast('請先建立或選擇一趟旅程', true);
+        return;
+      }
+      const inp = document.getElementById('weather-quick-city-input');
+      const queryName = inp ? inp.value.trim() : '';
+      if (!queryName) {
+        showToast('請輸入城市名稱', true);
+        return;
+      }
+      showToast(`正在查詢「${queryName}」氣象定位...`);
+      const geoCity = await geocodeCityNameToWeatherCity(queryName);
+      if (!geoCity) {
+        showToast(`找不到「${queryName}」，請嘗試輸入主要城市名稱（如：重慶、成都）`, true);
+        return;
+      }
+      const trip = getCurrentTrip();
+      if (!Array.isArray(trip.weatherCities)) trip.weatherCities = [];
+      const existing = trip.weatherCities.find(c => c.key === geoCity.key || c.label === geoCity.label);
+      if (existing) {
+        state.weatherCity = existing.key;
+      } else {
+        geoCity.isManualAdded = true;
+        trip.weatherCities.push(geoCity);
+        state.weatherCity = geoCity.key;
+      }
+      if (inp) inp.value = '';
+      document.getElementById('weather-quick-add-box')?.classList.add('hidden');
+      if (saveState(['weatherCities'])) {
+        renderWeatherWidget(true);
+        showToast(`✅ 已切換並新增「${geoCity.fullLabel}」氣象預報！`);
+      }
+    }
+
     function renderWeatherCityTabs() {
       const trip = getCurrentTrip();
       const cities = resolveTripWeatherCities(trip);
       const tabsEl = document.getElementById('weather-city-tabs');
       if (!tabsEl) return;
-      if (!cities.length) {
-        tabsEl.innerHTML = `<button type="button" onclick="openTripManagerModal()" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 font-extrabold whitespace-nowrap">+ 設定城市</button>`;
-        return;
-      }
       if (!cities.some(c => c.key === state.weatherCity)) {
         state.weatherCity = cities[0]?.key || '';
       }
@@ -6840,7 +7444,15 @@
             ${escapeHtml(c.label)}
           </button>
         `;
-      }).join('') + `<button type="button" onclick="openTripManagerModal()" title="管理或修改城市經緯度" class="px-1.5 py-1 rounded-lg text-gray-500 hover:text-[#6D5BBA]">⚙️</button>`;
+      }).join('');
+    }
+
+    function isTripDateBeyondForecastWindow(trip) {
+      if (!trip || !trip.startDate) return false;
+      const start = new Date(trip.startDate + 'T00:00:00');
+      if (isNaN(start.getTime())) return false;
+      const diffDays = Math.ceil((start.getTime() - Date.now()) / (1000 * 3600 * 24));
+      return diffDays > 15;
     }
 
     async function renderWeatherWidget(forceRefresh = false) {
@@ -6849,15 +7461,14 @@
       if (!body) return;
       const trip = getCurrentTrip();
       const cities = resolveTripWeatherCities(trip);
+
       if (!cities.length) {
         body.innerHTML = `
-          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2">
-            <div class="font-black text-amber-950">⚠️ 尚未辨識到此旅程的天氣城市</div>
-            <p class="text-[11px] text-amber-900 leading-relaxed">
-              系統無法從「${escapeHtml(trip.title || '目前旅程')}」自動判斷目的地經緯度，請手動選擇預設城市或輸入經緯度，避免顯示錯誤城市天氣。
-            </p>
-            <button type="button" onclick="editExistingTrip('${escapeJsAttr(trip.tripId)}'); openTripManagerModal();" class="px-3 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-[11px] font-extrabold">
-              📍 手動設定目的地城市
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-center space-y-2">
+            <div class="text-xs font-black text-amber-950">🌍 尚未設定此趟旅程的氣象城市</div>
+            <p class="text-[11px] text-amber-900">無法從旅程名稱自動辨識城市，請手動選擇或輸入目的地城市名稱以取得當地預報。</p>
+            <button type="button" onclick="openTripManagerModal(); if(hasAnyTrips()) editExistingTrip('${escapeJsAttr(trip.tripId)}');" class="px-3.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-xs font-extrabold">
+              ⚙️ 手動選擇氣象城市
             </button>
           </div>
         `;
@@ -6868,18 +7479,18 @@
       const cacheKey = `${trip.tripId}_${coords.key}_${coords.lat}_${coords.lon}`;
 
       if (!forceRefresh && state.weatherCache[cacheKey]) {
-        renderWeatherData(body, coords, state.weatherCache[cacheKey]);
+        renderWeatherData(body, coords, state.weatherCache[cacheKey], trip);
         return;
       }
 
-      body.innerHTML = `<div class="py-6 text-center text-xs text-gray-400 font-bold">正在同步 ${escapeHtml(coords.fullLabel)} 最新氣象預報...</div>`;
+      body.innerHTML = `<div class="py-6 text-center text-xs text-gray-400 font-bold">正在同步 ${escapeHtml(coords.fullLabel)} 未來 5 天預報...</div>`;
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
         const res = await fetch(url);
         const data = await res.json();
         data.__fetchedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         state.weatherCache[cacheKey] = data;
-        renderWeatherData(body, coords, data);
+        renderWeatherData(body, coords, data, trip);
       } catch (err) {
         body.innerHTML = `
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs space-y-2">
@@ -6893,27 +7504,14 @@
       }
     }
 
-    function renderWeatherData(body, coords, data) {
-      const trip = getCurrentTrip();
+    function renderWeatherData(body, coords, data, trip) {
       const cur = data.current || {};
       const daily = data.daily || {};
       const curMeta = weatherCodeToMeta(cur.weather_code);
       const days = (daily.time || []).slice(0, 5);
       const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
-      const fetchedTime = data.__fetchedAt || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      let tripRangeNotice = '';
-      if (trip.startDate) {
-        const startMs = new Date(trip.startDate + 'T00:00:00').getTime();
-        const maxForecastMs = Date.now() + 15 * 86400 * 1000;
-        if (!isNaN(startMs) && startMs > maxForecastMs) {
-          tripRangeNotice = `
-            <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900 font-bold">
-              📅 您的出發日 (${escapeHtml(trip.startDate)}) 超出氣象局未來 16 日預報期間，以下先顯示「${escapeHtml(coords.fullLabel)}」近期氣候參考：
-            </div>
-          `;
-        }
-      }
+      const beyondForecast = isTripDateBeyondForecastWindow(trip);
+      const updatedLabel = data.__fetchedAt ? `更新於 ${data.__fetchedAt}` : '即時同步';
 
       const forecastCols = days.map((dateStr, idx) => {
         const dt = new Date(dateStr + 'T00:00:00');
@@ -6933,7 +7531,11 @@
       }).join('');
 
       body.innerHTML = `
-        ${tripRangeNotice}
+        ${beyondForecast ? `
+          <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-900">
+            📅 您的出發日期 (${escapeHtml(trip.startDate)}) 尚超出氣象局 16 日預報期間，以下先提供當地近期即時氣候參考：
+          </div>
+        ` : ''}
         <div class="rounded-2xl p-3 bg-gradient-to-r from-purple-50 to-amber-50 border border-stone-200/80 mb-2.5 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="text-3xl">${curMeta.icon}</span>
@@ -6944,7 +7546,7 @@
           </div>
           <div class="text-right text-[11px] space-y-1">
             <div class="font-bold text-gray-600">濕度 ${cur.relative_humidity_2m || 68}%</div>
-            <div class="text-[9px] text-gray-400">更新於 ${escapeHtml(fetchedTime)}</div>
+            <div class="text-[9px] text-gray-400 font-bold">${escapeHtml(updatedLabel)}</div>
             <button type="button" onclick="renderWeatherWidget(true)" class="px-2 py-0.5 rounded-lg bg-white border border-gray-200 font-extrabold text-[#6D5BBA]">↻ 更新</button>
           </div>
         </div>
@@ -6958,7 +7560,8 @@
 
     function renderDynamicCurrencySection() {
       const trip = getCurrentTrip();
-      const currs = trip.currencies || ['JPY', 'USD'];
+      const currs = (trip.currencies || ['JPY', 'USD']).filter(c => c !== 'TWD');
+      const displayCurrs = currs.length ? currs : ['USD'];
       const ratesRow = document.getElementById('currency-rates-row');
       const inputsBox = document.getElementById('currency-inputs-box');
       const chipsBox = document.getElementById('currency-quick-chips');
@@ -6966,7 +7569,7 @@
       if (feeCb) feeCb.checked = !!trip.includeForeignFee;
 
       if (ratesRow) {
-        ratesRow.innerHTML = currs.map((c, idx) => {
+        ratesRow.innerHTML = displayCurrs.map((c, idx) => {
           const val = trip.rates[c] || CURRENCY_CATALOG[c]?.defaultRate || 1;
           const colorCls = idx === 0 ? 'text-[#6D5BBA]' : 'text-[#C8963E]';
           return `
@@ -6980,14 +7583,14 @@
       }
 
       if (inputsBox) {
-        const foreignRows = currs.map((c, idx) => {
+        const foreignRows = displayCurrs.map((c, idx) => {
           const meta = CURRENCY_CATALOG[c] || { flag: '💱', name: c, step: 1 };
           const rowStyle = idx === 0
             ? 'bg-purple-50/60 border-purple-200 text-[#6D5BBA]'
             : 'bg-amber-50/60 border-amber-200 text-[#C8963E]';
           return `
             <div class="flex items-center gap-2 border rounded-xl px-3 py-2 ${rowStyle}">
-              <span class="text-xs font-black w-20">${meta.flag} ${c}</span>
+              <span class="text-xs font-black w-24 shrink-0">${meta.flag} ${c}</span>
               <input id="calc-${c}" type="number" step="${meta.step}" inputmode="decimal" oninput="convertFrom('${c}')" placeholder="輸入${meta.name}金額" class="flex-1 min-w-0 bg-transparent text-right text-base font-black text-gray-900 focus:outline-none" />
             </div>
           `;
@@ -6995,7 +7598,7 @@
 
         inputsBox.innerHTML = foreignRows + `
           <div class="flex items-center gap-2 bg-stone-100 border border-stone-200 rounded-xl px-3 py-2">
-            <div class="w-24">
+            <div class="w-24 shrink-0">
               <div class="text-xs font-black text-gray-800">🇹🇼 TWD</div>
               <div id="twd-fee-tag" class="text-[9px] font-bold text-gray-500">${trip.includeForeignFee ? '已含 1.5% 手續費' : '未含手續費'}</div>
             </div>
@@ -7005,7 +7608,7 @@
       }
 
       if (chipsBox) {
-        const primaryCurr = currs[0] || 'JPY';
+        const primaryCurr = displayCurrs[0] || 'JPY';
         const chips = CURRENCY_CATALOG[primaryCurr]?.chips || [50, 100, 500, 1000];
         chipsBox.innerHTML = `<span class="text-[10px] font-bold text-gray-400 shrink-0">快選 ${primaryCurr}:</span>` +
           chips.map(amt => `<button type="button" onclick="quickFillPrimaryCurr(${amt})" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-purple-50 text-[11px] font-extrabold text-gray-700">${amt.toLocaleString()}</button>`).join('');
@@ -7016,26 +7619,27 @@
       const statusEl = document.getElementById('mc-rate-status');
       if (statusEl) statusEl.textContent = '同步最新匯率中...';
       const trip = getCurrentTrip();
-      const currs = trip.currencies || ['JPY', 'USD'];
+      const currs = (trip.currencies || ['JPY', 'USD']).filter(c => c !== 'TWD');
+      const targetCurrs = currs.length ? currs : ['USD'];
       try {
         const res = await fetch('https://open.er-api.com/v6/latest/TWD');
         const data = await res.json();
         if (data && data.rates) {
-          currs.forEach(c => {
+          targetCurrs.forEach(c => {
             if (data.rates[c]) {
-              const rateToTwd = parseFloat((1 / data.rates[c]).toFixed(4));
+              const rateToTwd = parseFloat((1 / data.rates[c]).toFixed(6));
               trip.rates[c] = rateToTwd;
               const inp = document.getElementById(`rate-${c}`);
               if (inp) inp.value = rateToTwd;
             }
           });
           if (hasAnyTrips()) saveState(['rates']);
-          convertFrom(currs[0]);
+          convertFrom(targetCurrs[0]);
           if (hasAnyTrips()) {
             renderAccountingSection();
             renderSplitExpenses();
           }
-          const p0 = currs[0];
+          const p0 = targetCurrs[0];
           if (statusEl) statusEl.textContent = `已同步 (${trip.rates[p0]})`;
           if (notify) showToast(`已更新 Mastercard 基準匯率：1 ${p0} = ${trip.rates[p0]} TWD`);
         }
@@ -7048,10 +7652,11 @@
     function onRateChange(curr) {
       const trip = getCurrentTrip();
       const val = parseFloat(document.getElementById(`rate-${curr}`)?.value);
+      const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       if (!isNaN(val) && val > 0) {
         trip.rates[curr] = val;
         if (hasAnyTrips()) saveState(['rates']);
-        convertFrom(trip.currencies[0]);
+        convertFrom(foreignCurrs[0] || 'TWD');
         if (hasAnyTrips()) {
           renderAccountingSection();
           renderSplitExpenses();
@@ -7063,15 +7668,16 @@
       const trip = getCurrentTrip();
       const cb = document.getElementById('toggle-foreign-fee');
       const tag = document.getElementById('twd-fee-tag');
+      const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       trip.includeForeignFee = cb ? cb.checked : false;
       if (tag) tag.textContent = trip.includeForeignFee ? '已含 1.5% 手續費' : '未含手續費';
       if (hasAnyTrips()) saveState(['includeForeignFee']);
-      convertFrom(trip.currencies[0]);
+      convertFrom(foreignCurrs[0] || 'TWD');
     }
 
     function convertFrom(source) {
       const trip = getCurrentTrip();
-      const currs = trip.currencies || ['JPY'];
+      const currs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       const feeMult = trip.includeForeignFee ? 1.015 : 1;
       const twdEl = document.getElementById('calc-TWD');
       if (!twdEl) return;
@@ -7103,13 +7709,14 @@
         if (!el) return;
         const rate = (trip.rates[c] || 1) * feeMult;
         const val = baseTwd / rate;
-        el.value = (c === 'JPY' || c === 'KRW') ? Math.round(val) : val.toFixed(2);
+        el.value = (c === 'JPY' || c === 'KRW' || c === 'VND') ? Math.round(val) : val.toFixed(2);
       });
     }
 
     function quickFillPrimaryCurr(amount) {
       const trip = getCurrentTrip();
-      const primary = trip.currencies[0] || 'JPY';
+      const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
+      const primary = foreignCurrs[0] || 'USD';
       const el = document.getElementById(`calc-${primary}`);
       if (!el) return;
       el.value = amount;
@@ -7159,7 +7766,7 @@
 
       if (currSel) {
         const prev = currSel.value;
-        const opts = [...(trip.currencies || ['JPY']), 'TWD'];
+        const opts = [...new Set([...(trip.currencies || ['JPY']), 'TWD'])];
         currSel.innerHTML = opts.map(c => `<option value="${c}">${c}</option>`).join('');
         if (opts.includes(prev)) currSel.value = prev;
       }
