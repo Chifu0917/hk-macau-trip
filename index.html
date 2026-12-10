@@ -1366,7 +1366,7 @@
     <!-- ========================================================= -->
     <!-- MODAL 9: DELETE CONFIRMATION DIALOG                       -->
     <!-- ========================================================= -->
-    <div id="delete-confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="delete-confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
       <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center">
         <div class="w-11 h-11 rounded-full bg-amber-50 text-[#C8963E] font-black text-lg flex items-center justify-center mx-auto mb-2.5">🗑️</div>
         <h3 id="delete-confirm-title" class="font-black text-gray-900 text-base mb-1">確定要刪除此項目嗎？</h3>
@@ -1515,6 +1515,34 @@
             + 建立並切換至此旅程
           </button>
         </form>
+      </div>
+    </div>
+
+    <!-- CUSTOM TRIP CALENDAR POPOVER (CROSS-BROWSER / IFRAME / PWA SAFE) -->
+    <div id="trip-calendar-popover" class="fixed inset-0 bg-black/40 backdrop-blur-2xs z-50 hidden items-center justify-center p-4" onclick="closeTripCalendarPopover(event)">
+      <div class="bg-white w-full max-w-[340px] rounded-3xl p-4 shadow-2xl border border-purple-200/80" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-stone-100">
+          <div>
+            <div id="trip-cal-target-label" class="text-[10px] font-black text-[#6D5BBA] uppercase tracking-wider">選取日期</div>
+            <div id="trip-cal-month-title" class="text-sm font-black text-gray-900 mt-0.5">2026年 12月</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="shiftTripCalendarMonth(-1)" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-700 font-black text-xs flex items-center justify-center">‹</button>
+            <button type="button" onclick="jumpTripCalendarToToday()" class="px-2 h-7 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] font-extrabold text-[10px]">今天</button>
+            <button type="button" onclick="shiftTripCalendarMonth(1)" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-700 font-black text-xs flex items-center justify-center">›</button>
+            <button type="button" onclick="closeTripCalendarPopover()" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-600 font-bold text-xs flex items-center justify-center ml-0.5">✕</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-gray-400 mb-1.5">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div id="trip-cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+
+        <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
+          <button type="button" onclick="clearTripCalendarTarget()" class="px-2.5 py-1.5 rounded-xl bg-stone-100 text-gray-600 text-[11px] font-bold">清除</button>
+          <button type="button" onclick="closeTripCalendarPopover()" class="px-3.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-[11px] font-extrabold">完成</button>
+        </div>
       </div>
     </div>
 
@@ -3171,12 +3199,21 @@
       maskEl.innerHTML = `<span class="text-transparent">${typedPart}</span><span class="text-gray-300">${remainPart}</span>`;
     }
 
+    function syncPickerFromTextInput(inputId) {
+      const textInp = document.getElementById(inputId);
+      const picker = document.getElementById(`${inputId}-picker`);
+      if (!textInp || !picker) return;
+      const iso = parseFormattedTripDateToIso(textInp.value);
+      picker.value = iso || '';
+    }
+
     function formatTripDateInput(el) {
       if (!el) return;
       const digits = String(el.value || '').replace(/\D/g, '').slice(0, 8);
       if (digits.length <= 4) {
         el.value = digits;
         updateTripDateMask(el.id);
+        syncPickerFromTextInput(el.id);
         return;
       }
       const yyyy = digits.slice(0, 4);
@@ -3189,6 +3226,7 @@
       if (digits.length <= 6) {
         el.value = `${yyyy}/${mm}`;
         updateTripDateMask(el.id);
+        syncPickerFromTextInput(el.id);
         return;
       }
       let dd = digits.slice(6, 8);
@@ -3202,12 +3240,14 @@
       }
       el.value = `${yyyy}/${mm}/${dd}`;
       updateTripDateMask(el.id);
+      syncPickerFromTextInput(el.id);
     }
 
     function finalizeTripDateInput(el) {
       if (!el) return;
       if (!el.value.trim()) {
         updateTripDateMask(el.id);
+        syncPickerFromTextInput(el.id);
         return;
       }
       formatTripDateInput(el);
@@ -3216,6 +3256,7 @@
         el.value = iso.replace(/-/g, '/');
       }
       updateTripDateMask(el.id);
+      syncPickerFromTextInput(el.id);
     }
 
     function onTripDestinationInput() {
@@ -3279,20 +3320,150 @@
       return `${m[1]}-${m[2]}-${m[3]}`;
     }
 
+    let tripCalendarTargetId = 'trip-form-start';
+    let tripCalendarViewYear = new Date().getFullYear();
+    let tripCalendarViewMonth = new Date().getMonth();
+
     function openNativeTripDatePicker(targetInputId) {
-      const picker = document.getElementById(`${targetInputId}-picker`);
-      const textInp = document.getElementById(targetInputId);
-      if (!picker) return;
-      const curIso = parseFormattedTripDateToIso(textInp?.value);
-      if (curIso) picker.value = curIso;
-      if (typeof picker.showPicker === 'function') {
-        try { picker.showPicker(); return; } catch (e) {}
+      tripCalendarTargetId = targetInputId === 'trip-form-end' ? 'trip-form-end' : 'trip-form-start';
+      const textInp = document.getElementById(tripCalendarTargetId);
+      const picker = document.getElementById(`${tripCalendarTargetId}-picker`);
+      let activeIso = parseFormattedTripDateToIso(textInp?.value) || picker?.value || '';
+      if (!activeIso && tripCalendarTargetId === 'trip-form-end') {
+        activeIso = parseFormattedTripDateToIso(document.getElementById('trip-form-start')?.value) || '';
       }
-      picker.click();
+
+      if (activeIso) {
+        const parts = activeIso.split('-').map(n => parseInt(n, 10));
+        tripCalendarViewYear = parts[0];
+        tripCalendarViewMonth = parts[1] - 1;
+      } else {
+        const now = new Date();
+        tripCalendarViewYear = now.getFullYear();
+        tripCalendarViewMonth = now.getMonth();
+      }
+
+      const labelEl = document.getElementById('trip-cal-target-label');
+      if (labelEl) {
+        labelEl.textContent = tripCalendarTargetId === 'trip-form-end' ? '選取回程日期 (YYYY/MM/DD)' : '選取出發日期 (YYYY/MM/DD)';
+      }
+
+      renderTripCalendarPopover();
+      const pop = document.getElementById('trip-calendar-popover');
+      if (pop) {
+        pop.classList.remove('hidden');
+        pop.classList.add('flex');
+      }
+    }
+
+    function closeTripCalendarPopover() {
+      const pop = document.getElementById('trip-calendar-popover');
+      if (pop) {
+        pop.classList.add('hidden');
+        pop.classList.remove('flex');
+      }
+    }
+
+    function shiftTripCalendarMonth(delta) {
+      tripCalendarViewMonth += delta;
+      if (tripCalendarViewMonth < 0) {
+        tripCalendarViewMonth = 11;
+        tripCalendarViewYear -= 1;
+      } else if (tripCalendarViewMonth > 11) {
+        tripCalendarViewMonth = 0;
+        tripCalendarViewYear += 1;
+      }
+      renderTripCalendarPopover();
+    }
+
+    function jumpTripCalendarToToday() {
+      const now = new Date();
+      tripCalendarViewYear = now.getFullYear();
+      tripCalendarViewMonth = now.getMonth();
+      renderTripCalendarPopover();
+    }
+
+    function clearTripCalendarTarget() {
+      const textInp = document.getElementById(tripCalendarTargetId);
+      const picker = document.getElementById(`${tripCalendarTargetId}-picker`);
+      if (textInp) {
+        textInp.value = '';
+        updateTripDateMask(tripCalendarTargetId);
+      }
+      if (picker) picker.value = '';
+      closeTripCalendarPopover();
+    }
+
+    function selectTripCalendarDay(isoDateStr) {
+      syncDateFromNativePicker(tripCalendarTargetId, isoDateStr);
+      if (tripCalendarTargetId === 'trip-form-start') {
+        const endInp = document.getElementById('trip-form-end');
+        const endIso = parseFormattedTripDateToIso(endInp?.value);
+        if (endInp && endIso && endIso < isoDateStr) {
+          endInp.value = isoDateStr.replace(/-/g, '/');
+          updateTripDateMask('trip-form-end');
+          syncPickerFromTextInput('trip-form-end');
+        }
+      }
+      closeTripCalendarPopover();
+    }
+
+    function renderTripCalendarPopover() {
+      const titleEl = document.getElementById('trip-cal-month-title');
+      const gridEl = document.getElementById('trip-cal-days-grid');
+      if (!titleEl || !gridEl) return;
+
+      titleEl.textContent = `${tripCalendarViewYear}年 ${tripCalendarViewMonth + 1}月`;
+
+      const curSelectedIso = parseFormattedTripDateToIso(document.getElementById(tripCalendarTargetId)?.value) || '';
+      const startBoundIso = tripCalendarTargetId === 'trip-form-end'
+        ? (parseFormattedTripDateToIso(document.getElementById('trip-form-start')?.value) || '')
+        : '';
+
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const firstWeekday = new Date(tripCalendarViewYear, tripCalendarViewMonth, 1).getDay();
+      const daysInMonth = new Date(tripCalendarViewYear, tripCalendarViewMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        html += `<span class="h-8"></span>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(tripCalendarViewMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const isoStr = `${tripCalendarViewYear}-${mm}-${dd}`;
+        const isSelected = isoStr === curSelectedIso;
+        const isToday = isoStr === todayIso;
+        const isBeforeStart = !!(startBoundIso && isoStr < startBoundIso);
+
+        let cls = 'h-8 rounded-xl font-bold text-xs flex items-center justify-center transition ';
+        if (isBeforeStart) {
+          cls += 'text-gray-300 cursor-not-allowed';
+        } else if (isSelected) {
+          cls += 'bg-[#6D5BBA] text-white font-black shadow-xs';
+        } else if (isToday) {
+          cls += 'bg-amber-100 text-amber-950 font-black border border-amber-300';
+        } else {
+          cls += 'text-gray-800 hover:bg-purple-50';
+        }
+
+        if (isBeforeStart) {
+          html += `<button type="button" disabled class="${cls}">${d}</button>`;
+        } else {
+          html += `<button type="button" onclick="selectTripCalendarDay('${isoStr}')" class="${cls}">${d}</button>`;
+        }
+      }
+
+      gridEl.innerHTML = html;
     }
 
     function syncDateFromNativePicker(targetInputId, isoVal) {
       const textInp = document.getElementById(targetInputId);
+      const picker = document.getElementById(`${targetInputId}-picker`);
+      if (picker && isoVal) picker.value = isoVal;
       if (textInp && isoVal) {
         textInp.value = isoVal.replace(/-/g, '/');
         updateTripDateMask(targetInputId);
