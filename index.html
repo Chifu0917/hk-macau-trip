@@ -33,7 +33,11 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    html,
+    html {
+      background-color: var(--emerald-main);
+      margin: 0;
+      padding: 0;
+    }
     body {
       font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #EFEAE1;
@@ -59,29 +63,17 @@
     #app-top-header {
       position: sticky;
       top: 0;
+      margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
       background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 64%, var(--crimson-main) 100%);
-    }
-    #app-top-header::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      height: env(safe-area-inset-top, 0px);
-      background: inherit;
-      z-index: -1;
-      pointer-events: none;
     }
     .safe-top-header {
       background-color: transparent;
-      padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
     }
     @media all and (display-mode: standalone) {
-      .safe-top-header {
-        background-color: transparent;
-        padding-top: calc(max(env(safe-area-inset-top, 48px), 48px) + 10px);
+      #app-top-header {
+        margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+        padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
       }
     }
     input[type="date"],
@@ -870,10 +862,10 @@
       <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2 overflow-hidden">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="text-[11px] font-black text-[#4A3B8C] whitespace-nowrap truncate">
-            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.15-safe-area-header-seamless</span>
+            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.16-safe-area-compact-theme</span>
           </div>
           <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
-            更新：2026/12/10 11:08
+            更新：2026/12/10 15:28
           </div>
         </div>
         <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
@@ -1978,8 +1970,8 @@
   </div>
 
   <script>
-    const WANDERIA_APP_VERSION = 'v1.3.15-safe-area-header-seamless';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 11:08';
+    const WANDERIA_APP_VERSION = 'v1.3.16-safe-area-compact-theme';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 15:28';
     const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
@@ -2006,7 +1998,7 @@
 
     const cloudState = {
       enabled: false,
-      appId: 'wanderia-default-app',
+      appId: 'wanderia-prod',
       app: null,
       auth: null,
       db: null,
@@ -2172,6 +2164,7 @@
     }
 
     function downloadManifestFile() {
+      const primaryColor = getActiveThemeColors().primary || '#6D5BBA';
       const manifestObj = {
         name: 'Wanderia — Dream. Wander. Discover.',
         short_name: 'Wanderia',
@@ -2180,8 +2173,8 @@
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#FAF7F2',
-        theme_color: '#6D5BBA',
+        background_color: primaryColor,
+        theme_color: primaryColor,
         icons: [
           { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
           { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
@@ -3555,6 +3548,9 @@
       const c = getActiveThemeColors();
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', c.primary);
+      if (document.documentElement) {
+        document.documentElement.style.backgroundColor = c.primary;
+      }
 
       const header = document.getElementById('app-top-header');
       if (header) {
@@ -3582,6 +3578,7 @@
             --crimson-main: ${c.accent};
             --crimson-dark: ${c.accentDark};
           }
+          html { background-color: ${c.primary} !important; }
           .bg-\\[\\#6D5BBA\\] { background-color: ${c.primary} !important; }
           .hover\\:bg-\\[\\#4A3B8C\\]:hover { background-color: ${c.dark} !important; }
           .text-\\[\\#6D5BBA\\] { color: ${c.primary} !important; }
