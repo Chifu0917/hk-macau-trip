@@ -49,11 +49,30 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg-warm);
       position: relative;
       padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 0 40px rgba(74, 59, 140, 0.10);
       overflow-x: hidden;
+    }
+    #app-top-header {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(135deg, var(--emerald-main) 0%, var(--emerald-dark) 64%, var(--crimson-main) 100%);
+    }
+    #app-top-header::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: env(safe-area-inset-top, 0px);
+      background: inherit;
+      z-index: -1;
+      pointer-events: none;
     }
     .safe-top-header {
       background-color: transparent;
@@ -4653,9 +4672,14 @@
           }
         },
         (error) => {
-          console.error('Firestore onSnapshot error:', error);
-          updateSyncStatusUI('error', '⚠️ 同步權限或網路錯誤');
-          showToast('雲端同步發生錯誤，請檢查網路或 Firestore 權限規則', true);
+          console.warn('Firestore onSnapshot warning:', error?.code || error?.message || error);
+          if (error?.code === 'permission-denied') {
+            updateSyncStatusUI('local', '📱 本機模式（需發布 Firestore 規則）');
+            showToast('雲端規則尚未發布，目前自動以本機離線模式安全儲存（請將 firestore.rules 貼至 Firebase Console 發布）', true);
+          } else {
+            updateSyncStatusUI('error', '⚠️ 雲端暫時無法連線');
+            showToast('雲端同步暫時中斷，資料已安全保存在本機', true);
+          }
         }
       );
     }
@@ -7933,7 +7957,7 @@
     }
 
     function renderTranslateTool() {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate({ weatherPreset: 'london' });
       const linkEl = document.getElementById('tool-translate-text-link');
       const badgeEl = document.getElementById('tool-translate-badge');
       const gridEl = document.getElementById('tool-phrases-grid');
@@ -8017,7 +8041,7 @@
     }
 
     function renderWeatherCityTabs() {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate({ weatherPreset: 'tokyo' });
       const cities = resolveTripWeatherCities(trip);
       const tabsEl = document.getElementById('weather-city-tabs');
       if (!tabsEl) return;
@@ -8048,14 +8072,14 @@
       renderWeatherCityTabs();
       const body = document.getElementById('weather-widget-body');
       if (!body) return;
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate({ weatherPreset: 'tokyo' });
       const cities = resolveTripWeatherCities(trip);
 
       if (!cities.length) {
         body.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-center space-y-2">
             <div class="text-xs font-black text-amber-950">🌍 尚未設定此趟旅程的氣象城市</div>
-            <p class="text-[11px] text-amber-900">無法從旅程名稱自動辨識城市，請手動選擇或輸入目的地城市名稱以取得當地預報。</p>
+            <p class="text-[11px] text-amber-900">請點擊上方「+ 城市」或建立旅程後即可自動取得當地氣象預報。</p>
             <button type="button" onclick="openTripManagerModal(); if(hasAnyTrips()) editExistingTrip('${escapeJsAttr(trip.tripId)}');" class="px-3.5 py-1.5 rounded-xl bg-[#6D5BBA] text-white text-xs font-extrabold">
               ⚙️ 手動選擇氣象城市
             </button>
@@ -8148,7 +8172,7 @@
     }
 
     function renderDynamicCurrencySection() {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const currs = (trip.currencies || ['JPY', 'USD']).filter(c => c !== 'TWD');
       const displayCurrs = currs.length ? currs : ['USD'];
       const ratesRow = document.getElementById('currency-rates-row');
@@ -8207,7 +8231,7 @@
     async function fetchMastercardRates(notify = false) {
       const statusEl = document.getElementById('mc-rate-status');
       if (statusEl) statusEl.textContent = '同步最新匯率中...';
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const currs = (trip.currencies || ['JPY', 'USD']).filter(c => c !== 'TWD');
       const targetCurrs = currs.length ? currs : ['USD'];
       try {
@@ -8239,7 +8263,7 @@
     }
 
     function onRateChange(curr) {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const val = parseFloat(document.getElementById(`rate-${curr}`)?.value);
       const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       if (!isNaN(val) && val > 0) {
@@ -8254,7 +8278,7 @@
     }
 
     function onFeeToggleChange() {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const cb = document.getElementById('toggle-foreign-fee');
       const tag = document.getElementById('twd-fee-tag');
       const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
@@ -8265,7 +8289,7 @@
     }
 
     function convertFrom(source) {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const currs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       const feeMult = trip.includeForeignFee ? 1.015 : 1;
       const twdEl = document.getElementById('calc-TWD');
@@ -8303,7 +8327,7 @@
     }
 
     function quickFillPrimaryCurr(amount) {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const foreignCurrs = (trip.currencies || ['JPY']).filter(c => c !== 'TWD');
       const primary = foreignCurrs[0] || 'USD';
       const el = document.getElementById(`calc-${primary}`);
@@ -8313,7 +8337,7 @@
     }
 
     function changeSplitPeople(delta) {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       trip.splitPeople = Math.max(1, (trip.splitPeople || 2) + delta);
       if (hasAnyTrips()) saveState(['splitPeople']);
       renderSplitExpenses();
@@ -8321,7 +8345,7 @@
 
     function addSplitExpense(e) {
       e.preventDefault();
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const titleEl = document.getElementById('exp-title');
       const currEl = document.getElementById('exp-currency');
       const amtEl = document.getElementById('exp-amount');
@@ -8338,14 +8362,14 @@
     }
 
     function deleteSplitExpense(id) {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       trip.expenses = trip.expenses.filter(i => i.id !== id);
       if (hasAnyTrips()) saveState(['expenses']);
       renderSplitExpenses();
     }
 
     function renderSplitExpenses() {
-      const trip = getCurrentTrip();
+      const trip = getCurrentTrip() || buildBlankTripTemplate();
       const peopleEl = document.getElementById('split-people-count');
       const currSel = document.getElementById('exp-currency');
       const listEl = document.getElementById('split-expense-list');
