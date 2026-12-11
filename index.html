@@ -426,22 +426,6 @@
         <div id="rec-category-tabs" class="grid grid-cols-3 gap-2 mb-2.5"></div>
         <div id="rec-food-subfilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5"></div>
 
-        <div id="rec-map-drawer" class="hidden mb-3 bg-white rounded-2xl overflow-hidden shadow-md border-2 border-[#6D5BBA]">
-          <div class="bg-[#6D5BBA] text-white px-3.5 py-2 flex items-center justify-between text-xs">
-            <span id="rec-map-title" class="font-bold truncate pr-2">地點地圖</span>
-            <button type="button" onclick="closeRecMap()" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">關閉 ✕</button>
-          </div>
-          <div class="w-full h-48 bg-stone-100">
-            <iframe id="rec-map-iframe" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
-          </div>
-          <div class="px-3.5 py-2.5 bg-purple-50/80 flex items-center justify-between gap-2 text-xs">
-            <span id="rec-map-addr" class="text-gray-700 truncate flex-1 font-medium"></span>
-            <a id="rec-map-gmap" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#C8963E] text-white font-bold whitespace-nowrap shadow-xs">
-              Google Maps ↗
-            </a>
-          </div>
-        </div>
-
         <div id="recommendations-list" class="space-y-3 pb-4"></div>
       </section>
 
@@ -862,10 +846,10 @@
       <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2 overflow-hidden">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="text-[11px] font-black text-[#4A3B8C] whitespace-nowrap truncate">
-            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.18-theme-palettes</span>
+            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.20-inline-rec-map</span>
           </div>
           <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
-            更新：2026/12/11 09:08
+            更新：2026/12/11 10:02
           </div>
         </div>
         <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
@@ -957,8 +941,15 @@
             </div>
             <div id="itin-photo-preview-wrap" class="hidden mt-2 relative rounded-xl overflow-hidden border border-stone-200 h-28 bg-stone-100">
               <img id="itin-photo-preview" src="" alt="預覽" class="w-full h-full object-cover" />
+              <div class="absolute bottom-1.5 left-1.5 flex items-center gap-1">
+                <button type="button" onclick="openPhotoAdjustModal('itin')" class="px-2.5 py-1 rounded-lg bg-[#6D5BBA]/90 hover:bg-[#4A3B8C] text-white text-[10px] font-extrabold shadow-xs backdrop-blur-xs">🎚️ 調整照片</button>
+                <span id="itin-photo-adjust-badge" class="hidden px-1.5 py-0.5 rounded-md bg-black/60 text-amber-200 text-[9px] font-bold">已微調</span>
+              </div>
               <button type="button" onclick="clearFormPhoto('itin')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/65 text-white text-[10px] font-bold">移除照片 ✕</button>
             </div>
+            <input type="hidden" id="itin-form-photo-x" value="50" />
+            <input type="hidden" id="itin-form-photo-y" value="50" />
+            <input type="hidden" id="itin-form-photo-scale" value="1" />
           </div>
 
           <div>
@@ -1057,8 +1048,15 @@
             </div>
             <div id="rec-photo-preview-wrap" class="hidden mt-2 relative rounded-xl overflow-hidden border border-stone-200 h-28 bg-stone-100">
               <img id="rec-photo-preview" src="" alt="預覽" class="w-full h-full object-cover" />
+              <div class="absolute bottom-1.5 left-1.5 flex items-center gap-1">
+                <button type="button" onclick="openPhotoAdjustModal('rec')" class="px-2.5 py-1 rounded-lg bg-[#6D5BBA]/90 hover:bg-[#4A3B8C] text-white text-[10px] font-extrabold shadow-xs backdrop-blur-xs">🎚️ 調整照片</button>
+                <span id="rec-photo-adjust-badge" class="hidden px-1.5 py-0.5 rounded-md bg-black/60 text-amber-200 text-[9px] font-bold">已微調</span>
+              </div>
               <button type="button" onclick="clearFormPhoto('rec')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg bg-black/65 text-white text-[10px] font-bold">移除照片 ✕</button>
             </div>
+            <input type="hidden" id="rec-form-photo-x" value="50" />
+            <input type="hidden" id="rec-form-photo-y" value="50" />
+            <input type="hidden" id="rec-form-photo-scale" value="1" />
           </div>
 
           <div>
@@ -2014,11 +2012,56 @@
         </button>
       </div>
     </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 16: NON-DESTRUCTIVE PHOTO PAN & ZOOM ADJUSTER       -->
+    <!-- ========================================================= -->
+    <div id="photo-adjust-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-[65] hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[420px] rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
+          <div>
+            <h3 class="font-black text-gray-900 text-base">🎚️ 調整照片顯示位置與縮放</h3>
+            <p class="text-[11px] text-gray-500">拖曳移動畫面或雙指／滑桿縮放（僅儲存顯示參數，不裁切原圖）</p>
+          </div>
+          <button type="button" onclick="closePhotoAdjustModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-gray-500">
+            <span>卡片實際顯示範圍預覽</span>
+            <span id="photo-adjust-readout" class="font-mono text-[#6D5BBA]">100% · (50%, 50%)</span>
+          </div>
+          <div id="photo-adjust-viewport" class="w-full h-36 rounded-2xl overflow-hidden bg-stone-900 relative border-2 border-[#6D5BBA] select-none cursor-grab active:cursor-grabbing" style="touch-action: none;">
+            <img id="photo-adjust-img" src="" alt="照片調整預覽" draggable="false" class="w-full h-full object-cover pointer-events-none select-none" />
+            <div class="pointer-events-none absolute inset-0 border border-white/25 rounded-2xl"></div>
+            <div class="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-white/25"></div>
+            <div class="pointer-events-none absolute inset-y-0 left-1/2 border-l border-dashed border-white/25"></div>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/80 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold text-gray-700">
+            <span>🔍 縮放比例</span>
+            <button type="button" onclick="resetPhotoAdjustValues()" class="text-[11px] font-extrabold text-[#C8963E] hover:underline">↺ 恢復置中與 100%</button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-black text-gray-400">1.0x</span>
+            <input id="photo-adjust-scale-slider" type="range" min="1" max="3" step="0.02" value="1" oninput="onPhotoAdjustSliderInput(this.value)" class="flex-1 accent-[#6D5BBA] cursor-pointer" />
+            <span class="text-xs font-black text-gray-400">3.0x</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closePhotoAdjustModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">取消</button>
+          <button type="button" onclick="applyPhotoAdjustModal()" class="flex-1 py-2.5 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-extrabold shadow-sm">✓ 套用調整</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const WANDERIA_APP_VERSION = 'v1.3.18-theme-palettes';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/11 09:08';
+    const WANDERIA_APP_VERSION = 'v1.3.20-inline-rec-map';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/11 10:02';
     const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
     const AIRLABS_API_KEY_STORAGE_KEY = 'wanderia_airlabs_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
@@ -2070,6 +2113,7 @@
       recRegion: '全部',
       recCategory: '美食',
       recFoodSubFilter: '全部',
+      openRecMapId: null,
       shopFilter: '全部',
       weatherCity: '',
       weatherCache: {},
@@ -2116,6 +2160,23 @@
         return s;
       }
       return '';
+    }
+
+    function normalizePhotoAdjustParams(item) {
+      const rawX = Number(item && item.photoPositionX);
+      const rawY = Number(item && item.photoPositionY);
+      const rawS = Number(item && item.photoScale);
+      const scale = Number.isFinite(rawS) ? Math.min(3, Math.max(1, Math.round(rawS * 100) / 100)) : 1;
+      const posX = Number.isFinite(rawX) ? Math.min(100, Math.max(0, Math.round(rawX * 10) / 10)) : 50;
+      const posY = Number.isFinite(rawY) ? Math.min(100, Math.max(0, Math.round(rawY * 10) / 10)) : 50;
+      return { photoPositionX: posX, photoPositionY: posY, photoScale: scale };
+    }
+
+    function buildPhotoDisplayStyle(item) {
+      const { photoPositionX, photoPositionY, photoScale } = normalizePhotoAdjustParams(item);
+      const isDefault = photoPositionX === 50 && photoPositionY === 50 && photoScale === 1;
+      if (isDefault) return '';
+      return `object-position: ${photoPositionX}% ${photoPositionY}%; transform: scale(${photoScale}); transform-origin: ${photoPositionX}% ${photoPositionY}%;`;
     }
 
     function hasAnyTrips() {
@@ -2781,9 +2842,13 @@
 
       merged.daysMeta = Array.isArray(rawTrip.daysMeta) ? rawTrip.daysMeta : [];
       merged.flights = Array.isArray(rawTrip.flights) ? rawTrip.flights : [];
-      merged.itinerary = Array.isArray(rawTrip.itinerary) ? rawTrip.itinerary : [];
+      merged.itinerary = Array.isArray(rawTrip.itinerary) ? rawTrip.itinerary.map(it => ({
+        ...it,
+        ...normalizePhotoAdjustParams(it)
+      })) : [];
       merged.recommendations = Array.isArray(rawTrip.recommendations) ? rawTrip.recommendations.map(r => ({
         ...r,
+        ...normalizePhotoAdjustParams(r),
         memo: String(r.memo || r.notes || '').trim()
       })) : [];
       merged.shopping = Array.isArray(rawTrip.shopping) ? rawTrip.shopping : [];
@@ -3392,6 +3457,7 @@
       const activeTrip = getCurrentTrip();
       state.selectedDay = 'overview';
       state.recRegion = '全部';
+      state.openRecMapId = null;
       state.shopFilter = '全部';
       state.weatherCache = {};
       syncRuntimeStateWithTrip(activeTrip);
@@ -3884,6 +3950,7 @@
       appStore.activeTripId = target.tripId;
       state.selectedDay = 'overview';
       state.recRegion = '全部';
+      state.openRecMapId = null;
       state.shopFilter = '全部';
       state.weatherCache = {};
       syncRuntimeStateWithTrip(target);
@@ -4482,6 +4549,7 @@
       appStore.activeTripId = newTrip.tripId;
       state.selectedDay = 'overview';
       state.recRegion = '全部';
+      state.openRecMapId = null;
       state.shopFilter = '全部';
       state.weatherCache = {};
       syncRuntimeStateWithTrip(newTrip);
@@ -6204,21 +6272,234 @@
       const input = document.getElementById(`${prefix}-form-photo`);
       const wrap = document.getElementById(`${prefix}-photo-preview-wrap`);
       const img = document.getElementById(`${prefix}-photo-preview`);
+      const badge = document.getElementById(`${prefix}-photo-adjust-badge`);
       if (!input || !wrap || !img) return;
       const safeVal = sanitizePhotoUrl(input.value);
       if (safeVal) {
+        const adj = getFormPhotoAdjustValues(prefix);
         img.src = safeVal;
+        img.style.cssText = buildPhotoDisplayStyle(adj);
+        if (badge) {
+          const modified = adj.photoPositionX !== 50 || adj.photoPositionY !== 50 || adj.photoScale !== 1;
+          badge.classList.toggle('hidden', !modified);
+        }
         wrap.classList.remove('hidden');
       } else {
         img.src = '';
+        img.style.cssText = '';
+        if (badge) badge.classList.add('hidden');
         wrap.classList.add('hidden');
       }
+    }
+
+    function getFormPhotoAdjustValues(prefix) {
+      return normalizePhotoAdjustParams({
+        photoPositionX: document.getElementById(`${prefix}-form-photo-x`)?.value,
+        photoPositionY: document.getElementById(`${prefix}-form-photo-y`)?.value,
+        photoScale: document.getElementById(`${prefix}-form-photo-scale`)?.value
+      });
+    }
+
+    function setFormPhotoAdjustValues(prefix, adj) {
+      const norm = normalizePhotoAdjustParams(adj);
+      const xEl = document.getElementById(`${prefix}-form-photo-x`);
+      const yEl = document.getElementById(`${prefix}-form-photo-y`);
+      const sEl = document.getElementById(`${prefix}-form-photo-scale`);
+      if (xEl) xEl.value = String(norm.photoPositionX);
+      if (yEl) yEl.value = String(norm.photoPositionY);
+      if (sEl) sEl.value = String(norm.photoScale);
     }
 
     function clearFormPhoto(prefix) {
       const input = document.getElementById(`${prefix}-form-photo`);
       if (input) input.value = '';
+      setFormPhotoAdjustValues(prefix, { photoPositionX: 50, photoPositionY: 50, photoScale: 1 });
       previewFormPhoto(prefix);
+    }
+
+    const photoAdjustState = {
+      prefix: 'rec',
+      posX: 50,
+      posY: 50,
+      scale: 1,
+      initialized: false
+    };
+
+    function updatePhotoAdjustPreviewUI() {
+      const img = document.getElementById('photo-adjust-img');
+      const slider = document.getElementById('photo-adjust-scale-slider');
+      const readout = document.getElementById('photo-adjust-readout');
+      const norm = normalizePhotoAdjustParams({
+        photoPositionX: photoAdjustState.posX,
+        photoPositionY: photoAdjustState.posY,
+        photoScale: photoAdjustState.scale
+      });
+      photoAdjustState.posX = norm.photoPositionX;
+      photoAdjustState.posY = norm.photoPositionY;
+      photoAdjustState.scale = norm.photoScale;
+
+      if (img) {
+        img.style.objectPosition = `${norm.photoPositionX}% ${norm.photoPositionY}%`;
+        img.style.transform = `scale(${norm.photoScale})`;
+        img.style.transformOrigin = `${norm.photoPositionX}% ${norm.photoPositionY}%`;
+      }
+      if (slider) {
+        slider.value = String(norm.photoScale);
+      }
+      if (readout) {
+        readout.textContent = `${Math.round(norm.photoScale * 100)}% · (${Math.round(norm.photoPositionX)}%, ${Math.round(norm.photoPositionY)}%)`;
+      }
+    }
+
+    function bindPhotoAdjustGestures() {
+      if (photoAdjustState.initialized) return;
+      const viewport = document.getElementById('photo-adjust-viewport');
+      if (!viewport) return;
+      photoAdjustState.initialized = true;
+
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let originPosX = 50;
+      let originPosY = 50;
+      let isDragging = false;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+
+      function applyDragDelta(dx, dy) {
+        const rect = viewport.getBoundingClientRect();
+        const w = Math.max(rect.width, 1);
+        const h = Math.max(rect.height, 1);
+        const sensitivity = 100 / Math.max(photoAdjustState.scale, 1);
+        photoAdjustState.posX = Math.min(100, Math.max(0, originPosX - (dx / w) * sensitivity));
+        photoAdjustState.posY = Math.min(100, Math.max(0, originPosY - (dy / h) * sensitivity));
+        updatePhotoAdjustPreviewUI();
+      }
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        originPosX = photoAdjustState.posX;
+        originPosY = photoAdjustState.posY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        applyDragDelta(e.clientX - dragStartX, e.clientY - dragStartY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        photoAdjustState.scale = Math.min(3, Math.max(1, photoAdjustState.scale + delta));
+        updatePhotoAdjustPreviewUI();
+      }, { passive: false });
+
+      function getTouchDistance(t1, t2) {
+        const dx = t2.clientX - t1.clientX;
+        const dy = t2.clientY - t1.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      viewport.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          originPosX = photoAdjustState.posX;
+          originPosY = photoAdjustState.posY;
+        } else if (e.touches.length >= 2) {
+          isDragging = false;
+          pinchStartDist = Math.max(getTouchDistance(e.touches[0], e.touches[1]), 1);
+          pinchStartScale = photoAdjustState.scale;
+        }
+      }, { passive: false });
+
+      viewport.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          applyDragDelta(e.touches[0].clientX - dragStartX, e.touches[0].clientY - dragStartY);
+        } else if (e.touches.length >= 2 && pinchStartDist > 0) {
+          const curDist = getTouchDistance(e.touches[0], e.touches[1]);
+          photoAdjustState.scale = Math.min(3, Math.max(1, pinchStartScale * (curDist / pinchStartDist)));
+          updatePhotoAdjustPreviewUI();
+        }
+      }, { passive: false });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          isDragging = false;
+          pinchStartDist = 0;
+        } else if (e.touches.length === 1) {
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          originPosX = photoAdjustState.posX;
+          originPosY = photoAdjustState.posY;
+        }
+      });
+    }
+
+    function openPhotoAdjustModal(prefix) {
+      const safeUrl = sanitizePhotoUrl(document.getElementById(`${prefix}-form-photo`)?.value);
+      if (!safeUrl) {
+        showToast('請先貼上照片網址或上傳照片', true);
+        return;
+      }
+      bindPhotoAdjustGestures();
+      const cur = getFormPhotoAdjustValues(prefix);
+      photoAdjustState.prefix = prefix;
+      photoAdjustState.posX = cur.photoPositionX;
+      photoAdjustState.posY = cur.photoPositionY;
+      photoAdjustState.scale = cur.photoScale;
+
+      const img = document.getElementById('photo-adjust-img');
+      if (img) img.src = safeUrl;
+      updatePhotoAdjustPreviewUI();
+
+      const modal = document.getElementById('photo-adjust-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closePhotoAdjustModal() {
+      const modal = document.getElementById('photo-adjust-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function onPhotoAdjustSliderInput(val) {
+      photoAdjustState.scale = parseFloat(val) || 1;
+      updatePhotoAdjustPreviewUI();
+    }
+
+    function resetPhotoAdjustValues() {
+      photoAdjustState.posX = 50;
+      photoAdjustState.posY = 50;
+      photoAdjustState.scale = 1;
+      updatePhotoAdjustPreviewUI();
+    }
+
+    function applyPhotoAdjustModal() {
+      setFormPhotoAdjustValues(photoAdjustState.prefix, {
+        photoPositionX: photoAdjustState.posX,
+        photoPositionY: photoAdjustState.posY,
+        photoScale: photoAdjustState.scale
+      });
+      previewFormPhoto(photoAdjustState.prefix);
+      closePhotoAdjustModal();
+      showToast('已套用照片位置與縮放調整（請記得按儲存）');
     }
 
     function handlePhotoUpload(event, prefix) {
@@ -6242,6 +6523,7 @@
           const compressed = canvas.toDataURL('image/jpeg', 0.65);
           const input = document.getElementById(`${prefix}-form-photo`);
           if (input) input.value = compressed;
+          setFormPhotoAdjustValues(prefix, { photoPositionX: 50, photoPositionY: 50, photoScale: 1 });
           previewFormPhoto(prefix);
           showToast('照片已自動壓縮並載入！');
         };
@@ -6484,6 +6766,7 @@
         const safeTrans = escapeHtml(item.transport);
         const safeNote = escapeHtml(item.note);
         const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
+        const photoStyle = buildPhotoDisplayStyle(item);
         const isHotel = item.type === 'hotel';
         const fallbackQuery = [trip.regions?.[0], item.title].filter(Boolean).join(' ');
         const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.address || fallbackQuery)}`;
@@ -6492,7 +6775,7 @@
           <div class="bg-white rounded-2xl overflow-hidden shadow-sm border ${isHotel ? 'border-amber-300 ring-1 ring-amber-200/70' : 'border-stone-200/80'}">
             ${safePhoto ? `
               <div class="w-full h-36 bg-stone-100 relative overflow-hidden">
-                <img src="${safePhoto}" alt="${safeTitle}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
+                <img src="${safePhoto}" alt="${safeTitle}" style="${photoStyle}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
               </div>
             ` : ''}
             <div class="p-3.5">
@@ -6605,6 +6888,7 @@
         nameInput.value = item.title || '';
         addrInput.value = item.address || '';
         photoInput.value = item.photo || '';
+        setFormPhotoAdjustValues('itin', item);
         transInput.value = item.transport || '';
         noteInput.value = item.note || '';
       } else {
@@ -6615,6 +6899,7 @@
         nameInput.value = '';
         addrInput.value = '';
         photoInput.value = '';
+        setFormPhotoAdjustValues('itin', { photoPositionX: 50, photoPositionY: 50, photoScale: 1 });
         transInput.value = '';
         noteInput.value = '';
       }
@@ -6639,6 +6924,7 @@
       const title = document.getElementById('itin-form-title').value.trim();
       const address = document.getElementById('itin-form-address').value.trim();
       const photo = sanitizePhotoUrl(document.getElementById('itin-form-photo').value);
+      const photoAdj = photo ? getFormPhotoAdjustValues('itin') : { photoPositionX: 50, photoPositionY: 50, photoScale: 1 };
       const transport = document.getElementById('itin-form-transport').value.trim();
       const note = document.getElementById('itin-form-note').value.trim();
       if (!title) return;
@@ -6646,10 +6932,10 @@
       if (id) {
         const idx = trip.itinerary.findIndex(i => i.id === id);
         if (idx !== -1) {
-          trip.itinerary[idx] = { ...trip.itinerary[idx], day, time, type, title, address, photo, transport, note };
+          trip.itinerary[idx] = { ...trip.itinerary[idx], day, time, type, title, address, photo, ...photoAdj, transport, note };
         }
       } else {
-        trip.itinerary.push({ id: generateUniqueId('it'), day, time, type, title, address, photo, transport, note });
+        trip.itinerary.push({ id: generateUniqueId('it'), day, time, type, title, address, photo, ...photoAdj, transport, note });
       }
       if (saveState(['itinerary'])) {
         if (state.selectedDay !== 'overview') state.selectedDay = day;
@@ -7238,20 +7524,21 @@
 
     function setRecRegion(region) {
       state.recRegion = region;
-      closeRecMap();
+      state.openRecMapId = null;
       renderRecTabs();
       renderRecommendationsList();
     }
 
     function setRecCategory(cat) {
       state.recCategory = cat;
-      closeRecMap();
+      state.openRecMapId = null;
       renderRecTabs();
       renderRecommendationsList();
     }
 
     function setRecFoodSubFilter(sub) {
       state.recFoodSubFilter = sub;
+      state.openRecMapId = null;
       renderRecTabs();
       renderRecommendationsList();
     }
@@ -7347,7 +7634,14 @@
         const safeNote = escapeHtml(item.note || '');
         const safeMemo = escapeHtml(item.memo || '');
         const safePhoto = escapeHtml(sanitizePhotoUrl(item.photo));
+        const photoStyle = buildPhotoDisplayStyle(item);
         const isSelected = !!item.selected;
+        const isMapOpen = state.openRecMapId === item.id;
+        const fallbackQuery = [item.region, item.district, item.name].filter(Boolean).join(' ');
+        const searchTarget = item.address || fallbackQuery;
+        const encodedQuery = encodeURIComponent(searchTarget);
+        const embedMapUrl = isMapOpen ? `https://maps.google.com/maps?q=${encodedQuery}&t=&z=16&ie=UTF8&iwloc=&output=embed` : '';
+        const gmapExternalUrl = `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
         const borderClass = isSelected
           ? 'border-amber-400 ring-2 ring-amber-200/70 bg-amber-50/15'
           : 'border-stone-200/80 bg-white';
@@ -7358,9 +7652,9 @@
           <div data-rec-id="${escapeHtml(item.id)}" class="draggable-item rounded-2xl overflow-hidden shadow-sm border transition ${borderClass}">
             ${safePhoto ? `
               <div class="w-full h-36 bg-stone-100 relative overflow-hidden">
-                <img src="${safePhoto}" alt="${safeName}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
+                <img src="${safePhoto}" alt="${safeName}" style="${photoStyle}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" />
                 <button type="button" onclick="openRecModal('${safeId}')" class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/65 hover:bg-black/80 text-white text-[10px] font-bold backdrop-blur-xs whitespace-nowrap">
-                  📷 更換照片
+                  📷 調整 / 更換照片
                 </button>
               </div>
             ` : ''}
@@ -7401,8 +7695,8 @@
               ` : ''}
 
               <div class="grid grid-cols-3 gap-1.5 mt-3">
-                <button type="button" onclick="openRecMap('${safeId}')" class="py-2 px-1 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-gray-800 text-[11px] font-extrabold whitespace-nowrap transition">
-                  🗺️ 看地圖
+                <button type="button" onclick="toggleRecMap('${safeId}')" class="py-2 px-1 rounded-xl border text-[11px] font-extrabold whitespace-nowrap transition ${isMapOpen ? 'bg-purple-100 border-[#6D5BBA] text-[#6D5BBA]' : 'bg-stone-50 hover:bg-stone-100 border-stone-200 text-gray-800'}">
+                  ${isMapOpen ? '🗺️ 收起地圖' : '🗺️ 看地圖'}
                 </button>
                 <button type="button" onclick="openScheduleModal('${safeId}')" class="py-2 px-1 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-[11px] font-extrabold whitespace-nowrap shadow-2xs transition">
                   📅 排入行程
@@ -7412,6 +7706,20 @@
                 </button>
               </div>
             </div>
+
+            ${isMapOpen ? `
+              <div id="rec-inline-map-${escapeHtml(item.id)}" class="border-t-2 border-[#6D5BBA] bg-white">
+                <div class="w-full h-48 bg-stone-100">
+                  <iframe class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedMapUrl}"></iframe>
+                </div>
+                <div class="px-3.5 py-2.5 bg-purple-50/80 flex items-center justify-between gap-2 text-xs">
+                  <span class="text-gray-700 truncate flex-1 font-medium">📍 ${escapeHtml(searchTarget)}</span>
+                  <a href="${gmapExternalUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#C8963E] text-white font-bold whitespace-nowrap shadow-xs">
+                    開啟 Google Maps ↗
+                  </a>
+                </div>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -7446,25 +7754,34 @@
       }
     }
 
+    function toggleRecMap(id) {
+      if (state.openRecMapId === id) {
+        closeRecMap();
+        return;
+      }
+      openRecMap(id);
+    }
+
     function openRecMap(id) {
       const trip = getCurrentTrip();
       const item = (trip.recommendations || []).find(i => i.id === id);
       if (!item) return;
-      const fallbackQuery = [item.region, item.district, item.name].filter(Boolean).join(' ');
-      const searchTarget = item.address || fallbackQuery;
-      const q = encodeURIComponent(searchTarget);
-      document.getElementById('rec-map-title').textContent = `🗺️ ${item.name}`;
-      document.getElementById('rec-map-addr').textContent = searchTarget;
-      document.getElementById('rec-map-iframe').src = `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
-      document.getElementById('rec-map-gmap').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
-      document.getElementById('rec-map-drawer').classList.remove('hidden');
+      if (state.openRecMapId && state.openRecMapId !== id) {
+        const prevBox = document.getElementById(`rec-inline-map-${state.openRecMapId}`);
+        const prevIframe = prevBox ? prevBox.querySelector('iframe') : null;
+        if (prevIframe) prevIframe.src = '';
+      }
+      state.openRecMapId = id;
+      renderRecommendationsList();
     }
 
     function closeRecMap() {
-      const drawer = document.getElementById('rec-map-drawer');
-      const iframe = document.getElementById('rec-map-iframe');
-      if (drawer) drawer.classList.add('hidden');
-      if (iframe) iframe.src = '';
+      if (!state.openRecMapId) return;
+      const prevBox = document.getElementById(`rec-inline-map-${state.openRecMapId}`);
+      const prevIframe = prevBox ? prevBox.querySelector('iframe') : null;
+      if (prevIframe) prevIframe.src = '';
+      state.openRecMapId = null;
+      renderRecommendationsList();
     }
 
     async function lookupRecAddressWithGoogleMaps() {
@@ -7554,6 +7871,7 @@
         nameInput.value = item.name || '';
         addrInput.value = item.address || '';
         photoInput.value = item.photo || '';
+        setFormPhotoAdjustValues('rec', item);
         noteInput.value = item.note || '';
         if (memoInput) memoInput.value = item.memo || '';
       } else {
@@ -7567,6 +7885,7 @@
         nameInput.value = '';
         addrInput.value = '';
         photoInput.value = '';
+        setFormPhotoAdjustValues('rec', { photoPositionX: 50, photoPositionY: 50, photoScale: 1 });
         noteInput.value = '';
         if (memoInput) memoInput.value = '';
       }
@@ -7593,6 +7912,7 @@
       const name = document.getElementById('rec-form-name').value.trim();
       const address = document.getElementById('rec-form-address').value.trim();
       const photo = sanitizePhotoUrl(document.getElementById('rec-form-photo').value);
+      const photoAdj = photo ? getFormPhotoAdjustValues('rec') : { photoPositionX: 50, photoPositionY: 50, photoScale: 1 };
       const note = document.getElementById('rec-form-note').value.trim();
       const memo = (document.getElementById('rec-form-memo')?.value || '').trim();
       if (!name) return;
@@ -7600,7 +7920,7 @@
       if (id) {
         const idx = trip.recommendations.findIndex(i => i.id === id);
         if (idx !== -1) {
-          trip.recommendations[idx] = { ...trip.recommendations[idx], region, category, subType, selected, district, name, address, photo, note, memo };
+          trip.recommendations[idx] = { ...trip.recommendations[idx], region, category, subType, selected, district, name, address, photo, ...photoAdj, note, memo };
         }
       } else {
         trip.recommendations.unshift({
@@ -7613,6 +7933,7 @@
           name,
           address,
           photo,
+          ...photoAdj,
           note,
           memo
         });
@@ -7838,6 +8159,7 @@
       const target = trip.recommendations.find(i => i.id === id);
       openDeleteConfirmModal(`確定要刪除「${target ? target.name : '此推薦項目'}」？`, '刪除後可點擊上方「復原刪除」立即還原。', () => {
         lastDeletedSnapshot = createUndoSnapshot('刪除推薦');
+        if (state.openRecMapId === id) state.openRecMapId = null;
         trip.recommendations = trip.recommendations.filter(i => i.id !== id);
         if (saveState(['recommendations'])) {
           renderRecTabs();
@@ -7875,6 +8197,7 @@
       if (!item) return;
 
       const combinedNote = [item.note, item.memo].filter(Boolean).join('｜');
+      const photoAdj = normalizePhotoAdjustParams(item);
       trip.itinerary.push({
         id: generateUniqueId('it'),
         day,
@@ -7883,6 +8206,7 @@
         title: item.name,
         address: item.address || [item.region, item.district, item.name].filter(Boolean).join(' '),
         photo: item.photo || '',
+        ...photoAdj,
         transport: item.district ? `鄰近 ${item.district}` : '',
         note: combinedNote
       });
