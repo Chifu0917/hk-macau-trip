@@ -862,10 +862,10 @@
       <div class="mb-4 p-3 rounded-2xl bg-white border border-purple-200/80 shadow-2xs flex items-center justify-between gap-2 overflow-hidden">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="text-[11px] font-black text-[#4A3B8C] whitespace-nowrap truncate">
-            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.16-safe-area-compact-theme</span>
+            <span>🏷️ 版本：</span><span id="tools-version-label" class="font-mono">v1.3.18-theme-palettes</span>
           </div>
           <div id="tools-build-date" class="text-[10px] text-gray-500 font-medium whitespace-nowrap truncate">
-            更新：2026/12/10 15:28
+            更新：2026/12/11 09:08
           </div>
         </div>
         <button type="button" onclick="forceReloadLatestVersion()" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#6D5BBA] border border-purple-200 text-[11px] font-extrabold whitespace-nowrap shrink-0 active:scale-95 transition">
@@ -1161,40 +1161,93 @@
         </div>
         <form onsubmit="saveFlightItem(event)" class="space-y-3">
           <input type="hidden" id="flight-form-id" />
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">搭乘日期 *</label>
-              <select id="flight-form-day" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs font-bold"></select>
+          <div class="p-3 rounded-2xl bg-gradient-to-r from-purple-50/90 to-amber-50/80 border border-purple-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-[#6D5BBA]">🔍 航班資訊自動查詢（參考班表）</span>
+              <button type="button" onclick="toggleFlightApiKeyBox()" class="text-[10px] font-extrabold text-[#C8963E] hover:underline">⚙️ 設定免費 API Key</button>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">搭乘日期 *</label>
+                <select id="flight-form-day" onchange="syncFlightDatesFromDaySelect()" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">航班編號 (查詢用)</label>
+                <input id="flight-form-number" type="text" maxlength="10" oninput="onFlightNumberLookupInput(this)" placeholder="例: BR851" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-black uppercase tracking-wider focus:outline-none focus:border-[#6D5BBA]" />
+              </div>
+            </div>
+            <button id="flight-lookup-btn" type="button" onclick="lookupFlightScheduleInfo()" class="w-full py-2 px-3 rounded-xl bg-[#6D5BBA] hover:bg-[#4A3B8C] text-white text-xs font-extrabold shadow-2xs active:scale-95 transition">
+              🔍 查詢並自動填入
+            </button>
+            <div id="flight-api-key-box" class="hidden pt-2 border-t border-purple-200/70 space-y-1.5">
+              <div class="text-[10px] text-gray-600 leading-relaxed">
+                支援 <strong>AirLabs 免費方案</strong>（每月 1,000 次免費額度，免信用卡）。API Key 僅儲存在您的瀏覽器本機，不會寫入 GitHub 公開程式碼：
+              </div>
+              <div class="flex gap-1.5">
+                <input id="flight-airlabs-key-input" type="password" placeholder="貼上 AirLabs API Key" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-mono" />
+                <button type="button" onclick="saveFlightAirlabsApiKey()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-amber-950 font-extrabold text-[11px] shrink-0">儲存 Key</button>
+              </div>
+            </div>
+            <div id="flight-lookup-status" class="hidden p-2.5 rounded-xl text-[11px] leading-relaxed"></div>
+            <div id="flight-lookup-choices" class="hidden space-y-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1">航程標籤 *</label>
-              <input id="flight-form-badge" type="text" required placeholder="例: 去程航班・EVA AIR" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs font-bold" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">航空公司與班號 *</label>
-              <input id="flight-form-airline" type="text" required placeholder="例: 長榮航空 BR198" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs font-bold" />
+              <input id="flight-form-badge" type="text" required oninput="markFlightFormManuallyEdited()" placeholder="例: 去程航班・EVA AIR" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs font-bold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-gray-700 mb-1">飛行時間</label>
-              <input id="flight-form-duration" type="text" placeholder="例: 3h 15m 直飛" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs" />
+              <input id="flight-form-duration" type="text" oninput="markFlightFormManuallyEdited()" placeholder="例: 3h 15m 直飛" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs" />
             </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">航空公司名稱與航班編號 *</label>
+            <input id="flight-form-airline" type="text" required oninput="markFlightFormManuallyEdited()" placeholder="例: 長榮航空 BR851" class="w-full px-3 py-2 bg-stone-50 border border-gray-200 rounded-xl text-xs font-bold" />
           </div>
           <div class="p-3 rounded-2xl bg-purple-50/60 border border-purple-200/80 space-y-2">
             <div class="text-xs font-black text-[#6D5BBA]">🛫 出發資訊</div>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="flight-form-deptime" type="time" required class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold" />
-              <input id="flight-form-depcode" type="text" required maxlength="5" placeholder="TPE" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-black uppercase text-center" />
-              <input id="flight-form-depairport" type="text" required placeholder="桃園國際機場" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-gray-600 mb-0.5">出發日期</label>
+                <input id="flight-form-depdate" type="text" maxlength="10" oninput="formatTripDateInput(this); markFlightFormManuallyEdited();" onblur="finalizeTripDateInput(this)" placeholder="YYYY/MM/DD" class="w-full px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-600 mb-0.5">預定起飛時間 *</label>
+                <input id="flight-form-deptime" type="time" required oninput="markFlightFormManuallyEdited()" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-12 gap-2">
+              <input id="flight-form-depcode" type="text" required maxlength="5" oninput="markFlightFormManuallyEdited()" placeholder="TPE" class="col-span-3 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-black uppercase text-center" />
+              <input id="flight-form-depairport" type="text" required oninput="markFlightFormManuallyEdited()" placeholder="桃園國際機場" class="col-span-6 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs" />
+              <input id="flight-form-depterminal" type="text" maxlength="10" oninput="markFlightFormManuallyEdited()" placeholder="航廈(選填)" class="col-span-3 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs text-center" />
             </div>
           </div>
           <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
             <div class="text-xs font-black text-[#C8963E]">🛬 抵達資訊</div>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="flight-form-arrtime" type="time" required class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold" />
-              <input id="flight-form-arrcode" type="text" required maxlength="5" placeholder="NRT" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-black uppercase text-center" />
-              <input id="flight-form-arrairport" type="text" required placeholder="成田國際機場" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-gray-600 mb-0.5">抵達日期 (跨日自動+1)</label>
+                <input id="flight-form-arrdate" type="text" maxlength="10" oninput="formatTripDateInput(this); markFlightFormManuallyEdited();" onblur="finalizeTripDateInput(this)" placeholder="YYYY/MM/DD" class="w-full px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold font-mono" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-600 mb-0.5">預定抵達時間 *</label>
+                <input id="flight-form-arrtime" type="time" required oninput="markFlightFormManuallyEdited()" class="px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-12 gap-2">
+              <input id="flight-form-arrcode" type="text" required maxlength="5" oninput="markFlightFormManuallyEdited()" placeholder="NRT" class="col-span-3 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-black uppercase text-center" />
+              <input id="flight-form-arrairport" type="text" required oninput="markFlightFormManuallyEdited()" placeholder="成田國際機場" class="col-span-6 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs" />
+              <input id="flight-form-arrterminal" type="text" maxlength="10" oninput="markFlightFormManuallyEdited()" placeholder="航廈(選填)" class="col-span-3 px-2 py-1.5 rounded-xl bg-white border border-gray-200 text-xs text-center" />
+            </div>
+          </div>
+          <div id="flight-overwrite-confirm-box" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-300 space-y-2 text-xs">
+            <div class="font-black text-amber-950">⚠️ 偵測到表單已有修改或既有航班資料</div>
+            <p class="text-[11px] text-amber-900 leading-relaxed">為避免未經確認覆蓋您的資料，請確認是否要以查詢到的參考班表覆蓋目前欄位？</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="cancelPendingFlightAutofill()" class="flex-1 py-1.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold">保留原資料</button>
+              <button type="button" onclick="confirmPendingFlightAutofill()" class="flex-1 py-1.5 rounded-xl bg-[#C8963E] text-white font-black">確認覆蓋帶入</button>
             </div>
           </div>
           <div class="flex gap-2 pt-2">
@@ -1497,15 +1550,9 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-gray-700 mb-1">主題配色風格</label>
-            <select id="trip-form-theme" onchange="onTripThemePresetChange()" class="w-full px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold">
-              <option value="wanderia">✨ Wanderia 薰衣草星光</option>
-              <option value="xmas">🎄 聖誕綠紅</option>
-              <option value="sakura">🌸 櫻花粉靛</option>
-              <option value="ocean">🌊 湛藍晴海</option>
-              <option value="royal">👑 皇家紫金</option>
-              <option value="custom">🎨 自訂 Hex 色碼</option>
-            </select>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">主題配色風格（點擊卡片預覽套用）</label>
+            <input type="hidden" id="trip-form-theme" value="wanderia" />
+            <div id="trip-theme-cards-grid" class="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-0.5 p-1 rounded-xl bg-white border border-gray-200"></div>
           </div>
 
           <div id="trip-custom-hex-box" class="hidden grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-white border border-stone-200">
@@ -1970,9 +2017,10 @@
   </div>
 
   <script>
-    const WANDERIA_APP_VERSION = 'v1.3.16-safe-area-compact-theme';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/10 15:28';
+    const WANDERIA_APP_VERSION = 'v1.3.18-theme-palettes';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/11 09:08';
     const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
+    const AIRLABS_API_KEY_STORAGE_KEY = 'wanderia_airlabs_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAT6Rb4wh9uDx45gjXBF52sWp32jCp4J-g",
       authDomain: "wanderia-a1b45.firebaseapp.com",
@@ -2193,11 +2241,26 @@
     }
 
     const THEME_PRESETS = {
-      wanderia: { primary: '#6D5BBA', dark: '#4A3B8C', accent: '#C8963E', accentDark: '#9A7026' },
-      xmas: { primary: '#01633A', dark: '#01492B', accent: '#A8102A', accentDark: '#840B20' },
-      sakura: { primary: '#1E3A8A', dark: '#172554', accent: '#DB2777', accentDark: '#BE185D' },
-      ocean: { primary: '#0369A1', dark: '#075985', accent: '#EA580C', accentDark: '#C2410C' },
-      royal: { primary: '#4C1D95', dark: '#3B0764', accent: '#B45309', accentDark: '#92400E' }
+      wanderia: { label: '✨ Wanderia 薰衣草星光', primary: '#6D5BBA', dark: '#4A3B8C', accent: '#C8963E', accentDark: '#9A7026', bg: '#FAF7F2' },
+      sakura: { label: '🌸 Sakura 櫻花物語', primary: '#C4778D', dark: '#86465E', accent: '#E8B7A3', accentDark: '#B37E69', bg: '#FFF6F7' },
+      matcha: { label: '🍵 Matcha 抹茶日和', primary: '#71865A', dark: '#425B38', accent: '#C5A46D', accentDark: '#967744', bg: '#F6F7EF' },
+      seoul: { label: '🌆 Seoul 首爾暮光', primary: '#414F78', dark: '#293653', accent: '#D99AB5', accentDark: '#A66A84', bg: '#F7F4FA' },
+      milktea: { label: '🧋 Milk Tea 奶茶漫旅', primary: '#A18470', dark: '#705748', accent: '#C8A477', accentDark: '#96764E', bg: '#FAF5EE' },
+      santorini: { label: '🏛️ Santorini 愛琴海之夢', primary: '#3979B9', dark: '#234C83', accent: '#E6C28D', accentDark: '#B3905E', bg: '#F2F8FC' },
+      ocean: { label: '🌊 Ocean 蔚藍海岸', primary: '#278C9A', dark: '#15566D', accent: '#9BCBC5', accentDark: '#679993', bg: '#EFF9F8' },
+      sunset: { label: '🌅 Sunset 落日餘暉', primary: '#C46B62', dark: '#923F50', accent: '#E8B36F', accentDark: '#B58142', bg: '#FFF5ED' },
+      tropical: { label: '🌴 Tropical 熱帶雨林', primary: '#397D68', dark: '#205343', accent: '#D8B75D', accentDark: '#A38534', bg: '#F1F7F2' },
+      parisian: { label: '🥐 Parisian 巴黎情書', primary: '#87465D', dark: '#512B3D', accent: '#D4AD91', accentDark: '#A17B61', bg: '#FAF3F5' },
+      royal: { label: '👑 Royal 皇家古典', primary: '#304D72', dark: '#192C49', accent: '#C8A55C', accentDark: '#967635', bg: '#F5F3ED' },
+      tuscany: { label: '🌻 Tuscany 托斯卡尼', primary: '#A55F43', dark: '#713D2C', accent: '#B9A66B', accentDark: '#877642', bg: '#FAF4E9' },
+      champagne: { label: '🥂 Champagne 香檳微光', primary: '#93816B', dark: '#5F5141', accent: '#DFC99E', accentDark: '#AB956C', bg: '#FCF9F1' },
+      christmas: { label: '🎄 Christmas 聖誕頌歌', primary: '#245B47', dark: '#163B30', accent: '#C99085', accentDark: '#966157', bg: '#FAF7EF' },
+      xmas: { label: '🎅 經典聖誕綠紅', primary: '#01633A', dark: '#01492B', accent: '#A8102A', accentDark: '#840B20', bg: '#FAF7F2' },
+      aurora: { label: '🌌 Aurora 極光之境', primary: '#475A88', dark: '#242A50', accent: '#73C6B6', accentDark: '#479485', bg: '#F2F5FA' },
+      maple: { label: '🍁 Maple 楓葉絮語', primary: '#AE5141', dark: '#76372F', accent: '#D9AB65', accentDark: '#A67B3A', bg: '#FFF6EB' },
+      snowfall: { label: '❄️ Snowfall 冬日初雪', primary: '#7693B2', dark: '#425C80', accent: '#C5D9E8', accentDark: '#8CA3B5', bg: '#F5F9FD' },
+      midnight: { label: '🌃 Midnight 午夜霓虹', primary: '#37335E', dark: '#201D39', accent: '#B279B3', accentDark: '#824E83', bg: '#F5F2FA' },
+      celestial: { label: '🌙 Celestial 星月秘境', primary: '#66548D', dark: '#3D315F', accent: '#D6B5C9', accentDark: '#A38397', bg: '#F8F4FC' }
     };
 
     const CURRENCY_CATALOG = {
@@ -2217,6 +2280,115 @@
       VND: { flag: '🇻🇳', name: '越南盾', defaultRate: 0.00127, step: 10000, chips: [50000, 100000, 200000, 500000, 1000000] },
       CHF: { flag: '🇨🇭', name: '瑞士法郎', defaultRate: 36.6, step: 1, chips: [10, 20, 50, 100, 200] },
       CZK: { flag: '🇨🇿', name: '捷克克朗', defaultRate: 1.38, step: 50, chips: [100, 200, 500, 1000, 2000] }
+    };
+
+    const AIRLINE_NAME_CATALOG = {
+      BR: '長榮航空',
+      CI: '中華航空',
+      JX: '星宇航空',
+      IT: '台灣虎航',
+      AE: '華信航空',
+      B7: '立榮航空',
+      CX: '國泰航空',
+      UO: '香港快運',
+      HX: '香港航空',
+      NX: '澳門航空',
+      JL: '日本航空',
+      NH: '全日空',
+      MM: '樂桃航空',
+      GK: '捷星日本',
+      KE: '大韓航空',
+      OZ: '韓亞航空',
+      '7C': '濟州航空',
+      LJ: '真航空',
+      TW: '德威航空',
+      BX: '釜山航空',
+      SQ: '新加坡航空',
+      TR: '酷航',
+      TG: '泰國國際航空',
+      FD: '亞洲航空',
+      VN: '越南航空',
+      VJ: '越捷航空',
+      PR: '菲律賓航空',
+      MH: '馬來西亞航空',
+      AK: '亞洲航空',
+      CA: '中國國際航空',
+      MU: '中國東方航空',
+      CZ: '中國南方航空',
+      HU: '海南航空',
+      NZ: '紐西蘭航空',
+      QF: '澳洲航空',
+      BA: '英國航空',
+      AF: '法國航空',
+      LH: '漢莎航空',
+      KL: '荷蘭皇家航空',
+      LX: '瑞士國際航空',
+      EK: '阿聯酋航空',
+      QR: '卡達航空',
+      UA: '聯合航空',
+      DL: '達美航空',
+      AA: '美國航空',
+      AC: '加拿大航空'
+    };
+
+    const AIRPORT_NAME_CATALOG = {
+      TPE: '桃園國際機場',
+      TSA: '台北松山機場',
+      RMQ: '台中國際機場',
+      KHH: '高雄國際機場',
+      HKG: '香港國際機場',
+      MFM: '澳門國際機場',
+      NRT: '成田國際機場',
+      HND: '東京羽田機場',
+      KIX: '關西國際機場',
+      ITM: '大阪伊丹機場',
+      NGO: '中部國際機場',
+      CTS: '新千歲機場',
+      FUK: '福岡機場',
+      OKA: '那霸機場',
+      ICN: '仁川國際機場',
+      GMP: '金浦國際機場',
+      PUS: '金海國際機場',
+      CJU: '濟州國際機場',
+      SIN: '新加坡樟宜機場',
+      BKK: '蘇凡納布國際機場',
+      DMK: '廊曼國際機場',
+      CNX: '清邁國際機場',
+      SGN: '新山一國際機場',
+      HAN: '內排國際機場',
+      DAD: '峴港國際機場',
+      KUL: '吉隆坡國際機場',
+      MNL: '尼諾伊·艾奎諾國際機場',
+      PVG: '上海浦東國際機場',
+      SHA: '上海虹橋國際機場',
+      PEK: '北京首都國際機場',
+      PKX: '北京大興國際機場',
+      CAN: '廣州白雲國際機場',
+      SZX: '深圳寶安國際機場',
+      CTU: '成都雙流國際機場',
+      TFU: '成都天府國際機場',
+      CKG: '重慶江北國際機場',
+      AKL: '奧克蘭國際機場',
+      CHC: '基督城國際機場',
+      ZQN: '皇后鎮機場',
+      SYD: '雪梨金斯福德·史密斯機場',
+      MEL: '墨爾本機場',
+      BNE: '布里斯本機場',
+      LHR: '倫敦希斯洛機場',
+      LGW: '倫敦蓋威克機場',
+      CDG: '巴黎戴高樂機場',
+      FRA: '法蘭克福機場',
+      AMS: '阿姆斯特丹史基浦機場',
+      ZRH: '蘇黎世機場',
+      PRG: '布拉格瓦茨拉夫·哈維爾機場',
+      DXB: '杜拜國際機場',
+      DOH: '哈馬德國際機場',
+      LAX: '洛杉磯國際機場',
+      SFO: '舊金山國際機場',
+      JFK: '紐約甘迺迪國際機場',
+      SEA: '西雅圖-塔科馬國際機場',
+      YVR: '溫哥華國際機場',
+      YYZ: '多倫多皮爾遜國際機場'
     };
 
     const WEATHER_PRESETS = {
@@ -3538,7 +3710,8 @@
           primary: p,
           dark: shadeHex(p, -22),
           accent: a,
-          accentDark: shadeHex(a, -22)
+          accentDark: shadeHex(a, -22),
+          bg: '#FAF7F2'
         };
       }
       return THEME_PRESETS[trip.theme] || THEME_PRESETS.wanderia;
@@ -3546,6 +3719,7 @@
 
     function applyTripThemeToUI() {
       const c = getActiveThemeColors();
+      const bgWarm = c.bg || '#FAF7F2';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', c.primary);
       if (document.documentElement) {
@@ -3577,8 +3751,10 @@
             --emerald-dark: ${c.dark};
             --crimson-main: ${c.accent};
             --crimson-dark: ${c.accentDark};
+            --bg-warm: ${bgWarm};
           }
           html { background-color: ${c.primary} !important; }
+          .app-shell { background-color: ${bgWarm} !important; }
           .bg-\\[\\#6D5BBA\\] { background-color: ${c.primary} !important; }
           .hover\\:bg-\\[\\#4A3B8C\\]:hover { background-color: ${c.dark} !important; }
           .text-\\[\\#6D5BBA\\] { color: ${c.primary} !important; }
@@ -3754,6 +3930,52 @@
       });
     }
 
+    function selectTripThemeCard(themeKey) {
+      const hiddenInp = document.getElementById('trip-form-theme');
+      if (hiddenInp) hiddenInp.value = themeKey || 'wanderia';
+      renderTripThemeCards();
+      onTripThemePresetChange();
+    }
+
+    function renderTripThemeCards() {
+      const grid = document.getElementById('trip-theme-cards-grid');
+      const hiddenInp = document.getElementById('trip-form-theme');
+      if (!grid || !hiddenInp) return;
+      const selectedKey = hiddenInp.value || 'wanderia';
+
+      const presetEntries = Object.entries(THEME_PRESETS).map(([key, cfg]) => {
+        const isSelected = selectedKey === key;
+        return `
+          <button type="button" onclick="selectTripThemeCard('${key}')"
+            class="p-2 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 ${isSelected ? 'border-gray-900 ring-2 ring-gray-900/20 shadow-xs' : 'border-stone-200 hover:border-gray-400'}"
+            style="background-color: ${cfg.bg || '#FAF7F2'};">
+            <div class="w-full h-4 rounded-lg shadow-inner flex items-center justify-end px-1.5"
+              style="background: linear-gradient(135deg, ${cfg.primary} 0%, ${cfg.dark} 62%, ${cfg.accent} 100%);">
+              ${isSelected ? '<span class="text-[9px] font-black text-white drop-shadow-xs">✓</span>' : ''}
+            </div>
+            <div class="text-[10px] font-black text-gray-900 leading-tight truncate">${escapeHtml(cfg.label || key)}</div>
+          </button>
+        `;
+      });
+
+      const isCustomSelected = selectedKey === 'custom';
+      const customP = normalizeHexCode(document.getElementById('trip-form-hex1')?.value) || '#6D5BBA';
+      const customA = normalizeHexCode(document.getElementById('trip-form-hex2')?.value) || '#C8963E';
+      const customD = shadeHex(customP, -22);
+      const customCard = `
+        <button type="button" onclick="selectTripThemeCard('custom')"
+          class="p-2 rounded-xl border text-left transition flex flex-col justify-between gap-1.5 bg-stone-50 ${isCustomSelected ? 'border-gray-900 ring-2 ring-gray-900/20 shadow-xs' : 'border-stone-200 hover:border-gray-400'}">
+          <div class="w-full h-4 rounded-lg shadow-inner flex items-center justify-end px-1.5"
+            style="background: linear-gradient(135deg, ${customP} 0%, ${customD} 62%, ${customA} 100%);">
+            ${isCustomSelected ? '<span class="text-[9px] font-black text-white drop-shadow-xs">✓</span>' : ''}
+          </div>
+          <div class="text-[10px] font-black text-gray-900 leading-tight truncate">🎨 自訂 Hex 色碼</div>
+        </button>
+      `;
+
+      grid.innerHTML = presetEntries.join('') + customCard;
+    }
+
     function onTripThemePresetChange() {
       const val = document.getElementById('trip-form-theme').value;
       const box = document.getElementById('trip-custom-hex-box');
@@ -3764,6 +3986,7 @@
       const picker = document.getElementById(`trip-form-hex${idx}-picker`);
       const text = document.getElementById(`trip-form-hex${idx}`);
       if (picker && text) text.value = picker.value.toUpperCase();
+      renderTripThemeCards();
     }
 
     function syncPickerFromHex(idx) {
@@ -3771,6 +3994,7 @@
       const text = document.getElementById(`trip-form-hex${idx}`);
       const valid = normalizeHexCode(text && text.value);
       if (picker && valid) picker.value = valid;
+      renderTripThemeCards();
     }
 
     function resetTripCreatorForm() {
@@ -3794,6 +4018,7 @@
       document.getElementById('trip-form-hex1-picker').value = '#6D5BBA';
       document.getElementById('trip-form-hex2').value = '#C8963E';
       document.getElementById('trip-form-hex2-picker').value = '#C8963E';
+      renderTripThemeCards();
       onTripThemePresetChange();
     }
 
@@ -3918,6 +4143,7 @@
       document.getElementById('trip-form-hex1-picker').value = pHex;
       document.getElementById('trip-form-hex2').value = aHex;
       document.getElementById('trip-form-hex2-picker').value = aHex;
+      renderTripThemeCards();
       onTripThemePresetChange();
     }
 
@@ -6116,7 +6342,7 @@
           <div class="flex items-center justify-between gap-2 pb-2.5">
             <div>
               <div class="text-xl font-black tracking-tight">${escapeHtml(f.depTime)}</div>
-              <div class="text-xs font-extrabold text-purple-100">${escapeHtml(f.depCode)}</div>
+              <div class="text-xs font-extrabold text-purple-100">${escapeHtml(f.depCode)}${f.depTerminal ? ` · ${escapeHtml(f.depTerminal)}` : ''}</div>
               <div class="text-[10px] text-white/80">${escapeHtml(f.depAirport)}</div>
             </div>
             <div class="flex-1 flex flex-col items-center px-2">
@@ -6130,8 +6356,8 @@
               </div>
             </div>
             <div class="text-right">
-              <div class="text-xl font-black tracking-tight">${escapeHtml(f.arrTime)}</div>
-              <div class="text-xs font-extrabold text-purple-100">${escapeHtml(f.arrCode)}</div>
+              <div class="text-xl font-black tracking-tight">${escapeHtml(f.arrTime)}${f.arrNextDay ? ' <span class="text-[10px] font-black text-amber-200">+1</span>' : ''}</div>
+              <div class="text-xs font-extrabold text-purple-100">${escapeHtml(f.arrCode)}${f.arrTerminal ? ` · ${escapeHtml(f.arrTerminal)}` : ''}</div>
               <div class="text-[10px] text-white/80">${escapeHtml(f.arrAirport)}</div>
             </div>
           </div>
@@ -6174,7 +6400,7 @@
             <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200/70 flex items-center justify-between gap-2 text-[11px]">
               <span class="font-extrabold text-[#C8963E] truncate">✈️ ${escapeHtml(fl.airline)}</span>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="font-bold text-gray-700">${escapeHtml(fl.depTime)} ${escapeHtml(fl.depCode)} → ${escapeHtml(fl.arrTime)} ${escapeHtml(fl.arrCode)}</span>
+                <span class="font-bold text-gray-700">${escapeHtml(fl.depTime)} ${escapeHtml(fl.depCode)} → ${escapeHtml(fl.arrTime)}${fl.arrNextDay ? '+1' : ''} ${escapeHtml(fl.arrCode)}</span>
                 <button type="button" onclick="openFlightModal('${escapeJsAttr(fl.id)}')" class="px-1.5 py-0.5 rounded bg-white text-[10px] font-bold text-gray-600 border border-gray-200">編輯</button>
               </div>
             </div>
@@ -6447,6 +6673,410 @@
       });
     }
 
+    let flightFormManuallyTouched = false;
+    let flightLookupCandidates = [];
+    let pendingFlightAutofillCandidate = null;
+
+    function getFlightAirlabsApiKey() {
+      try {
+        return localStorage.getItem(AIRLABS_API_KEY_STORAGE_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveFlightAirlabsApiKey() {
+      const inp = document.getElementById('flight-airlabs-key-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      try {
+        if (val) {
+          localStorage.setItem(AIRLABS_API_KEY_STORAGE_KEY, val);
+          showToast('已儲存 AirLabs 免費 API Key（僅存於本機）');
+        } else {
+          localStorage.removeItem(AIRLABS_API_KEY_STORAGE_KEY);
+          showToast('已清除 AirLabs API Key');
+        }
+      } catch (e) {}
+    }
+
+    function toggleFlightApiKeyBox() {
+      const box = document.getElementById('flight-api-key-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      const inp = document.getElementById('flight-airlabs-key-input');
+      if (inp && !box.classList.contains('hidden')) {
+        inp.value = getFlightAirlabsApiKey();
+      }
+    }
+
+    function normalizeFlightCodeInput(raw) {
+      return String(raw || '').replace(/\s+/g, '').toUpperCase();
+    }
+
+    function onFlightNumberLookupInput(el) {
+      if (!el) return;
+      el.value = normalizeFlightCodeInput(el.value);
+    }
+
+    function markFlightFormManuallyEdited() {
+      flightFormManuallyTouched = true;
+    }
+
+    function resolveIsoDateForTripDay(dayMmDd) {
+      const trip = hasAnyTrips() ? getCurrentTrip() : null;
+      const cleanDay = String(dayMmDd || '').trim();
+      const m = cleanDay.match(/^(\d{2})\/(\d{2})$/);
+      if (!m) return '';
+      const monthNum = parseInt(m[1], 10);
+      const dayNum = parseInt(m[2], 10);
+      if (trip && trip.startDate) {
+        const start = new Date(trip.startDate + 'T00:00:00');
+        if (!isNaN(start.getTime())) {
+          let year = start.getFullYear();
+          if (monthNum < (start.getMonth() + 1) && trip.endDate) {
+            const end = new Date(trip.endDate + 'T00:00:00');
+            if (!isNaN(end.getTime()) && end.getFullYear() > year) {
+              year = end.getFullYear();
+            }
+          }
+          return `${year}-${String(monthNum).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+        }
+      }
+      const nowYear = new Date().getFullYear();
+      return `${nowYear}-${String(monthNum).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    }
+
+    function addDaysToIsoDate(isoDate, deltaDays) {
+      if (!isoDate) return '';
+      const dt = new Date(isoDate + 'T00:00:00');
+      if (isNaN(dt.getTime())) return isoDate;
+      dt.setDate(dt.getDate() + deltaDays);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function syncFlightDatesFromDaySelect() {
+      const dayVal = document.getElementById('flight-form-day')?.value || '';
+      const iso = resolveIsoDateForTripDay(dayVal);
+      if (!iso) return;
+      const formatted = iso.replace(/-/g, '/');
+      const depDateEl = document.getElementById('flight-form-depdate');
+      const arrDateEl = document.getElementById('flight-form-arrdate');
+      if (depDateEl) depDateEl.value = formatted;
+      if (arrDateEl) arrDateEl.value = formatted;
+    }
+
+    function formatMinutesToDurationLabel(mins) {
+      const n = parseInt(mins, 10);
+      if (isNaN(n) || n <= 0) return '';
+      const h = Math.floor(n / 60);
+      const m = n % 60;
+      if (h > 0 && m > 0) return `${h}h ${String(m).padStart(2, '0')}m 直飛`;
+      if (h > 0) return `${h}h 00m 直飛`;
+      return `${m}m 直飛`;
+    }
+
+    function formatTerminalLabel(rawTerm) {
+      if (Array.isArray(rawTerm)) {
+        const cleanTerms = rawTerm.map(t => String(t || '').trim()).filter(Boolean);
+        return cleanTerms.length === 1 ? formatTerminalLabel(cleanTerms[0]) : '';
+      }
+      const clean = String(rawTerm || '').trim();
+      if (!clean) return '';
+      if (/^t/i.test(clean) || clean.includes('航廈')) return clean.toUpperCase();
+      return `T${clean.toUpperCase()}`;
+    }
+
+    function extractHmTime(rawTimeStr) {
+      const s = String(rawTimeStr || '').trim();
+      const m = s.match(/(\d{2}:\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function computeArrivalDateInfo(depIsoDate, depHm, arrHm, durationMins, explicitArrIsoDate = '') {
+      if (explicitArrIsoDate) {
+        const nextDay = !!(depIsoDate && explicitArrIsoDate > depIsoDate);
+        return {
+          arrDateFormatted: explicitArrIsoDate.replace(/-/g, '/'),
+          arrNextDay: nextDay
+        };
+      }
+      if (!depIsoDate) {
+        return { arrDateFormatted: '', arrNextDay: false };
+      }
+      let dayOffset = 0;
+      const depParts = depHm.split(':').map(n => parseInt(n, 10));
+      const arrParts = arrHm.split(':').map(n => parseInt(n, 10));
+      const dur = parseInt(durationMins, 10);
+
+      if (depParts.length === 2 && !isNaN(depParts[0]) && !isNaN(dur) && dur > 0) {
+        const depTotalMin = depParts[0] * 60 + depParts[1];
+        if (depTotalMin + dur >= 24 * 60) {
+          dayOffset = 1;
+        }
+      }
+      if (dayOffset === 0 && depParts.length === 2 && arrParts.length === 2 && !isNaN(depParts[0]) && !isNaN(arrParts[0])) {
+        const depTotalMin = depParts[0] * 60 + depParts[1];
+        const arrTotalMin = arrParts[0] * 60 + arrParts[1];
+        if (arrTotalMin < depTotalMin && (isNaN(dur) || dur > 180)) {
+          dayOffset = 1;
+        }
+      }
+
+      const targetIso = addDaysToIsoDate(depIsoDate, dayOffset);
+      return {
+        arrDateFormatted: targetIso.replace(/-/g, '/'),
+        arrNextDay: dayOffset > 0
+      };
+    }
+
+    function setFlightLookupStatus(kind, htmlMsg) {
+      const box = document.getElementById('flight-lookup-status');
+      if (!box) return;
+      if (kind === 'loading') {
+        box.className = 'p-2.5 rounded-xl text-[11px] leading-relaxed bg-sky-50 text-sky-900 border border-sky-200 font-bold';
+      } else if (kind === 'error') {
+        box.className = 'p-2.5 rounded-xl text-[11px] leading-relaxed bg-rose-50 text-[#A8102A] border border-rose-200 font-bold';
+      } else if (kind === 'warn') {
+        box.className = 'p-2.5 rounded-xl text-[11px] leading-relaxed bg-amber-50 text-amber-950 border border-amber-300 font-bold';
+      } else {
+        box.className = 'p-2.5 rounded-xl text-[11px] leading-relaxed bg-emerald-50 text-emerald-950 border border-emerald-200 font-bold';
+      }
+      box.innerHTML = htmlMsg;
+      box.classList.remove('hidden');
+    }
+
+    function buildCandidateFromAirLabsItem(raw, flightCode, depIsoDate) {
+      const iataPrefix = String(raw.airline_iata || flightCode.match(/^[A-Z0-9]{2}/)?.[0] || '').toUpperCase();
+      const flightIata = normalizeFlightCodeInput(raw.flight_iata || flightCode);
+      const airlineZh = AIRLINE_NAME_CATALOG[iataPrefix] || '';
+      const airlineCombined = airlineZh ? `${airlineZh} ${flightIata}` : flightIata;
+
+      const depCode = String(raw.dep_iata || '').trim().toUpperCase();
+      const arrCode = String(raw.arr_iata || '').trim().toUpperCase();
+      const depAirport = AIRPORT_NAME_CATALOG[depCode] || (depCode ? `${depCode} 機場` : '');
+      const arrAirport = AIRPORT_NAME_CATALOG[arrCode] || (arrCode ? `${arrCode} 機場` : '');
+
+      const depTime = extractHmTime(raw.dep_time);
+      const arrTime = extractHmTime(raw.arr_time);
+      const duration = formatMinutesToDurationLabel(raw.duration);
+      const depTerminal = formatTerminalLabel(raw.dep_terminal || raw.dep_terminals);
+      const arrTerminal = formatTerminalLabel(raw.arr_terminal || raw.arr_terminals);
+
+      const explicitArrIso = String(raw.arr_time || '').match(/^(\d{4}-\d{2}-\d{2})/)?.[1] || '';
+      const explicitDepIso = String(raw.dep_time || '').match(/^(\d{4}-\d{2}-\d{2})/)?.[1] || depIsoDate;
+      const arrInfo = computeArrivalDateInfo(explicitDepIso, depTime, arrTime, raw.duration, explicitArrIso);
+
+      return {
+        flightCode: flightIata,
+        airline: airlineCombined,
+        duration,
+        depDateFormatted: explicitDepIso ? explicitDepIso.replace(/-/g, '/') : '',
+        depTime,
+        depCode,
+        depAirport,
+        depTerminal,
+        arrDateFormatted: arrInfo.arrDateFormatted,
+        arrNextDay: arrInfo.arrNextDay,
+        arrTime,
+        arrCode,
+        arrAirport,
+        arrTerminal,
+        daysOfWeek: Array.isArray(raw.days) ? raw.days : []
+      };
+    }
+
+    async function lookupFlightScheduleInfo() {
+      const numInput = document.getElementById('flight-form-number');
+      const daySelect = document.getElementById('flight-form-day');
+      const choicesBox = document.getElementById('flight-lookup-choices');
+      const btn = document.getElementById('flight-lookup-btn');
+
+      const flightCode = normalizeFlightCodeInput(numInput?.value);
+      if (numInput) numInput.value = flightCode;
+
+      if (!flightCode || !/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(flightCode)) {
+        setFlightLookupStatus('warn', '⚠️ 請輸入有效的航班編號（例如 <code>BR851</code>、<code>JX822</code> 或 <code>CI100</code>）。');
+        return;
+      }
+
+      const selectedDayMmDd = daySelect?.value || '';
+      const depIsoDate = resolveIsoDateForTripDay(selectedDayMmDd);
+      const apiKey = getFlightAirlabsApiKey();
+
+      if (!apiKey) {
+        const keyBox = document.getElementById('flight-api-key-box');
+        if (keyBox) keyBox.classList.remove('hidden');
+        setFlightLookupStatus(
+          'warn',
+          '🔑 尚未設定免費航班查詢 API Key（不影響手動輸入）。請點擊上方「⚙️ 設定免費 API Key」貼上 AirLabs 免費金鑰後即可自動查詢；或直接於下方手動填寫航班資訊。'
+        );
+        return;
+      }
+
+      if (choicesBox) {
+        choicesBox.innerHTML = '';
+        choicesBox.classList.add('hidden');
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在查詢參考班表...';
+      }
+      setFlightLookupStatus('loading', `⏳ 正在查詢 <strong>${escapeHtml(flightCode)}</strong>（${escapeHtml(depIsoDate || selectedDayMmDd)}）定期參考班表...`);
+
+      try {
+        const routeUrl = `https://airlabs.co/api/v9/routes?flight_iata=${encodeURIComponent(flightCode)}&api_key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(routeUrl);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data && data.error) {
+          throw new Error(data.error.message || data.error.code || 'API 回傳錯誤');
+        }
+
+        const rows = Array.isArray(data?.response) ? data.response : [];
+        const queriedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        if (!rows.length) {
+          setFlightLookupStatus(
+            'warn',
+            `查無 <strong>${escapeHtml(flightCode)}</strong> 的定期時刻表資料（來源：AirLabs Airline Routes DB・查詢時間 ${queriedAt}）。您仍可直接於下方手動輸入並儲存。`
+          );
+          return;
+        }
+
+        const allCandidates = rows.map(r => buildCandidateFromAirLabsItem(r, flightCode, depIsoDate));
+
+        let filteredCandidates = allCandidates;
+        let weekdayMatchedNote = '';
+        if (depIsoDate) {
+          const dt = new Date(depIsoDate + 'T00:00:00');
+          if (!isNaN(dt.getTime())) {
+            const dowKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            const dowZh = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            const targetDow = dowKeys[dt.getDay()];
+            const matchingDayRows = allCandidates.filter(c =>
+              !c.daysOfWeek.length || c.daysOfWeek.map(d => String(d).toLowerCase()).includes(targetDow)
+            );
+            if (matchingDayRows.length > 0) {
+              filteredCandidates = matchingDayRows;
+              weekdayMatchedNote = `（已依 ${depIsoDate} ${dowZh[dt.getDay()]} 週期篩選）`;
+            } else {
+              weekdayMatchedNote = `（提醒：定期班表未標註 ${dowZh[dt.getDay()]} 班次，以下列出該班號全部排定班表供參考）`;
+            }
+          }
+        }
+
+        flightLookupCandidates = filteredCandidates;
+
+        if (filteredCandidates.length === 1) {
+          setFlightLookupStatus(
+            'ok',
+            `✅ 已取得 <strong>${escapeHtml(filteredCandidates[0].airline)}</strong>（${escapeHtml(filteredCandidates[0].depCode)} → ${escapeHtml(filteredCandidates[0].arrCode)}）<br><span class="text-[10px] font-medium text-emerald-800">資料性質：參考班表（定期時刻表推算，非當日確認狀態）${escapeHtml(weekdayMatchedNote)}・來源：AirLabs・查詢時間：${queriedAt}</span>`
+          );
+          requestApplyFlightCandidate(filteredCandidates[0]);
+        } else {
+          setFlightLookupStatus(
+            'ok',
+            `找到 ${filteredCandidates.length} 筆相符航段，請選擇欲帶入的班次：<br><span class="text-[10px] font-medium text-emerald-800">資料性質：參考班表（定期時刻表推算，非當日確認狀態）${escapeHtml(weekdayMatchedNote)}・來源：AirLabs・查詢時間：${queriedAt}</span>`
+          );
+          if (choicesBox) {
+            choicesBox.innerHTML = filteredCandidates.map((cand, idx) => `
+              <button type="button" onclick="selectFlightLookupCandidate(${idx})"
+                class="w-full p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-purple-200 text-left flex items-center justify-between gap-2 text-xs transition">
+                <div class="min-w-0">
+                  <div class="font-black text-gray-900 truncate">${escapeHtml(cand.airline)} · ${escapeHtml(cand.depCode)} → ${escapeHtml(cand.arrCode)}</div>
+                  <div class="text-[10px] text-gray-500 truncate">${escapeHtml(cand.depAirport)} → ${escapeHtml(cand.arrAirport)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-black text-[#6D5BBA]">${escapeHtml(cand.depTime)} - ${escapeHtml(cand.arrTime)}${cand.arrNextDay ? ' (+1)' : ''}</div>
+                  <div class="text-[10px] font-bold text-[#C8963E]">套用此班表 →</div>
+                </div>
+              </button>
+            `).join('');
+            choicesBox.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        console.error('lookupFlightScheduleInfo error:', err);
+        setFlightLookupStatus(
+          'error',
+          `❌ 航班查詢連線失敗（${escapeHtml(err?.message || '網路異常或金鑰無效')}）。不影響使用，請直接於下方手動填寫航班資訊。`
+        );
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔍 查詢並自動填入';
+        }
+      }
+    }
+
+    function selectFlightLookupCandidate(idx) {
+      const cand = flightLookupCandidates[idx];
+      if (!cand) return;
+      requestApplyFlightCandidate(cand);
+    }
+
+    function hasExistingFlightFormData() {
+      const airline = document.getElementById('flight-form-airline')?.value.trim() || '';
+      const arrCode = document.getElementById('flight-form-arrcode')?.value.trim() || '';
+      const arrAirport = document.getElementById('flight-form-arrairport')?.value.trim() || '';
+      return Boolean(flightFormManuallyTouched || airline || arrCode || arrAirport);
+    }
+
+    function requestApplyFlightCandidate(cand) {
+      if (hasExistingFlightFormData()) {
+        pendingFlightAutofillCandidate = cand;
+        const box = document.getElementById('flight-overwrite-confirm-box');
+        if (box) box.classList.remove('hidden');
+        return;
+      }
+      applyFlightCandidateToForm(cand);
+    }
+
+    function cancelPendingFlightAutofill() {
+      pendingFlightAutofillCandidate = null;
+      const box = document.getElementById('flight-overwrite-confirm-box');
+      if (box) box.classList.add('hidden');
+      showToast('已保留原有表單資料');
+    }
+
+    function confirmPendingFlightAutofill() {
+      const cand = pendingFlightAutofillCandidate;
+      pendingFlightAutofillCandidate = null;
+      const box = document.getElementById('flight-overwrite-confirm-box');
+      if (box) box.classList.add('hidden');
+      if (cand) applyFlightCandidateToForm(cand);
+    }
+
+    function applyFlightCandidateToForm(cand) {
+      if (!cand) return;
+      document.getElementById('flight-form-airline').value = cand.airline || '';
+      document.getElementById('flight-form-duration').value = cand.duration || '';
+      document.getElementById('flight-form-depdate').value = cand.depDateFormatted || '';
+      if (cand.depTime) document.getElementById('flight-form-deptime').value = cand.depTime;
+      document.getElementById('flight-form-depcode').value = cand.depCode || '';
+      document.getElementById('flight-form-depairport').value = cand.depAirport || '';
+      document.getElementById('flight-form-depterminal').value = cand.depTerminal || '';
+
+      document.getElementById('flight-form-arrdate').value = cand.arrDateFormatted || '';
+      if (cand.arrTime) document.getElementById('flight-form-arrtime').value = cand.arrTime;
+      document.getElementById('flight-form-arrcode').value = cand.arrCode || '';
+      document.getElementById('flight-form-arrairport').value = cand.arrAirport || '';
+      document.getElementById('flight-form-arrterminal').value = cand.arrTerminal || '';
+
+      const badgeEl = document.getElementById('flight-form-badge');
+      if (badgeEl && (!badgeEl.value.trim() || badgeEl.value.trim() === '去程航班')) {
+        badgeEl.value = `去程航班・${cand.flightCode}`;
+      }
+      flightFormManuallyTouched = false;
+      showToast(`已自動填入 ${cand.airline} 參考班表，請確認後儲存！`);
+    }
+
     function openFlightModal(editId = null) {
       const trip = getCurrentTrip();
       const modal = document.getElementById('flight-modal');
@@ -6455,33 +7085,53 @@
       const dayEl = document.getElementById('flight-form-day');
       populateDaySelectOptions(dayEl, state.selectedDay === 'overview' ? trip.daysMeta[0]?.date : state.selectedDay);
 
+      flightFormManuallyTouched = false;
+      flightLookupCandidates = [];
+      pendingFlightAutofillCandidate = null;
+      document.getElementById('flight-overwrite-confirm-box')?.classList.add('hidden');
+      document.getElementById('flight-lookup-status')?.classList.add('hidden');
+      document.getElementById('flight-lookup-choices')?.classList.add('hidden');
+
       if (editId) {
         const fl = (trip.flights || []).find(f => f.id === editId);
         if (!fl) return;
         titleEl.textContent = '編輯航班資訊';
         idEl.value = fl.id;
         dayEl.value = fl.day;
+        const extractedCode = normalizeFlightCodeInput(fl.flightNumber || (fl.airline || '').match(/\b([A-Z0-9]{2}\d{1,4}[A-Z]?)\b/i)?.[1] || '');
+        document.getElementById('flight-form-number').value = extractedCode;
         document.getElementById('flight-form-badge').value = fl.badge || '';
         document.getElementById('flight-form-airline').value = fl.airline || '';
         document.getElementById('flight-form-duration').value = fl.duration || '';
+        const defaultIso = resolveIsoDateForTripDay(fl.day).replace(/-/g, '/');
+        document.getElementById('flight-form-depdate').value = fl.depDate || defaultIso;
         document.getElementById('flight-form-deptime').value = fl.depTime || '08:00';
         document.getElementById('flight-form-depcode').value = fl.depCode || '';
         document.getElementById('flight-form-depairport').value = fl.depAirport || '';
+        document.getElementById('flight-form-depterminal').value = fl.depTerminal || '';
+        document.getElementById('flight-form-arrdate').value = fl.arrDate || (fl.arrNextDay && defaultIso ? addDaysToIsoDate(defaultIso.replace(/\//g, '-'), 1).replace(/-/g, '/') : defaultIso);
         document.getElementById('flight-form-arrtime').value = fl.arrTime || '11:00';
         document.getElementById('flight-form-arrcode').value = fl.arrCode || '';
         document.getElementById('flight-form-arrairport').value = fl.arrAirport || '';
+        document.getElementById('flight-form-arrterminal').value = fl.arrTerminal || '';
       } else {
         titleEl.textContent = '新增航班資訊';
         idEl.value = '';
+        document.getElementById('flight-form-number').value = '';
         document.getElementById('flight-form-badge').value = '去程航班';
         document.getElementById('flight-form-airline').value = '';
         document.getElementById('flight-form-duration').value = '3h 00m 直飛';
+        const defaultIso = resolveIsoDateForTripDay(dayEl.value).replace(/-/g, '/');
+        document.getElementById('flight-form-depdate').value = defaultIso;
         document.getElementById('flight-form-deptime').value = '08:30';
         document.getElementById('flight-form-depcode').value = 'TPE';
         document.getElementById('flight-form-depairport').value = '桃園國際機場';
+        document.getElementById('flight-form-depterminal').value = '';
+        document.getElementById('flight-form-arrdate').value = defaultIso;
         document.getElementById('flight-form-arrtime').value = '12:30';
         document.getElementById('flight-form-arrcode').value = '';
         document.getElementById('flight-form-arrairport').value = '';
+        document.getElementById('flight-form-arrterminal').value = '';
       }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -6498,18 +7148,28 @@
       const trip = getCurrentTrip();
       if (!Array.isArray(trip.flights)) trip.flights = [];
       const id = document.getElementById('flight-form-id').value;
+      const depDate = document.getElementById('flight-form-depdate')?.value.trim() || '';
+      const arrDate = document.getElementById('flight-form-arrdate')?.value.trim() || '';
+      const arrNextDay = Boolean(depDate && arrDate && arrDate > depDate);
+      const flightNumber = normalizeFlightCodeInput(document.getElementById('flight-form-number')?.value || '');
       const obj = {
         id: id || generateUniqueId('fl'),
         day: document.getElementById('flight-form-day').value,
+        flightNumber,
         badge: document.getElementById('flight-form-badge').value.trim(),
         airline: document.getElementById('flight-form-airline').value.trim(),
         duration: document.getElementById('flight-form-duration').value.trim(),
+        depDate,
         depTime: document.getElementById('flight-form-deptime').value,
         depCode: document.getElementById('flight-form-depcode').value.trim().toUpperCase(),
         depAirport: document.getElementById('flight-form-depairport').value.trim(),
+        depTerminal: document.getElementById('flight-form-depterminal')?.value.trim().toUpperCase() || '',
+        arrDate,
+        arrNextDay,
         arrTime: document.getElementById('flight-form-arrtime').value,
         arrCode: document.getElementById('flight-form-arrcode').value.trim().toUpperCase(),
-        arrAirport: document.getElementById('flight-form-arrairport').value.trim()
+        arrAirport: document.getElementById('flight-form-arrairport').value.trim(),
+        arrTerminal: document.getElementById('flight-form-arrterminal')?.value.trim().toUpperCase() || ''
       };
       if (id) {
         const idx = trip.flights.findIndex(f => f.id === id);
