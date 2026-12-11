@@ -2060,8 +2060,8 @@
   </div>
 
   <script>
-    const WANDERIA_APP_VERSION = 'v1.3.20-inline-rec-map';
-    const WANDERIA_BUILD_TIMESTAMP = '2026/12/11 10:02';
+    const WANDERIA_APP_VERSION = 'v1.4.0-smart-planner-lite';
+    const WANDERIA_BUILD_TIMESTAMP = '2026/12/11';
     const GMAPS_API_KEY_STORAGE_KEY = 'wanderia_gmaps_api_key_v1';
     const AIRLABS_API_KEY_STORAGE_KEY = 'wanderia_airlabs_api_key_v1';
     const DEFAULT_WANDERIA_FIREBASE_CONFIG = {
@@ -2190,6 +2190,24 @@
       appStore.activeTripId = appStore.trips[0].tripId || appStore.trips[0].id;
       return appStore.trips[0];
     }
+
+    // Read-only integration boundary for independent feature modules.
+    window.WanderiaPlannerBridge = Object.freeze({
+      getTripSnapshot() {
+        const trip = getCurrentTrip();
+        if (!trip) return null;
+        const pick = (items, keys) => (Array.isArray(items) ? items : []).map(item =>
+          Object.fromEntries(keys.map(key => [key, item[key]])));
+        return JSON.parse(JSON.stringify({
+          id: trip.id, tripId: trip.tripId, title: trip.title,
+          startDate: trip.startDate, endDate: trip.endDate, regions: trip.regions,
+          daysMeta: pick(trip.daysMeta, ['date', 'heading', 'region', 'zones']),
+          recommendations: pick(trip.recommendations, ['id', 'name', 'region', 'district', 'category', 'subType', 'address', 'selected']),
+          itinerary: pick(trip.itinerary, ['id', 'sourceRecId', 'day', 'time', 'title', 'address', 'note', 'durationMinutes']),
+          flights: pick(trip.flights, ['day', 'depDate', 'arrDate', 'arrNextDay', 'depTime', 'arrTime', 'depCode', 'arrCode', 'airline', 'flightNumber'])
+        }));
+      }
+    });
 
     function findTripById(tripId) {
       return (appStore.trips || []).find(t => (t.tripId || t.id) === tripId) || null;
@@ -7595,6 +7613,7 @@
           subBar.innerHTML = '';
         }
       }
+      window.dispatchEvent(new Event('wanderia:trip-render'));
     }
 
     function renderRecommendationsList() {
@@ -9479,6 +9498,7 @@
       renderDynamicCurrencySection();
       renderSplitExpenses();
       renderToolsVersionBadge();
+      window.dispatchEvent(new Event('wanderia:trip-render'));
     }
 
     function renderToolsVersionBadge() {
@@ -9514,5 +9534,6 @@
       checkUrlForCloudInvite();
     };
   </script>
+  <script src="./smart-planner.js"></script>
 </body>
 </html>
